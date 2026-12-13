@@ -1,0 +1,58 @@
+const start=require('./start.cjs');
+const assert=require('node:assert/strict');
+const prefix='.work/'+(process.argv[2]||'chrome');
+(async()=>{
+const ctx=await start();
+try{
+const p=ctx.pages()[0];
+p.setDefaultTimeout(9000);
+p.on('console',m=>{if(m.text().includes('轻映')) console.log(m.text().slice(0,160))});
+const requests=[];
+p.on('request',r=>requests.push(r.url().split('?')[0]));
+p.on('requestfailed',r=>{if(r.failure().errorText.includes('BLOCKED_BY_CLIENT'))console.log('blocked',r.url().split('?')[0].slice(0,80))});
+const pop=await ctx.newPage();
+await pop.goto(ctx.popupURL);await pop.waitForSelector('#enabled:enabled');
+await pop.setViewportSize({width:336,height:590});
+await pop.screenshot({path:prefix+'-popup.png',clip:{x:0,y:0,width:336,height:await pop.locator('body').evaluate(b=>b.offsetHeight)}});
+await p.bringToFront();
+const goto=async url=>{requests.length=0;const response=await p.goto(url,{waitUntil:'domcontentloaded',timeout:22000});console.log(response.status(),await p.title())};
+await goto('https://www.bilibili.com/');
+await p.waitForSelector('#bl-home article');await p.waitForTimeout(1600);
+const checkHome=()=>p.evaluate(()=>[document.querySelectorAll('article').length,document.querySelectorAll('article img').length,[...document.images].filter(i=>i.naturalWidth>0).length,typeof window.__pinia,document.querySelector('article a')?.href,document.body.scrollWidth,document.body.innerText.slice(0,80)]);
+console.log(await checkHome(),requests.length);
+assert.equal((await checkHome())[3],'undefined');
+assert.ok((await checkHome())[2]>0);
+await p.screenshot({path:prefix+'-home.png'});
+await p.locator('.refresh').click();
+await p.waitForSelector('.refresh:enabled',{timeout:12000});console.log('refresh',await checkHome(),await p.locator('.status').innerText());
+await p.setViewportSize({width:390,height:800});console.log('mobile',await checkHome());
+assert.equal((await checkHome())[5],390);
+await p.setViewportSize({width:1440,height:900});
+await p.locator('input').fill('音乐');requests.length=0;
+await p.locator('form button').click();
+await p.waitForSelector('#bl-home article:visible',{timeout:18000});await p.waitForTimeout(1800);
+console.log('search',await p.title(),await p.locator('#bl-home article:visible').count(),await p.locator('.bili-video-card__stats--ad:visible').count());
+await p.locator('#bl-home article .cover').first().hover();await p.waitForTimeout(2600);
+console.log('preview',requests.filter(x=>x.includes('playurl')||x.includes('.m4s')||x.includes('/player/main/core')).length,await p.locator('video').count());
+assert.equal(await p.locator('.bili-video-card__stats--ad:visible').count(),0);
+assert.equal(requests.filter(x=>x.includes('playurl')||x.includes('.m4s')).length,0);
+await goto('https://www.bilibili.com/video/BV1TmCWz6ErT/');
+await p.waitForSelector('video',{state:'attached',timeout:18000});
+await p.waitForTimeout(4000);
+console.log('video',await p.evaluate(()=>{const v=document.querySelector('video');return [v.currentTime,v.readyState,v.paused,v.videoWidth,v.error?.code,document.querySelectorAll('.video-page-card-small').length,!!document.querySelector('bili-comments')]}));
+console.log('media',requests.filter(x=>x.includes('.m4s')).length);
+assert.ok(await p.locator('video').count());
+await pop.locator('#focus').check();await pop.waitForSelector('#focus:enabled');await p.reload({waitUntil:'domcontentloaded',timeout:20000});await p.waitForTimeout(2500);
+console.log('focus',await p.locator('.video-page-card-small:visible,bili-comments:visible').count(),await p.locator('video').count());
+assert.equal(await p.locator('.video-page-card-small:visible,bili-comments:visible').count(),0);
+await goto('https://www.bilibili.com/?bl_original=1');await p.waitForTimeout(1400);
+console.log('original',await p.evaluate(()=>[typeof window.__pinia,!!document.querySelector('#bl-home')]));
+assert.equal(await p.locator('#bl-home').count(),0);
+await pop.locator('#enabled').uncheck();await pop.waitForSelector('#enabled:enabled');
+await goto('https://www.bilibili.com/');await p.waitForTimeout(1700);
+console.log('disabled',await p.evaluate(()=>[typeof window.__pinia,document.documentElement.dataset.blAds,!!document.querySelector('#bl-home')]));
+assert.equal(await p.locator('#bl-home,html[data-bl-ads]').count(),0);
+await pop.locator('button').click();await pop.waitForSelector('#enabled:checked');
+await goto('https://www.bilibili.com/?spm_id_from=333.788.0.0');await p.waitForSelector('#bl-home');console.log('reset',await checkHome());
+}finally{await ctx.close()}
+})()

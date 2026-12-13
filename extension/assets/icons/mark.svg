@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 128 128" role="img" aria-label="轻映">
+  <rect x="2" y="2" width="124" height="124" rx="32" fill="#102232"/>
+  <circle cx="88" cy="33" r="13" fill="#ff9565"/>
+  <path fill="#56dfca" d="M16 96C43 84 62 63 78 54L113 51C94 58 83 69 74 85L50 106L57 85Q42 94 16 96Z"/>
+  <path fill="#f1fcf8" d="M16 22C42 24 68 34 79 53Q91 45 101 51L113 51L93 60Q85 77 58 82L27 83Q45 75 53 67C45 47 30 32 16 22Z"/>
+</svg>

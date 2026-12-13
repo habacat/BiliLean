@@ -1,0 +1,172 @@
+[
+  {
+    "id": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "extensionPath": "/assets/placeholders/empty.json"
+      }
+    },
+    "condition": {
+      "initiatorDomains": [
+        "www.bilibili.com",
+        "search.bilibili.com",
+        "space.bilibili.com",
+        "t.bilibili.com"
+      ],
+      "urlFilter": "|https://cm.bilibili.com/cm/api/",
+      "resourceTypes": [
+        "xmlhttprequest",
+        "ping"
+      ]
+    }
+  },
+  {
+    "id": 2,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "extensionPath": "/assets/placeholders/empty.json"
+      }
+    },
+    "condition": {
+      "initiatorDomains": [
+        "www.bilibili.com",
+        "search.bilibili.com",
+        "space.bilibili.com",
+        "t.bilibili.com"
+      ],
+      "regexFilter": "^https://api[.]bilibili[.]com/x/(vip/ads/materials|web-show/(wbi/)?res/locs)([?]|$)",
+      "resourceTypes": [
+        "xmlhttprequest"
+      ]
+    }
+  },
+  {
+    "id": 3,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "extensionPath": "/assets/placeholders/empty.js"
+      }
+    },
+    "condition": {
+      "initiatorDomains": [
+        "www.bilibili.com",
+        "search.bilibili.com",
+        "space.bilibili.com",
+        "t.bilibili.com"
+      ],
+      "urlFilter": "|https://s1.hdslb.com/bfs/cm/cm-sdk/static/js/bili-collect.js",
+      "resourceTypes": [
+        "script"
+      ]
+    }
+  },
+  {
+    "id": 4,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "extensionPath": "/assets/placeholders/blank.png"
+      }
+    },
+    "condition": {
+      "initiatorDomains": [
+        "www.bilibili.com",
+        "space.bilibili.com",
+        "t.bilibili.com"
+      ],
+      "regexFilter": "^https://i[012][.]hdslb[.]com/bfs/garb/item/[^?]+@(96h[.]|[0-9]+w_[0-9]+h_(!web-avatar|1c_1s[.]))",
+      "resourceTypes": [
+        "image"
+      ]
+    }
+  },
+  {
+    "id": 5,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "extensionPath": "/assets/placeholders/blank.png"
+      }
+    },
+    "condition": {
+      "initiatorDomains": [
+        "www.bilibili.com"
+      ],
+      "requestDomains": [
+        "i0.hdslb.com",
+        "i1.hdslb.com",
+        "i2.hdslb.com"
+      ],
+      "urlFilter": "!web-video-activity-cover.",
+      "resourceTypes": [
+        "image"
+      ]
+    }
+  },
+  {
+    "id": 6,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "extensionPath": "/assets/placeholders/empty.js"
+      }
+    },
+    "condition": {
+      "initiatorDomains": [
+        "www.bilibili.com",
+        "search.bilibili.com",
+        "space.bilibili.com",
+        "t.bilibili.com"
+      ],
+      "urlFilter": "|https://cm.bilibili.com/cm/api/",
+      "resourceTypes": [
+        "script"
+      ]
+    }
+  },
+  {
+    "id": 7,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "extensionPath": "/assets/placeholders/blank.png"
+      }
+    },
+    "condition": {
+      "initiatorDomains": [
+        "www.bilibili.com",
+        "search.bilibili.com",
+        "space.bilibili.com",
+        "t.bilibili.com"
+      ],
+      "urlFilter": "|https://cm.bilibili.com/cm/api/",
+      "resourceTypes": [
+        "image"
+      ]
+    }
+  },
+  {
+    "id": 8,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "extensionPath": "/assets/placeholders/empty.js"
+      }
+    },
+    "condition": {
+      "initiatorDomains": [
+        "www.bilibili.com",
+        "search.bilibili.com",
+        "space.bilibili.com",
+        "t.bilibili.com"
+      ],
+      "regexFilter": "^https://api[.]bilibili[.]com/x/(vip/ads/materials|web-show/(wbi/)?res/locs)([?]|$)",
+      "resourceTypes": [
+        "script"
+      ]
+    }
+  }
+]

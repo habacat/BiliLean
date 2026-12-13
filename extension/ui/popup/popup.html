@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="night">
+<meta charset="utf-8">
+<title>轻映 · B 站精简</title>
+<link rel="stylesheet" href="popup.css">
+<body>
+<header><img src="../../assets/icons/mark.svg" width="32" height="32" alt=""><h1>轻映</h1>
+<label><span id="power">读取中</span><input type="checkbox" role="switch" id="enabled" aria-label="启用轻映" disabled></label></header>
+<fieldset disabled>
+<div class="appearance">
+  <strong>页面外观</strong>
+  <div class="themes" role="radiogroup" aria-label="页面外观">
+    <label><input type="radio" name="theme" value="day"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>日间</label>
+    <label><input type="radio" name="theme" value="night" checked><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/></svg>夜间</label>
+    <label><input type="radio" name="theme" value="gray"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 0 0 18Z"/></svg>灰度</label>
+  </div>
+</div>
+<div class="block">
+<label>轻量首页<input type="checkbox" role="switch" id="home"></label>
+<label>轻量搜索<input type="checkbox" role="switch" id="search"></label>
+<label>轻量历史记录<input type="checkbox" role="switch" id="history"></label>
+<label>精简动态<input type="checkbox" role="switch" id="feed"></label>
+<label>个人空间直达投稿<input type="checkbox" role="switch" id="space"></label>
+<label>精简广告<input type="checkbox" role="switch" id="ads"></label>
+</div>
+<div class="block">
+<label title="默认只显示作者名与 UP 主标记，刷新视频页生效">加载评论头像<input type="checkbox" role="switch" id="avatars"></label>
+<label title="仅在 B 站提供时显示，刷新页面生效">显示 IP 属地<input type="checkbox" role="switch" id="regions"></label>
+<label>关闭悬停预览<input type="checkbox" role="switch" id="preview"></label>
+<label title="Ctrl 点击或中键开视频，切过去再加载">后台标签延迟加载<input type="checkbox" role="switch" id="defer"></label>
+<label title="打开新视频时尝试播放，浏览器可能要求先静音">打开视频自动播放<input type="checkbox" role="switch" id="autoplay"></label>
+<label title="向 bsb.prts.cc 查询 BV 号哈希前缀，跳过后可撤销">自动跳过视频内广告<input type="checkbox" role="switch" id="skipSponsors"></label>
+<label title="优先使用浏览器报告流畅且省电的编码，尊重播放器手动选择">智能选择视频编码<input type="checkbox" role="switch" id="efficientCodec"></label>
+<label title="开启后切换标签或最小化会暂停，返回时自动续播">后台自动暂停<input type="checkbox" role="switch" id="pauseWhenHidden"></label>
+<label title="收起评论与相关推荐，保留分集和弹幕">专注看视频<input type="checkbox" role="switch" id="focus"></label>
+<label><span>快捷键与倍速记忆<small>V 加速　X 减速　Z 切换原速　F 全屏</small></span><input type="checkbox" role="switch" id="keys"></label>
+</div>
+</fieldset>
+<footer><span role="status">外观即时生效，其他设置请刷新</span><button disabled>恢复默认</button></footer>
+<script src="../../shared/settings.js"></script>
+<script src="popup.js"></script>
+</body>
+</html>

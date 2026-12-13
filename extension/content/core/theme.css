@@ -1,0 +1,59 @@
+/* Override UI surface tokens, leaving media, subtitles and player overlays alone. */
+html[data-bl-theme="day"] { color-scheme:light }
+html[data-bl-palette="night"] { color-scheme:dark }
+html[data-bl-palette="night"]:not([data-bl-home]) {
+  --bl-surface:#141518; --bl-page:#090a0c; --bl-hover:#202327;
+  --bl-primary:#c3c6ca; --bl-secondary:#a0a5ab; --bl-faint:#8c929a; --bl-border:#303337;
+  --bg1:var(--bl-surface) !important; --bg2:var(--bl-page) !important; --bg3:var(--bl-hover) !important;
+  --bg1_float:#191b1e !important; --bg2_float:#222529 !important;
+  --text1:var(--bl-primary) !important; --text2:var(--bl-secondary) !important;
+  --text3:var(--bl-faint) !important; --text4:#818790 !important;
+  --text_reverse:#111214 !important; --graph_bg_regular:#202225 !important;
+  --graph_bg_thick:#292c30 !important; --graph_bg_thin:#161719 !important;
+  --graph_weak:var(--bl-faint) !important; --graph_icon:#a0a5ab !important;
+  --line_light:#25282b !important; --line_regular:var(--bl-border) !important;
+  --line_bold:#43474d !important; --brand_blue_thin:#142d35 !important;
+  --brand_pink_thin:#3b222d !important; --fill_hover:var(--bl-hover) !important;
+  --Wh0:#141518 !important; --Wh0_rgb:20,21,24 !important;
+  --Ga0:#121416 !important; --Ga0_rgb:18,20,22 !important;
+  --Ga1:#101113 !important; --Ga1_rgb:16,17,19 !important;
+  --Ga2:#202225 !important; --Ga2_rgb:32,34,37 !important;
+  --Ga3:#303337 !important; --Ga3_rgb:48,51,55 !important;
+  --Ga4:#43474d !important; --Ga5:#818790 !important; --Ga6:#8c929a !important;
+  --Ga7:#999fa6 !important; --Ga8:#a0a5ab !important; --Ga9:#a9adb3 !important;
+  --Ga10:#b0b5bb !important; --Ga11:#b9bdc2 !important; --Ga12:#c3c6ca !important;
+  --Ga13:#c9ccd0 !important; --Ga12_rgb:195,198,202 !important; --Ga13_rgb:201,204,208 !important;
+  --Pi1:#3b222d !important; --Lb1:#142d35 !important;
+  background:var(--bl-page) !important; color:var(--bl-primary);
+}
+html[data-bl-palette="night"]:not([data-bl-home]) :is(body,body > #app,.space-main,.space-upload,.history-record,.bili-feed4) {
+  background-color:var(--bl-page) !important; color:var(--bl-primary)
+}
+html[data-bl-palette="night"] :is(.bili-header--mini .bili-header__bar,.bili-header__bar.is-fixed,.bili-header__bar.slide-down,.bili-header--fixed .bili-header__bar,.space-navbar,.nav-bar__main,.bili-dyn-item,.bili-dyn-login-register,.bili-dyn-my-info,.bili-dyn-up-list,.bili-dyn-publishing,.bili-dyn-list-tabs,.bili-dyn-list-loading,.bili-dyn-list-empty,.bili-dyn-list__item,.history-record .main-breadcrumbs,.v-popover-content,.search-panel) {
+  background-color:var(--bl-surface) !important; color:var(--bl-primary); border-color:var(--bl-border) !important;
+}
+html[data-bl-palette="night"] :is(.bili-dyn-card-video,.bili-dyn-card-pgc,.bili-dyn-content__forward,.nav-search-content,.bili-header__bar #nav-searchform,.bili-dyn-content__forw,.bili-dyn-sidebar__btn,.bili-dyn-list__item .bili-rich-text-module) {
+  background-color:var(--bl-hover) !important; border-color:var(--bl-border) !important
+}
+html[data-bl-palette="night"] :is(.bili-dyn-content__orig .bili-rich-text,.bili-dyn-content__orig .bili-rich-text__content,.bili-dyn-card-video__title,.bili-dyn-login-register__title,.bili-dyn-login-register__desc,.bili-header--mini .left-entry__title,.bili-header--mini .right-entry__item-trigger,.nav-search-input,.bili-header--mini .right-entry-text,.bili-header--mini .entry-title,.video-info-title,.video-page-card-small .title,.video-title,.bili-video-card__title,.history-record .main-title,.video-header__top .title,.bili-dyn-list__item .bili-dyn-title__text:not(.normal-vip-color)) {
+  color:var(--bl-primary) !important;
+}
+html[data-bl-palette="night"] :is(.bili-dyn-time,.bili-dyn-action,.bili-dyn-card-video__desc,.bili-dyn-card-video__stat,.bili-dyn-item__desc,.bili-dyn-item__footer,.bili-video-card__subtitle,.video-page-card-small .upname,.video-page-card-small .playinfo) {
+  color:var(--bl-secondary) !important;
+}
+html[data-bl-palette="night"] .bl-space-results .bl-note a { color:#69b3c4 }
+html[data-bl-palette="night"] .bili-dyn-item .bili-rich-text-module { background-color:transparent !important }
+html[data-bl-feed][data-bl-theme="day"] :is(body,#app) { background-color:#f1f5f8 !important }
+html[data-bl-palette="night"] .bili-dyn-item :is(.opus-text-rich-hl,.bili-rich-text__action,.bili-rich-text__content a) { color:#70b7c9 !important }
+html[data-bl-palette="night"] #bl-home input::placeholder { color:#888f96; opacity:1 }
+html[data-bl-feed] .bili-dyn-item, html[data-bl-feed] .bili-dyn-list__item { border-radius:9px }
+html[data-bl-palette="night"] #bl-home form button { color:#ccd5d8; background:#22515c }
+html[data-bl-palette="night"] #bl-home form button:hover { background:#2a626f }
+html[data-bl-palette="night"] :is(#bl-rate,#bl-home .duration) { color:#c9ccd0; background:#090a0cdd }
+html[data-bl-palette="night"][data-bl-space] .space-header { background:#121518 !important }
+html[data-bl-palette="night"][data-bl-space] .space-header :is(.nickname,.signature,.sign) { color:#c3c6ca !important }
+
+/* One compositor filter for the page or its fullscreen surface, never per card or frame. */
+html[data-bl-theme="gray"]:not(:has(:fullscreen)),
+html[data-bl-theme="gray"] :fullscreen,
+html[data-bl-theme="gray"] :is(dialog:modal,:popover-open) { filter:grayscale(1) !important }

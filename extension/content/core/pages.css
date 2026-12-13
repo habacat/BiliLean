@@ -1,0 +1,114 @@
+html[data-bl-theme] {
+  --bl-font:"Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;
+  --bl-mono:"Cascadia Mono",Consolas,var(--bl-font);
+  --bl-signal:#007688; --bl-edge:#dce4e7; --bl-panel:#f4f7f8; --bl-soft:#536774;
+  --bl-ink:#24343a; --bl-subtle:#edf2f4; --bl-active:#dceff1;
+}
+html[data-bl-theme][data-bl-palette="night"] {
+  --bl-signal:#6cb9ba; --bl-edge:#292c30; --bl-panel:#111315; --bl-soft:#959da6;
+  --bl-ink:#c3c6ca; --bl-subtle:#171a1d; --bl-active:#173032;
+  --brand_blue:var(--bl-signal) !important;
+}
+html[data-bl-theme] .bili-header__bar {
+  box-shadow:none !important; border-bottom:1px solid var(--bl-edge) !important;
+}
+html[data-bl-theme] .bili-header__bar #nav-searchform {
+  border-radius:4px !important; box-shadow:none !important; border:1px solid var(--bl-edge) !important
+}
+html[data-bl-theme] .bili-header__bar .nav-search-content { border:none !important; box-shadow:none !important }
+html[data-bl-theme] .bili-header__bar :is(.right-entry__item-trigger,.left-entry__item-trigger) { transition:none !important }
+/* Same compact typography and dividers for the native and static views. */
+html[data-bl-theme] .bili-header__bar :is(.game-download-notify-entry-wrap,.left-entry__item:has(a[href*="//app.bilibili.com/"])) { display:none !important }
+html[data-bl-theme] .bili-header__bar .nav-search-input { font-size:14px !important }
+/* The signed-in avatar image has a white border inside its circular crop. */
+html[data-bl-theme] .bili-header__bar .header-avatar-wrap .header-entry-mini img {
+  border:0 !important; border-radius:50%;
+}
+html[data-bl-theme] .bili-header__bar .header-avatar-wrap .mini-avatar--large .header-entry-mini img {
+  visibility:hidden !important;
+}
+html[data-bl-theme] .bili-header__bar :is(.bili-avatar-icon,.b-avatar__layer:not(:first-child)) { display:none !important }
+html[data-bl-theme] #bl-home :is(.theme,button,input,.cover,.duration,.pages a) { border-radius:3px }
+html[data-bl-theme] #bl-home form input { border-radius:3px 0 0 3px }
+html[data-bl-theme] #bl-home form button { border-radius:0 3px 3px 0 }
+html[data-bl-theme] #bl-home header { padding:15px 0 }
+html[data-bl-theme] #bl-home .bar { margin:20px 0 16px }
+html[data-bl-theme] #bl-home h1 { font-size:19px; line-height:22px; padding-left:0 }
+html[data-bl-theme] #bl-home .duration { font:12px/1.5 var(--bl-mono); border-radius:2px }
+html[data-bl-theme] #bl-home .meta span:last-child { font:12px/1.6 var(--bl-mono) }
+html[data-bl-theme] #bl-home article { content-visibility:auto; contain-intrinsic-block-size:auto 240px }
+html[data-bl-theme] #bl-home h3 { font-size:15px; margin:8px 0 4px; font-weight:550 }
+html[data-bl-theme] #bl-home main { gap:22px 17px }
+html[data-bl-theme] :is(.b-avatar__layer:not(:first-child),.bili-dyn-item__ornament,.bili-dyn-item__decoration,.bili-dyn-item__ornament-wrap,.bili-dyn-item__fan,.bili-dyn-item__sailing,.bili-dyn-item__avatar .pendant,.bili-dyn-item__more .bili-dyn-sailing,.elec-section,.charge-entry) { display:none !important }
+
+html[data-bl-palette="night"] .popular-container :is(.video-name,.nav-tabs__item,.popular-tips,.video-card__info) { color:var(--bl-ink) !important }
+html[data-bl-palette="night"] .popular-container :is(.up-name,.video-stat,.up-name__text) { color:var(--bl-soft) !important }
+html[data-bl-palette="night"] .popular-container :is(.nav-tabs,.popular-video-container,.video-card,.video-card__info) { background:var(--bl-page) !important; border-color:var(--bl-edge) !important }
+html[data-bl-theme] .popular-container .nav-tabs__item--active { color:var(--bl-signal) !important; border-color:var(--bl-signal) !important }
+html[data-bl-theme] .popular-container .video-card { content-visibility:auto; contain-intrinsic-block-size:auto 140px }
+html[data-bl-theme] .popular-container :is(.video-card,.video-card__content,.video-card__content img) { border-radius:3px !important }
+html[data-bl-theme] .popular-container .video-stat { font-family:var(--bl-mono) }
+
+/* Bilibili centers these panels on their trigger. The trimmed header no longer
+   has any spare space to the right of history, so align to the trigger's end. */
+html[data-bl-theme] .bili-header__bar :is(.history-entry,.dynamic-entry,.favorite-entry,.message-entry,
+  .right-entry__item:has(> [data-idx="history"],> [data-idx="dynamic"],> [data-idx="fav"],> [data-idx="message"])) > .v-popover.is-bottom {
+  left:auto !important; right:var(--bl-menu-right,0) !important; margin-inline:0 !important;
+  transform:none !important; translate:none !important; width:max-content; max-width:calc(100vw - 32px);
+}
+html[data-bl-theme] .bili-header__bar .right-entry__item > .v-popover.is-bottom > .v-popover-content {
+  box-sizing:border-box; max-width:calc(100vw - 32px);
+}
+html[data-bl-theme] .bili-header__bar .right-entry__item .v-popover-content > * { max-width:100%; box-sizing:border-box }
+/* The fixed header must size to the viewport even if the desktop player has a minimum width. */
+html[data-bl-theme] .bili-header .bili-header__bar {
+  min-width:0 !important; max-width:100% !important; box-sizing:border-box;
+}
+@media (max-width:1100px) {
+  html[data-bl-theme] .bili-header .bili-header__bar {
+    padding-inline:16px !important; width:100% !important; left:0 !important; right:0 !important;
+  }
+  html[data-bl-theme] .bili-header__bar .center-search-container { min-width:0 !important; flex:1 1 auto !important }
+  html[data-bl-theme] .bili-header__bar .left-entry { margin-right:12px !important; min-width:0 !important }
+  html[data-bl-theme] .bili-header__bar .right-entry { margin-left:12px !important; flex:none !important }
+}
+@media (max-width:680px) {
+  html[data-bl-theme] .bili-header__bar .left-entry__item:not(.home-page-entry,.home-page-panel-entry) { display:none !important }
+  html[data-bl-theme] .bili-header__bar .right-entry__item > .v-popover.is-bottom {
+    --bl-menu-right:12px; position:fixed !important; top:52px !important; bottom:auto !important;
+  }
+}
+
+/* Keep icon font glyphs and emoji intact; Chinese in numeric labels needs an
+   explicit CJK fallback before the browser's generic monospace selection. */
+html[data-bl-theme] :where(body,div,span,p,a,h1,h2,h3,h4,h5,h6,ul,li,b,em,strong,button,textarea,input,select,option,label,time,td,th,small,dd,dt,section,article):where(:not([class*="icon"],[class*="sic-"],[class*="bili-danmaku"],[class*="bpx-player-dm-"])) {
+  font-family:var(--bl-font) !important;
+}
+html[data-bl-theme] :is(.nav-statistics__item-num,.nav-tab__item-num,.video-info-detail-list .item,.video-info-detail-list .item span,.bili-cover-card__stat,.video-stat,.video-page-card-small .playinfo,.bili-dyn-time,.bili-video-card__stats,.bili-video-card__subtitle,#bl-home .meta span:last-child,#bl-home .duration) {
+  font-family:var(--bl-mono) !important; font-variant-numeric:tabular-nums;
+}
+html[data-bl-theme] .bili-header__bar :is(.history-panel-popover,.dynamic-panel-popover,.favorite-panel-popover,.header-tabs-panel__content,.header-history-card,.header-history-card__info,.header-history-card__info--title,.header-history-card__info--name,.header-fav-card,.header-fav-card__info) {
+  box-sizing:border-box; min-width:0; max-width:100%;
+}
+html[data-bl-theme] .bili-header__bar .header-history-card__info { flex:1 1 0 !important }
+html[data-bl-theme] .bili-header__bar .header-history-card__info--title {
+  overflow-wrap:anywhere; white-space:normal; word-break:break-word !important;
+}
+html[data-bl-theme] .bili-header__bar .view-all-history-btn { max-width:calc(100% - 32px) }
+html[data-bl-theme] .bili-header__bar .history-panel-popover {
+  display:flex; flex-direction:column; max-height:calc(100dvh - 98px);
+}
+html[data-bl-theme] .bili-header__bar .history-panel-popover .header-tabs-panel { flex:none }
+html[data-bl-theme] .bili-header__bar .history-panel-popover .header-tabs-panel__content {
+  flex:1 1 auto; min-height:0; overscroll-behavior:contain;
+}
+
+/* Signal newly mounted author rows without polling for Vue hydration. */
+@keyframes bl-region-ready { from { outline-offset:0 } to { outline-offset:0 } }
+html[data-bl-theme] :is(.up-info__detail a.up-name,.space-header .upinfo-detail__top .nickname) {
+  animation:bl-region-ready 1ms linear 1 !important
+}
+html[data-bl-theme] .video-info-detail-list[data-bl-region]::after {
+  content:attr(data-bl-region); margin-inline-start:10px; font:12px/1.4 var(--bl-font);
+  color:var(--bl-soft); white-space:nowrap; vertical-align:middle;
+}

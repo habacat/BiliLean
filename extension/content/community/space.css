@@ -1,0 +1,104 @@
+/* Use the site's own profile controls and uploader pagination. */
+html[data-bl-space] :is(.space-theme-bg,.space-header .header-toutu,.space-header .header-upinfo-bg-shadow,.space-home > .aside,.space-float) {
+  display:none !important;
+}
+html[data-bl-space] .space-header { background:#193747 !important; height:168px !important; min-height:0 !important }
+html[data-bl-space] .space-home > .content { width:100% !important; flex:1; margin:0 !important }
+html[data-bl-space] :is(.space-header,.space-navbar,.upload-video-card) * {
+  transition:none !important; animation:none !important
+}
+html[data-bl-space] .header-avatar-unlogin-wrap:not(:hover):not(:focus-within) .v-popover { display:none !important }
+html[data-bl-space] .video-list.grid-mode .upload-video-card { content-visibility:auto; contain-intrinsic-block-size:auto 210px }
+html[data-bl-space] .space-upload .empty-content:has(> .bl-space-results) {
+  display:block !important; height:auto !important; padding:0 !important; margin:0 !important; text-align:left;
+}
+html[data-bl-space] .empty-content:has(> .bl-space-results) > :not(.bl-space-results) { display:none !important }
+.bl-space-results {
+  --bl-ink:var(--text1,#162e3d); --bl-mute:var(--text2,#536975); --bl-accent:#007a92; --bl-line:#d4dfe5;
+  color:var(--bl-ink); width:100%;
+}
+.bl-space-results .bl-note { display:flex; flex-wrap:wrap; gap:15px; margin:0 0 20px; font-size:14px; line-height:1.6 }
+.bl-space-results .bl-note span { margin-right:auto }
+.bl-space-results .bl-note a { color:var(--bl-accent) }
+.bl-space-results #bl-home { width:100%; text-align:left }
+.bl-space-results #bl-home main { grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr)) }
+/* Space navigation, creator identity and lists. The profile tabs stay native. */
+html[data-bl-space] :is(.space-dynamic__right,.space-header .upinfo-detail__top > :is(.vip,.level,.gender),.space-header .header-upinfo-bg-shadow,.space-header .header-toutu,.space-header .header-sign .icon-edit,.space-navbar .nav-tab__item-icon,.space-home .aside,.space-float) {
+  display:none !important
+}
+html[data-bl-space] .space-header { height:158px !important; background:var(--bl-panel) !important; border-bottom:1px solid var(--bl-edge) }
+html[data-bl-space] .space-header .header-upinfo { bottom:14px !important }
+html[data-bl-space] .space-header .upinfo-detail__top { display:flex; align-items:center; gap:14px }
+/* Both metadata labels are siblings of the nickname. Identical line boxes
+   keep their centers together as the zoom or nickname font changes. */
+html[data-bl-theme] .space-header .upinfo-detail__top::before,
+html[data-bl-space] .space-header .upinfo-detail__top::after {
+  flex:none; align-self:center; color:var(--bl-soft); font:13px/1.5 var(--bl-mono); white-space:nowrap;
+}
+html[data-bl-theme] .space-header .upinfo-detail__top::before {
+  order:1; content:var(--bl-up-comment,none);
+}
+html[data-bl-theme] .space-header .upinfo-detail__top[data-bl-region]::before { content:attr(data-bl-region) }
+html[data-bl-space] .space-header .upinfo-detail__top::after { order:2; content:var(--bl-uid) }
+html[data-bl-space] .space-header .upinfo-detail__top .nickname { color:var(--bl-ink) !important; font-size:21px !important; text-shadow:none !important }
+html[data-bl-space] .space-header :is(.header-sign,.header-sign .pure-text) { color:var(--bl-soft) !important; text-shadow:none !important; font-size:13px !important }
+html[data-bl-space] .space-header .operations :is(.space-follow-btn,.message-btn,.more-actions .more-btn) {
+  background:var(--bl-subtle) !important; color:var(--bl-ink) !important; border:1px solid var(--bl-edge) !important; border-radius:3px !important
+}
+html[data-bl-space] .space-header .operations .space-follow-btn { background:var(--bl-active) !important; color:var(--bl-signal) !important }
+html[data-bl-space] .space-header .operations :is(.space-follow-btn,.message-btn) * { color:inherit !important }
+html[data-bl-space][data-bl-palette="day"] .space-header { background:#eaf0f3 !important }
+html[data-bl-space] .bili-header--transparent .bili-header__bar { background:var(--bl-panel) !important; color:var(--bl-ink) !important }
+html[data-bl-space] .bili-header--transparent .bili-header__bar :is(.left-entry__item-trigger,.right-entry__item-trigger,.trigger-text,.entry-title,.left-entry__title,.trigger-icon) {
+  color:var(--bl-ink) !important; text-shadow:none !important
+}
+html[data-bl-space] .space-navbar { border-bottom:1px solid var(--bl-edge) !important; box-shadow:none !important }
+html[data-bl-space] .space-navbar .nav-tab__item { font-size:15px !important; color:var(--bl-ink) !important; padding:0 4px }
+html[data-bl-space] .space-navbar .nav-tab__item.active { color:var(--bl-signal) !important }
+html[data-bl-space] .space-navbar .nav-tab-cursor { background:var(--bl-signal) !important; height:2px !important }
+html[data-bl-space] .space-navbar :is(.nav-statistics__item-num,.nav-tab__item-num) { font:13px/1.35 var(--bl-mono) !important }
+html[data-bl-space] :is(.video-header__top,.lists-header) .title { color:var(--bl-ink) !important; font-size:18px !important; line-height:22px !important; padding-left:0 }
+html[data-bl-space] :is(.side-nav__item,.radio-filter__item,.vui_button,.bili-video-card__cover,.bili-cover-card,.bili-cover-card__thumbnail,.bili-cover-card__thumbnail img,.bili-video-card__cover img,.bili-video-card__cover picture,.bili-dyn-card-video,.bili-dyn-card-video__header) { border-radius:3px !important }
+html[data-bl-space] :is(.side-nav__item.active,.radio-filter__item--active) { background:var(--bl-active) !important; color:var(--bl-signal) !important }
+html[data-bl-space] :is(.side-nav__item.active,.radio-filter__item--active) * { color:inherit !important }
+html[data-bl-space] :is(.side-nav__item__sub,.bili-cover-card__stat,.bili-video-card__subtitle,.bili-video-card__stats,.bili-dyn-time,.bili-dyn-card-video__stat) { font-family:var(--bl-mono) !important }
+html[data-bl-space] .space-dynamic { justify-content:center !important }
+html[data-bl-space] .space-dynamic__content { width:min(790px,76%) !important }
+html[data-bl-space] .space-dynamic__content :is(.space-dynamic-inner,.content) { max-width:100% }
+html[data-bl-space] .bl-space-results .bl-note { padding:10px 12px; background:var(--bl-panel); font-size:13px; color:var(--bl-soft) }
+html[data-bl-space] .bl-space-results .meta a { display:none }
+html[data-bl-space] .bl-space-results #bl-home .meta span:last-child { max-width:100% }
+html[data-bl-space] .bl-space-results #bl-home h3 { min-height:0 }
+
+/* The space page ships a transparent, absolute header. Keep both navigation
+   rows visible together as the profile scrolls out of view. */
+html[data-bl-space] { --bl-top:64px; --bl-tabs:65px; scroll-padding-top:calc(var(--bl-top) + var(--bl-tabs)) }
+html[data-bl-space] #biliMainHeader .bili-header__bar,
+html[data-bl-space] .bili-header .bili-header__bar {
+  position:fixed !important; inset:0 0 auto !important; transform:none !important;
+  width:100% !important; margin:0 !important; z-index:1002 !important;
+  background:var(--bl-panel) !important; color:var(--bl-ink) !important;
+}
+html[data-bl-space] .space-navbar { position:sticky !important; top:var(--bl-top) !important; z-index:99 }
+html[data-bl-space] .space-header { min-height:calc(var(--bl-top) + 94px) !important }
+html[data-bl-space] .space-navbar .nav-bar__main { background:var(--bl-panel) !important }
+
+html[data-bl-space] :is(.upload-sidenav,.space-dynamic__left,.space-upload .side-nav,.space-dynamic__left .side-nav) {
+  top:calc(var(--bl-top) + var(--bl-tabs) + 12px) !important;
+}
+.bl-space-nav { display:none }
+html[data-bl-space] .bl-space-nav {
+  display:flex; align-items:center; gap:clamp(12px,2vw,36px); box-sizing:border-box;
+  position:fixed; inset:0 0 auto; z-index:1001; height:var(--bl-top); padding:0 3%;
+  background:var(--bl-panel); color:var(--bl-ink); border-bottom:1px solid var(--bl-edge); font:14px var(--bl-font);
+}
+html[data-bl-space] .bl-space-nav a { color:inherit; white-space:nowrap }
+html[data-bl-space] .bl-space-nav a:hover { color:var(--bl-signal) }
+html[data-bl-space] .bl-space-nav form { margin:auto; display:flex; flex:1; max-width:500px; min-width:0 }
+html[data-bl-space] .bl-space-nav :is(input,button) {
+  box-sizing:border-box; height:36px; padding:0 12px; background:var(--bl-subtle); color:inherit;
+  font:inherit; border:1px solid var(--bl-edge); border-radius:3px
+}
+html[data-bl-space] .bl-space-nav input { min-width:0; flex:1 }
+html[data-bl-space] .bl-space-nav button { cursor:pointer; white-space:nowrap; color:var(--bl-signal) }
+html[data-bl-space] #biliMainHeader:has(.bili-header__bar) ~ .bl-space-nav { display:none !important }

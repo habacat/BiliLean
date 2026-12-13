@@ -1,0 +1,12 @@
+/* Isolate lane layout from the rest of the native player, including when it
+   resizes. Keep the native clipping bounds, masks, and animation timeline. */
+html[data-bl-video] .bpx-player-video-area .bpx-player-row-dm-wrap {
+  contain: layout style paint !important;
+}
+
+/* Only scrolling rows move by transform. Do not reserve top/left changes for
+   every glyph run or restart animations when the number of rows changes.
+   Fixed, advanced, interactive and reverse effects keep their own rules. */
+html[data-bl-video] .bpx-player-row-dm-wrap > .bili-danmaku-x-dm.bili-danmaku-x-roll {
+  will-change: transform !important;
+}

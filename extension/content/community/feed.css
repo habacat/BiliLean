@@ -1,0 +1,36 @@
+/* Native feed keeps the composer, followed authors, tabs, paging and interactions. */
+html[data-bl-feed] #app > :is(.bg,.bgc),
+html[data-bl-feed] #app > :is(.bili-dyn-home--visitor,.bili-dyn-home--member) > aside.right,
+html[data-bl-feed] :is(.bili-dyn-banner,.bili-dyn-live-users,.bili-dyn-topic,.bili-dyn-login-register__img),
+html[data-bl-feed] #app::after { display:none !important }
+html[data-bl-feed] :is(.bili-dyn-home--visitor,.bili-dyn-home--member) {
+  justify-content:center !important; padding:0 16px !important; gap:18px; min-height:0 !important;
+}
+html[data-bl-feed] :is(.bili-dyn-home--visitor,.bili-dyn-home--member) > main {
+  width:min(760px,100%) !important; margin:0 !important; min-width:0
+}
+html[data-bl-feed] :is(.bili-dyn-home--visitor,.bili-dyn-home--member) > aside.left {
+  width:228px !important; margin:0 !important
+}
+html[data-bl-feed] .bili-dyn-list__item:not(:focus-within) {
+  content-visibility:auto; contain-intrinsic-block-size:auto 380px;
+}
+html[data-bl-feed] .bili-dyn-list__item { margin-bottom:12px !important }
+html[data-bl-feed] .bili-dyn-login-register { height:auto !important; padding:22px 12px !important }
+html[data-bl-feed][data-bl-still] :is(.bili-dyn-item__avatar,.bili-dyn-up-list__item,.bili-dyn-card-video,.bili-dyn-banner) * {
+  transition:none !important; animation:none !important
+}
+html[data-bl-feed] .header-avatar-unlogin-wrap:not(:hover):not(:focus-within) .v-popover { display:none !important }
+@media (max-width:950px) {
+  html[data-bl-feed] :is(.bili-dyn-home--visitor,.bili-dyn-home--member) > aside.left { display:none !important }
+  html[data-bl-feed],html[data-bl-feed] body,html[data-bl-feed] #app { min-width:0 !important }
+}
+
+/* Defer only repeated post bodies. Leave editors, controls and popups live. */
+html:is([data-bl-space],[data-bl-feed]) :is(.bili-dyn-item,.bili-dyn-login-register,.bili-dyn-list__item,.bili-dyn-card-video,.bili-dyn-list-tabs,.bili-dyn-card-video__header,.bili-dyn-card-video__cover) {
+  border-radius:3px !important; box-shadow:none !important
+}
+html:is([data-bl-space],[data-bl-feed]) .bili-dyn-list__item { border-top:1px solid var(--bl-edge); margin-bottom:10px !important }
+html[data-bl-space] .bili-dyn-list__item:not(:focus-within) { content-visibility:auto; contain-intrinsic-block-size:auto 310px }
+html:is([data-bl-space],[data-bl-feed]) .bili-dyn-item .bili-dyn-title__text { color:var(--bl-signal) !important }
+html:is([data-bl-space],[data-bl-feed]) .bili-dyn-time { font:12px/1.5 var(--bl-mono) !important; color:var(--bl-soft) !important }

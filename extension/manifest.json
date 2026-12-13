@@ -1,0 +1,314 @@
+{
+  "manifest_version": 3,
+  "name": "轻映 · B 站精简",
+  "version": "1.6.0",
+  "description": "轻量首页、搜索和历史记录，精简动态、个人空间与播放页。支持日间、夜间、灰度和视频鼠标操作。",
+  "minimum_chrome_version": "121",
+  "icons": {
+    "16": "assets/icons/16.png",
+    "32": "assets/icons/32.png",
+    "48": "assets/icons/48.png",
+    "128": "assets/icons/128.png"
+  },
+  "action": {
+    "default_popup": "ui/popup/popup.html",
+    "default_title": "轻映 · B 站精简"
+  },
+  "permissions": [
+    "declarativeNetRequestWithHostAccess",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://www.bilibili.com/*",
+    "https://search.bilibili.com/*",
+    "https://space.bilibili.com/*",
+    "https://t.bilibili.com/*",
+    "https://api.bilibili.com/*",
+    "https://app.bilibili.com/*",
+    "https://cm.bilibili.com/*",
+    "https://s1.hdslb.com/*",
+    "https://i0.hdslb.com/*",
+    "https://i1.hdslb.com/*",
+    "https://i2.hdslb.com/*",
+    "https://bsb.prts.cc/*"
+  ],
+  "background": {
+    "service_worker": "background/worker.js"
+  },
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "home",
+        "enabled": true,
+        "path": "rules/home.json"
+      },
+      {
+        "id": "ads",
+        "enabled": true,
+        "path": "rules/ads.json"
+      },
+      {
+        "id": "search",
+        "enabled": true,
+        "path": "rules/search.json"
+      },
+      {
+        "id": "space",
+        "enabled": true,
+        "path": "rules/space.json"
+      },
+      {
+        "id": "history",
+        "enabled": true,
+        "path": "rules/history.json"
+      },
+      {
+        "id": "cleanLinks",
+        "enabled": true,
+        "path": "rules/clean-links.json"
+      }
+    ]
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.bilibili.com/",
+        "https://www.bilibili.com/?spm_id_from=*",
+        "https://search.bilibili.com/all?*",
+        "https://search.bilibili.com/video?*",
+        "https://search.bilibili.com/all/?*",
+        "https://search.bilibili.com/video/?*",
+        "https://www.bilibili.com/history",
+        "https://www.bilibili.com/history/",
+        "https://www.bilibili.com/history?*",
+        "https://www.bilibili.com/history/?*"
+      ],
+      "run_at": "document_start",
+      "css": [
+        "content/light/prepaint.css"
+      ]
+    },
+    {
+      "matches": [
+        "https://www.bilibili.com/video/*",
+        "https://www.bilibili.com/list/*",
+        "https://www.bilibili.com/bangumi/play/*"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "js": [
+        "content/main/codec.js",
+        "content/main/comment-preload.js",
+        "content/main/video-compat.js",
+        "content/main/guest-guide.js"
+      ]
+    },
+    {
+      "matches": [
+        "https://www.bilibili.com/video/*",
+        "https://www.bilibili.com/list/*",
+        "https://www.bilibili.com/bangumi/play/*",
+        "https://space.bilibili.com/*",
+        "https://t.bilibili.com/*"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "js": [
+        "content/main/regions.js"
+      ]
+    },
+    {
+      "matches": [
+        "https://www.bilibili.com/*",
+        "https://search.bilibili.com/*",
+        "https://space.bilibili.com/*",
+        "https://t.bilibili.com/*"
+      ],
+      "run_at": "document_start",
+      "js": [
+        "shared/settings.js",
+        "shared/links.js",
+        "content/core/content.js",
+        "content/core/guest.js"
+      ],
+      "exclude_matches": [
+        "https://www.bilibili.com/",
+        "https://www.bilibili.com/?spm_id_from=*",
+        "https://search.bilibili.com/all?*",
+        "https://search.bilibili.com/video?*",
+        "https://search.bilibili.com/all/?*",
+        "https://search.bilibili.com/video/?*",
+        "https://www.bilibili.com/history",
+        "https://www.bilibili.com/history/",
+        "https://www.bilibili.com/history?*",
+        "https://www.bilibili.com/history/?*",
+        "https://space.bilibili.com/*",
+        "https://www.bilibili.com/video/*",
+        "https://www.bilibili.com/list/*",
+        "https://www.bilibili.com/bangumi/play/*",
+        "https://t.bilibili.com/*"
+      ],
+      "css": [
+        "content/core/style.css",
+        "content/core/theme.css",
+        "content/core/pages.css"
+      ]
+    },
+    {
+      "matches": [
+        "https://www.bilibili.com/",
+        "https://www.bilibili.com/?spm_id_from=*"
+      ],
+      "run_at": "document_start",
+      "js": [
+        "shared/settings.js",
+        "shared/links.js",
+        "content/core/content.js",
+        "content/light/cards.js",
+        "content/light/navigation.js",
+        "content/light/static.js",
+        "content/light/home.js",
+        "content/core/guest.js"
+      ],
+      "css": [
+        "content/core/style.css",
+        "content/light/static.css",
+        "content/core/theme.css",
+        "content/core/pages.css",
+        "content/light/layouts.css"
+      ]
+    },
+    {
+      "matches": [
+        "https://search.bilibili.com/all?*",
+        "https://search.bilibili.com/video?*",
+        "https://search.bilibili.com/all/?*",
+        "https://search.bilibili.com/video/?*"
+      ],
+      "run_at": "document_start",
+      "js": [
+        "shared/settings.js",
+        "shared/links.js",
+        "content/core/content.js",
+        "content/light/cards.js",
+        "content/light/navigation.js",
+        "content/light/static.js",
+        "content/light/search.js",
+        "content/core/guest.js"
+      ],
+      "css": [
+        "content/core/style.css",
+        "content/light/static.css",
+        "content/core/theme.css",
+        "content/core/pages.css"
+      ]
+    },
+    {
+      "matches": [
+        "https://www.bilibili.com/history",
+        "https://www.bilibili.com/history/",
+        "https://www.bilibili.com/history?*",
+        "https://www.bilibili.com/history/?*"
+      ],
+      "run_at": "document_start",
+      "js": [
+        "shared/settings.js",
+        "shared/links.js",
+        "content/core/content.js",
+        "content/light/cards.js",
+        "content/light/navigation.js",
+        "content/light/static.js",
+        "content/light/history.js",
+        "content/core/guest.js"
+      ],
+      "css": [
+        "content/core/style.css",
+        "content/light/static.css",
+        "content/core/theme.css",
+        "content/core/pages.css"
+      ]
+    },
+    {
+      "matches": [
+        "https://space.bilibili.com/*"
+      ],
+      "run_at": "document_start",
+      "js": [
+        "shared/settings.js",
+        "shared/links.js",
+        "content/core/content.js",
+        "content/light/cards.js",
+        "content/community/comments.js",
+        "content/community/space.js",
+        "content/core/guest.js"
+      ],
+      "css": [
+        "content/core/style.css",
+        "content/light/static.css",
+        "content/core/theme.css",
+        "content/core/pages.css",
+        "content/community/space.css",
+        "content/community/feed.css"
+      ]
+    },
+    {
+      "matches": [
+        "https://www.bilibili.com/video/*",
+        "https://www.bilibili.com/list/*",
+        "https://www.bilibili.com/bangumi/play/*"
+      ],
+      "run_at": "document_start",
+      "css": [
+        "content/core/style.css",
+        "content/core/theme.css",
+        "content/core/pages.css",
+        "content/player/video.css",
+        "content/player/danmaku.css"
+      ],
+      "js": [
+        "shared/settings.js",
+        "shared/links.js",
+        "content/core/content.js",
+        "content/community/comments.js",
+        "content/player/header.js",
+        "content/player/player.js",
+        "content/player/segments.js",
+        "content/core/guest.js"
+      ]
+    },
+    {
+      "matches": [
+        "https://t.bilibili.com/*"
+      ],
+      "run_at": "document_start",
+      "js": [
+        "shared/settings.js",
+        "shared/links.js",
+        "content/core/content.js",
+        "content/community/comments.js",
+        "content/core/guest.js"
+      ],
+      "css": [
+        "content/core/style.css",
+        "content/core/theme.css",
+        "content/core/pages.css",
+        "content/community/feed.css"
+      ]
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "assets/placeholders/blank.png",
+        "assets/placeholders/empty.js",
+        "assets/placeholders/empty.json"
+      ],
+      "matches": [
+        "https://www.bilibili.com/*",
+        "https://search.bilibili.com/*",
+        "https://space.bilibili.com/*",
+        "https://t.bilibili.com/*"
+      ]
+    }
+  ]
+}

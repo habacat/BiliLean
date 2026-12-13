@@ -1,0 +1,17 @@
+[
+  {
+    "id": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "regexSubstitution": "https://space.bilibili.com/\\1/upload/video"
+      }
+    },
+    "condition": {
+      "regexFilter": "^https://space[.]bilibili[.]com/([0-9]+)/?([?]spm_id_from=[a-zA-Z0-9._-]+)?$",
+      "resourceTypes": [
+        "main_frame"
+      ]
+    }
+  }
+]

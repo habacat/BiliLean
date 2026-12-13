@@ -1,0 +1,80 @@
+[
+  {
+    "id": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "transform": {
+          "queryTransform": {
+            "removeParams": [
+              "spm_id_from",
+              "spm_id",
+              "spm",
+              "spmid",
+              "from_spmid",
+              "from_spm",
+              "from_spm_id",
+              "from_spm_id_from",
+              "vd_source",
+              "bsource",
+              "from",
+              "from_source",
+              "from_channel",
+              "from_videopage",
+              "fromsearch",
+              "search_source",
+              "trackid",
+              "track_id",
+              "tracking_id",
+              "session_id",
+              "sessionid",
+              "visit_id",
+              "seid",
+              "request_id",
+              "share_source",
+              "share_medium",
+              "share_plat",
+              "share_session_id",
+              "share_tag",
+              "share_times",
+              "share_from",
+              "share_id",
+              "share_origin",
+              "share_channel",
+              "share_uid",
+              "share_type",
+              "share_token",
+              "unique_k",
+              "bbid",
+              "buvid",
+              "plat_id",
+              "timestamp",
+              "up_id",
+              "mid",
+              "is_story_h5",
+              "bili_share_source",
+              "utm_source",
+              "utm_medium",
+              "utm_campaign",
+              "utm_term",
+              "utm_content",
+              "utm_id",
+              "gclid",
+              "fbclid",
+              "msclkid"
+            ]
+          }
+        }
+      }
+    },
+    "condition": {
+      "regexFilter": "^https://www[.]bilibili[.]com/(?:video/(?:BV\\w+|av\\d+)|bangumi/play/(?:ep|ss)\\d+|cheese/play/(?:ep|ss)\\d+|list/(?:watchlater|\\d+)(?:/[^/?#]+)*)/?[?]",
+      "resourceTypes": [
+        "main_frame"
+      ],
+      "requestMethods": [
+        "get"
+      ]
+    }
+  }
+]

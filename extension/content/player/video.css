@@ -1,0 +1,211 @@
+#bl-rate {
+  pointer-events:none; position:absolute; z-index:2147483646; left:50%; top:16%;
+  transform:translateX(-50%); color:#fff; background:rgba(12,25,34,.84);
+  padding:7px 18px; border-radius:9px; font:600 21px/1.45 var(--bl-font);
+  font-variant-numeric:tabular-nums;
+}
+
+/* Keep Bilibili's responsive video sizing and native controls. */
+html[data-bl-video] .video-info-container {
+  padding:10px 0 !important; min-height:max(72px,var(--bl-head-size,0px)); height:auto !important;
+  box-sizing:border-box; display:flex; flex-direction:column; justify-content:center;
+}
+html[data-bl-video] .video-info-title { padding-left:0; box-sizing:border-box }
+html[data-bl-video] .video-info-title .video-title {
+  color:var(--bl-ink) !important; font-size:19px !important; font-weight:600 !important; letter-spacing:.01em
+}
+html[data-bl-video] .video-info-detail-list {
+  font:13px/1.4 var(--bl-mono); color:var(--bl-soft) !important; font-variant-numeric:tabular-nums;
+}
+html[data-bl-video] .video-info-detail-list .honor { display:none !important }
+html[data-bl-video] .video-info-detail-list .item { color:var(--bl-soft) !important }
+html[data-bl-video] .video-info-detail-list .item :is(.view-text,.dm-text,.pubdate) { font:inherit !important }
+html[data-bl-video] .video-info-meta { gap:8px }
+html[data-bl-video] .video-info-meta .video-info-detail-list { flex:1 1 auto; min-width:0 }
+html[data-bl-video] .bl-jump {
+  flex:none; display:inline-flex; align-items:center; gap:10px; font:13px/24px var(--bl-mono); color:var(--bl-soft)
+}
+html[data-bl-video] .bl-jump button {
+  display:inline-flex; align-items:center; height:25px; padding:0 8px;
+  font:13px/1.4 var(--bl-font); background:var(--bl-panel);
+  color:var(--bl-signal); border:1px solid var(--bl-edge); border-radius:3px; cursor:pointer
+}
+html[data-bl-video] .bl-jump button:hover { background:var(--bl-active); border-color:var(--bl-signal) }
+html[data-bl-video] .bl-jump button:focus-visible { outline:2px solid var(--bl-signal); outline-offset:2px }
+html[data-bl-video][data-bl-focus] .bl-jump button { display:none }
+html[data-bl-video] .bl-jump code { font:inherit }
+html[data-bl-video] .up-panel-container { height:auto !important; min-height:var(--bl-head-size,72px); display:flex; align-items:center }
+html[data-bl-video] .up-info-container { width:100%; height:auto !important; min-height:0 !important; padding-block:6px; box-sizing:border-box }
+html[data-bl-video] .up-info--right { flex:1 1 0; min-width:0; height:auto !important; max-height:none !important; overflow:visible !important }
+html[data-bl-video] :is(.up-info__detail,.up-info__btn-panel,.upinfo-btn-panel) { min-width:0; max-width:100%; height:auto !important; box-sizing:border-box }
+/* Place the native button beside the identity line. The bio owns the full
+   second row. Preserve the site's separate layouts for co-authored videos. */
+html[data-bl-video] .up-info--right:has(> .up-info__detail .up-detail-top):has(> .up-info__btn-panel .follow-btn) {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:3px 8px;
+}
+html[data-bl-video] .up-info--right:has(> .up-info__btn-panel .follow-btn) .up-info__detail:has(.up-detail-top),
+html[data-bl-video] .up-info--right:has(> .up-info__btn-panel .follow-btn) .up-detail:has(.up-detail-top) {
+  display:contents;
+}
+html[data-bl-video] .up-info--right .up-detail-top {
+  grid-area:1/1; min-width:0; display:flex; align-items:center; gap:8px; overflow:visible;
+}
+html[data-bl-video] .up-detail-top .up-name {
+  min-width:0; max-width:none !important; margin:0 !important; overflow:hidden;
+  white-space:nowrap; text-overflow:ellipsis;
+}
+html[data-bl-video] .up-detail-top .send-msg { flex:none; margin:0 !important; white-space:nowrap; order:2 }
+html[data-bl-video] .up-detail-top[data-bl-region]::after {
+  content:attr(data-bl-region); order:1; flex:none; color:var(--bl-soft);
+  font:12px/1.4 var(--bl-font); white-space:nowrap;
+}
+html[data-bl-video] .up-info--right .up-detail-bottom {
+  grid-column:1/-1; grid-row:2; min-width:0; max-width:100%; margin:0 !important;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+html[data-bl-video] .up-info--right .up-info__btn-panel:has(.follow-btn) {
+  grid-area:1/2; justify-self:end; width:auto !important; margin:0 !important;
+}
+html[data-bl-video] .upinfo-btn-panel:has(.follow-btn) { width:auto !important; margin:0 !important }
+html[data-bl-video] .upinfo-btn-panel .follow-btn {
+  display:flex; align-items:center; justify-content:center; box-sizing:border-box !important;
+  background:var(--bl-active) !important; color:var(--bl-signal) !important; border:1px solid var(--bl-edge) !important;
+  border-radius:3px !important; width:auto !important; min-width:48px !important; max-width:none !important;
+  height:auto !important; min-height:26px; margin:0 !important; padding:2px 8px !important;
+  line-height:20px !important; white-space:nowrap; font-size:13px;
+}
+html[data-bl-video] .upinfo-btn-panel .follow-btn-inner {
+  flex:none !important; color:inherit !important; line-height:20px !important; font-size:13px;
+}
+html[data-bl-video] .upinfo-btn-panel .follow-btn:hover { border-color:var(--bl-signal) !important }
+html[data-bl-video] .upinfo-btn-panel .follow-btn-inner[data-bl-label] { font-size:0 !important }
+html[data-bl-video] .upinfo-btn-panel .follow-btn-inner[data-bl-label] svg { display:none }
+html[data-bl-video] .upinfo-btn-panel .follow-btn-inner[data-bl-label]::after {
+  content:attr(data-bl-label); font:500 13px/20px var(--bl-font);
+}
+html[data-bl-video] :is(.bpx-player-container,.bpx-player-primary-area,.bpx-docker,.player-wrap) { box-shadow:none !important }
+html[data-bl-video] :is(.bpx-player-sending-area,.bpx-player-sending-bar,.bpx-player-sending-wrap) {
+  background-color:var(--bl-panel) !important; box-shadow:none !important; border-radius:0 !important
+}
+html[data-bl-video] .video-toolbar-container { padding:10px 0 !important; border-color:var(--bl-edge) !important }
+html[data-bl-video] .video-toolbar-left .video-toolbar-item-text { font-family:var(--bl-mono) !important }
+html[data-bl-video] .video-desc-container { margin:12px 0 !important }
+/* Only the post-video topic row and campaign module. Keep descriptions, chapters,
+   playlists and any unrelated resource on the same video. */
+html[data-bl-video] .left-container > .video-tag-container,
+html[data-bl-video] .left-container > .activity-m-v1,
+html[data-bl-video] .video-resource-list__item:has(.activity-m-v1,.activity-m,.inside-bg img[src*="web-video-activity-cover"]),
+html[data-bl-video] .video-resource-list:has(> .video-resource-list__item:only-child .activity-m-v1) {
+  display:none !important
+}
+html[data-bl-video] .right-container-inner :is(.danmaku-wrap,.bui-collapse-header,.danmaku-box) { border-radius:3px !important }
+html[data-bl-video] .right-container-inner .danmaku-box { margin-bottom:14px !important }
+html[data-bl-video] .recommend-list-v1 .rec-title { padding-left:0 }
+html[data-bl-video] .rec-list { counter-reset:bl-video }
+html[data-bl-video] .rec-list .video-page-card-small {
+  counter-increment:bl-video; position:relative; margin-bottom:11px !important;
+  content-visibility:auto; contain-intrinsic-block-size:auto 80px;
+}
+html[data-bl-video] .rec-list .video-page-card-small::after {
+  content:counter(bl-video,decimal-leading-zero); position:absolute; top:0; left:0;
+  font:12px/18px var(--bl-mono); color:#d1d6d9; background:#080b0dcc; padding:0 5px; pointer-events:none;
+}
+html[data-bl-video] .video-page-card-small :is(.pic,.pic-box,.b-img,.video-awesome-img,img) { border-radius:3px !important }
+html[data-bl-video] .video-page-card-small :is(.duration,.playinfo) { font-family:var(--bl-mono) !important }
+html[data-bl-video] .video-page-card-small .title:hover { color:var(--bl-signal) !important }
+html[data-bl-no-faces] :is(#commentapp,#comment) .reply-item .user-face { display:none !important }
+html[data-bl-video] #commentapp { scroll-margin-top:78px; container-type:inline-size; container-name:bl-comments }
+html[data-bl-video] bili-comments {
+  --bl-rail:110px; --bl-inset:13px;
+  --bili-comments-font-size-content:15px; --bili-comments-line-height-content:1.5;
+}
+@container bl-comments (max-width:650px) {
+  html[data-bl-video] bili-comments { --bl-rail:0px; --bl-inset:10px }
+}
+@media(max-width:1250px) { html[data-bl-video] .bl-jump code { display:none } }
+@media(max-width:1100px) { html[data-bl-video] .bl-jump { display:none } }
+
+@supports (position-anchor: --bl-meta) {
+  html[data-bl-video] .video-info-meta { anchor-name:--bl-meta; padding-right:206px; box-sizing:border-box }
+  html[data-bl-video] .bl-jump {
+    position:absolute; position-anchor:--bl-meta; top:anchor(top); right:anchor(right);
+    position-visibility:anchors-visible; z-index:3;
+  }
+  @media(max-width:1250px) { html[data-bl-video] .video-info-meta { padding-right:88px } }
+  @media(max-width:1100px) { html[data-bl-video] .video-info-meta { padding-right:0 } }
+}
+
+/* The native edge indicator mirrors playback and buffering. Keep the seek
+   target stationary so moving into the controls doesn't disturb a drag. */
+@media (hover:hover) and (pointer:fine) {
+  html[data-bl-theme] .bpx-player-video-area .bpx-player-control-wrap {
+    opacity:0 !important; transition:none !important;
+  }
+  html[data-bl-theme] .bpx-player-video-area:hover .bpx-player-control-wrap,
+  html[data-bl-theme] .bpx-player-video-area .bpx-player-control-wrap:is(:active,:has(:focus-visible)) {
+    opacity:1 !important;
+  }
+  html[data-bl-theme] .bpx-player-control-wrap :is(.bpx-player-control-entity,.bpx-player-progress-area,.bpx-player-progress-wrap) {
+    opacity:1 !important; visibility:visible !important; transition:none !important;
+  }
+  html[data-bl-theme] .bpx-player-control-wrap :is(.bpx-player-control-mask,.bpx-player-control-bottom,.bpx-player-control-top) {
+    opacity:0 !important; visibility:visible !important; transition:none !important;
+  }
+  html[data-bl-theme] .bpx-player-control-wrap:is(:hover,:active,:has(:focus-visible)) {
+    cursor:default !important;
+  }
+  html[data-bl-theme] .bpx-player-control-wrap:is(:hover,:active,:has(:focus-visible)) :is(.bpx-player-control-mask,.bpx-player-control-bottom,.bpx-player-control-top) {
+    opacity:1 !important;
+  }
+  /* Widen the native drag target vertically without changing the seek coordinates. */
+  html[data-bl-theme] .bpx-player-progress-wrap .bpx-player-progress::before {
+    content:""; position:absolute; inset:-8px 0; cursor:pointer;
+  }
+  html[data-bl-theme] .bpx-player-progress-area .bpx-player-progress-schedule {
+    background-color:rgba(255,255,255,.46) !important; box-shadow:0 0 0 1px #0006;
+  }
+  html[data-bl-theme] :is(#bilibili-player,.bpx-player-container) .bpx-player-control-wrap .bpx-player-shadow-progress-area {
+    position:absolute !important; inset:auto 0 0 !important; height:2px !important;
+    display:block !important; opacity:1 !important; visibility:visible !important;
+    pointer-events:none !important; overflow:hidden; transition:none !important;
+  }
+  html[data-bl-theme] :is(#bilibili-player,.bpx-player-container) .bpx-player-control-wrap:is(:hover,:active,:has(:focus-visible)) .bpx-player-shadow-progress-area {
+    opacity:0 !important;
+  }
+  html[data-bl-theme] .bpx-player-shadow-progress-area :is(.bpx-player-shadow-progress-schedule-wrap,.bpx-player-progress-schedule) {
+    height:100% !important; pointer-events:none !important;
+  }
+  /* Use the existing SVG, keeping its native enabled/disabled state. */
+  html[data-bl-theme] .bpx-player-control-wrap .bpx-player-pbp { transition:none !important }
+  html[data-bl-theme] .bpx-player-control-wrap:not(:hover,:active,:has(:focus-visible)) .bpx-player-pbp {
+    top:auto !important; bottom:2px !important; height:10px !important;
+    padding-inline:0 !important; transform:none !important; pointer-events:none !important;
+  }
+  html[data-bl-theme] .bpx-player-control-wrap:not(:hover,:active,:has(:focus-visible)) .bpx-player-pbp-pin-icon {
+    display:none !important;
+  }
+}
+
+/* Keep the action outside the seek strip. Use a native button for keyboard undo. */
+html[data-bl-video] .bl-skip {
+  position:absolute; left:16px; bottom:78px; z-index:2147483600; display:flex;
+  align-items:center; gap:16px; padding:7px 12px; border-radius:5px;
+  color:#d9dce0; background:rgba(10,13,17,.93); font:13px/22px var(--bl-font);
+}
+html[data-bl-video] .bl-skip button {
+  cursor:pointer; color:#81d7df; background:transparent; border:none;
+  padding:2px 4px; font:inherit;
+}
+html[data-bl-video] .bl-skip button:hover { text-decoration:underline }
+
+/* The native mini surface is already fixed and clipped. Isolate only its
+   contents. The normal player, its outer scroll anchor and menus stay native. */
+html[data-bl-video] .bpx-player-container[data-screen="mini"] .bpx-player-video-area {
+  contain:layout paint;
+}
+
+/* Keep the mini video on a rectangular clip. Rounded clipping triggered a
+   costly first-use GPU raster task on Windows. Do not touch the normal view. */
+html[data-bl-video] .bpx-player-container[data-screen="mini"] {
+  border-radius:0 !important;
+}

@@ -1,0 +1,43 @@
+/* Keep native pages intact outside specific cards and ad slots. */
+html[data-bl-ads] :is(
+  #slide_ad, .slide-ad-exp, .right-bottom-banner.ad-report, .ad-floor-exp, .video-page-special-card-small,
+  .brand-ad-list, .ad-feedback-entry, .bili-header__bar .game-download-notify-entry-wrap,
+  .bili-header__bar .game-entry-popover-wrap, .bili-header__bar a[href^="//app.bilibili.com/"],
+  .video-list > div:has(> .bili-video-card :is(.bili-video-card__stats--ad,a[href*="//cm.bilibili.com/"])),
+  .feed-card:has(.bili-video-card__stats--ad, a[href*="//cm.bilibili.com/"]),
+  .bili-video-card:has(.bili-video-card__stats--ad, a[href*="//cm.bilibili.com/"])
+) { display:none !important }
+html[data-bl-still] :is(.bili-header__bar, .bili-video-card, .video-page-card-small, .bili-live-card) * {
+  animation:none !important; transition:none !important
+}
+html[data-bl-focus] :is(.right-container .recommend-list-v1, #reco_list, .right-container .rec-list, #comment, #commentapp, .comment-container, bili-comments) {
+  display:none !important
+}
+
+/* Only global navigation entries. Never hide the profile submission tab. */
+html[data-bl-theme] .bili-header__bar :is(
+  .left-entry__item:has(a:is([href*="//live.bilibili.com"],[href*="//show.bilibili.com"],[href*="//manga.bilibili.com"],[href*="/match/"])),
+  .vip-entry, .right-upload-entry, .upload-entry, .right-entry__item:not(.header-avatar-wrap):has(> [data-idx="creation"],> [data-idx="upload"],> a[href*="//member.bilibili.com/"],> a[href*="//account.bilibili.com/big"])
+),
+html[data-bl-theme] :is(
+   .upinfo-btn-panel :is(.old-charge-btn,.new-charge-btn,.not-follow-charge-btn,.follow-charge-btn),
+  .up-info__btn-panel :is(.charge-btn,.charge-btn-loaded,[class*="-charge-btn"]),
+  .up-info__btn-panel .charge-btn-box,.upinfo-btn-panel .electric-btn,.up-avatar-wrap .bili-avatar-pendent-dom,
+  .bili-avatar-pendent-dom, .bili-avatar-pendant-dom, .up-avatar-wrap .bili-avatar-icon,
+  .video-page-card-small:has(a[href*="//cm.bilibili.com/"]),.video-page-game-card,.video-page-game-card-small,
+  .ad-report:has(a[href*="//cm.bilibili.com/"]),.video-page-card-small:has(.game-card),
+  .reply-item .user-face .pendant,.reply-item .user-sailing,.reply-item .user-level,
+  .reply-item .user-name .fan-medal,.reply-item .user-face .b-img img[src*="/bfs/garb/"]
+) { display:none !important }
+html[data-bl-video] .upinfo-btn-panel .follow-btn { flex:1 1 auto !important }
+html[data-bl-theme] .bili-header__bar .header-avatar-unlogin-wrap:not(:hover):not(:focus-within) .v-popover { display:none !important }
+html[data-bl-theme] .bili-header__bar .right-entry__main { justify-content:flex-end }
+html[data-bl-theme] #commentapp .reply-item:not(:focus-within) { content-visibility:auto; contain-intrinsic-block-size:auto 176px }
+@keyframes bl-comments-ready { from { outline-offset:0 } to { outline-offset:0 } }
+html[data-bl-theme] bili-comments:defined { animation:bl-comments-ready 1ms linear 1 !important }
+
+/* The avatar itself remains available for explicit sign-in. */
+html[data-bl-theme] .header-avatar-unlogin-wrap .login-panel-popover,
+html[data-bl-theme] body > .bili-mini-mask:not([data-bl-manual-login]):has(.bili-mini-close-icon) {
+  display: none !important;
+}

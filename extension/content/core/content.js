@@ -1,0 +1,141 @@
+// Page-local startup. Isolated-world modules share one immutable settings snapshot.
+const blPage = (() => {
+  'use strict';
+  const www = location.hostname === 'www.bilibili.com';
+  // Keep in sync with home.json. Login callbacks and other query strings stay native.
+  const home =
+    www &&
+    /^https:\/\/www\.bilibili\.com\/([?]spm_id_from=[a-zA-Z0-9._-]+)?$/.test(location.href.split('#')[0]);
+  const params = new URLSearchParams(location.search);
+  const search =
+    /^https:\/\/search\.bilibili\.com\/(all|video)\/?\?([^&]*&)*keyword=[^&]+/.test(
+      location.href.split('#')[0]
+    ) && !/(?:\?|&)bl_original=1(?:&|$)/.test(location.search);
+  const historyPage =
+    www &&
+    /^\/history\/?$/.test(location.pathname) &&
+    (!location.search || /^\?spm_id_from=[a-zA-Z0-9._-]+$/.test(location.search));
+  const feed = location.hostname === 't.bilibili.com' && location.pathname === '/';
+  const root = new Promise((resolve) => {
+    if (document.documentElement) return resolve(document.documentElement);
+    const observer = new MutationObserver(() => {
+      if (!document.documentElement) return;
+      observer.disconnect();
+      resolve(document.documentElement);
+    });
+    observer.observe(document, { childList: true });
+  });
+  let theme = 'night';
+  function applyTheme(html, value) {
+    theme = value;
+    html.dataset.blTheme = theme;
+    html.dataset.blPalette = theme === 'day' ? 'day' : 'night';
+    const select = document.getElementById('bl-theme');
+    if (select) select.value = theme;
+  }
+  const ready = new Promise((resolve) => {
+    if (document.readyState !== 'loading') resolve();
+    else document.addEventListener('DOMContentLoaded', resolve, { once: true });
+  });
+  function safeURL(value, host, path) {
+    if (!value) return '';
+    try {
+      const u = new URL(value, 'https://www.bilibili.com/');
+      if (
+        u.protocol === 'https:' &&
+        !u.username &&
+        !u.password &&
+        !u.port &&
+        host.test(u.hostname) &&
+        path.test(u.pathname)
+      )
+        return u.href;
+    } catch {}
+    return '';
+  }
+  const previewAreas =
+    '.popular-list .video-card, .upload-video-card, .bili-dyn-card-video, .bili-dyn-card-pgc, .bili-cover-card, .bili-video-card, .video-page-card-small .pic-box, .bili-live-card, .framepreview-box';
+  function stopPreview(e) {
+    if (e.target instanceof Element && e.target.closest(previewAreas)) e.stopImmediatePropagation();
+  }
+  function queueVideo(e) {
+    if (!e.isTrusted || e.defaultPrevented || e.altKey || e.shiftKey) return;
+    if (!(e.type === 'auxclick' ? e.button === 1 : e.button === 0 && (e.ctrlKey || e.metaKey))) return;
+    const a = e.target.closest?.('a[href]');
+    if (!a || a.hasAttribute('download')) return;
+    const url = safeURL(blCleanVideoURL(a.href), /^www\.bilibili\.com$/, /^\/video\/(BV\w+|av\d+)\/?$/);
+    if (!url || !blConnected()) return;
+    const title =
+      a.title ||
+      a.closest('.bili-video-card,.video-page-card-small')?.querySelector('h3,.title')?.textContent ||
+      a.textContent;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    const fallback = () => window.open(url, '_blank', 'noopener');
+    blMessage({ type: 'defer', url, title: title.trim().slice(0, 100) }).then((ok) => {
+      if (!ok) fallback();
+    }, fallback);
+  }
+
+  const playback = www && /^\/(video|list|bangumi\/play)\//.test(location.pathname);
+  const kind = home ? 'home' : search ? 'search' : historyPage ? 'history' : null;
+  const settings = blReadSettings(playback ? { speed: null } : {}).then(Object.freeze);
+  function original() {
+    const url = new URL(location.href);
+    if (url.searchParams.get('bl_original') === '1') return;
+    url.searchParams.set('bl_original', '1');
+    location.replace(url.href);
+  }
+  const startup = Promise.all([settings, root]).then(([prefs, html]) => {
+    if (!prefs.enabled || !blConnected()) return;
+    applyTheme(html, prefs.theme);
+    const stopCleaning = blInstallLinkCleanup();
+    const previewEvents = new AbortController();
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area !== 'local') return;
+      if (changes.enabled?.newValue === false) {
+        stopCleaning();
+        previewEvents.abort();
+        window.removeEventListener('click', queueVideo, true);
+        window.removeEventListener('auxclick', queueVideo, true);
+        delete html.dataset.blTheme;
+        delete html.dataset.blPalette;
+      } else if (changes.theme && html.dataset.blTheme) applyTheme(html, changes.theme.newValue);
+    });
+    if (feed && prefs.feed && !params.has('bl_original')) html.dataset.blFeed = '';
+    if (prefs.defer) {
+      window.addEventListener('click', queueVideo, true);
+      window.addEventListener('auxclick', queueVideo, true);
+    }
+    if (kind && document.contentType === 'text/plain') return;
+    if (prefs.preview) {
+      for (const type of ['mouseenter', 'mouseover', 'pointerenter', 'pointerover']) {
+        window.addEventListener(type, stopPreview, {
+          capture: true,
+          passive: true,
+          signal: previewEvents.signal
+        });
+      }
+    }
+    if (prefs.ads) html.dataset.blAds = '';
+    if (prefs.preview) html.dataset.blStill = '';
+    if (prefs.focus && playback) html.dataset.blFocus = '';
+  });
+  startup.catch(blReport).finally(async () => {
+    if (!kind || document.contentType !== 'text/plain') (await root).dataset.blReady = '';
+  });
+  return Object.freeze({
+    kind,
+    params,
+    ready,
+    root,
+    settings,
+    startup,
+    original,
+    safeURL,
+    applyTheme,
+    get theme() {
+      return theme;
+    }
+  });
+})();
