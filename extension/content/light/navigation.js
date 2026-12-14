@@ -79,7 +79,7 @@ const blNavigation = (() => {
       const detail = node('span', 'preview-copy');
       detail.append(
         node('span', 'preview-title', v.title),
-        node('small', '', [v.author, v.date].filter(Boolean).join(' · '))
+        node('small', '', [v.author, v.date].filter(Boolean).join('　'))
       );
       a.append(art, detail);
       return a;

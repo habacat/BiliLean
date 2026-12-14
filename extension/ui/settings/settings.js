@@ -126,7 +126,7 @@
       if (msg.done) {
         const best = blSources.rows.find(([id]) => max > 0 && lines.get(id).speed === max);
         if (best) lines.get(best[0]).rate.classList.add('best');
-        return finish('测速完成，' + ok + ' 条可用' + (best ? ' · 最快 ' + best[1] : ''));
+        return finish('测速完成，' + ok + ' 条可用' + (best ? '，最快为 ' + best[1] : ''));
       }
       if (!msg.id) {
         if (msg.error) finish(msg.error);
@@ -136,7 +136,7 @@
       if (!line) return;
       count++;
       $('summary').textContent =
-        '已测 ' + count + ' / ' + (lines.size - 1) + ' · ' + (msg.error ? '当前线路不可用' : '下载中');
+        '已测 ' + count + ' / ' + (lines.size - 1) + '，' + (msg.error ? '当前线路不可用' : '下载中');
       if (msg.error) {
         line.rate.textContent = msg.error;
         return;

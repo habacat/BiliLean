@@ -51,7 +51,7 @@ const fs = require('node:fs');
         const host = document.createDocumentFragment();
         for (let i = 0; i < count; i++) {
           const dm = template.cloneNode(false);
-          dm.textContent = '流畅度测试 · 弹幕 ' + String(i).padStart(3, '0');
+          dm.textContent = '流畅度测试 弹幕 ' + String(i).padStart(3, '0');
           dm.style.setProperty(
             '--offset',
             Math.round(width * (0.58 + (0.39 * ((i * 79) % 101)) / 101)) + 'px'

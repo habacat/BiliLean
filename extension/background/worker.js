@@ -111,7 +111,7 @@ chrome.runtime.onMessage.addListener((msg, sender, respond) => {
     sender.frameId === 0 &&
     /^https:\/\/www\.bilibili\.com\/video\//.test(sender.url) &&
     /^\d{1,20}$/.test(msg.uid) &&
-    /^属地 [\p{L}· .()（）-]{1,32}$/u.test(msg.text) &&
+    /^属地 [\p{L}\u00b7 .()（）-]{1,32}$/u.test(msg.text) &&
     Number.isSafeInteger(msg.timestamp) &&
     msg.timestamp > 0 &&
     msg.timestamp <= Date.now() / 1000 + 60

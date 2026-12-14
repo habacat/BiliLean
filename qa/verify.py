@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT / ".work"
 QUICK = [
     "paths", "guest-policy", "compat-policy", "reports-policy", "reports",
-    "third-party", "codec-policy", "segments-fixture", "resilience", "comment-perf",
+    "third-party", "codec-policy", "segments-fixture", "segments-reconnect", "resilience", "comment-perf",
     "diagnostics", "sponsors", "player-gestures", "mouse", "seek", "fullscreen",
 ]
 FULL = QUICK + [

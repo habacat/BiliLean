@@ -54,9 +54,6 @@
     function stop() {
       clearTimeout(timer);
     }
-    function active() {
-      return !signal.aborted && v.isConnected && v.currentSrc === session.src && route() === session.page;
-    }
     function undoButton(range, previous) {
       clearNotice();
       notice = document.createElement('div');
@@ -66,7 +63,7 @@
       undo.textContent = '撤销';
       undo.addEventListener('click', (e) => {
         e.stopPropagation();
-        if (!active()) return;
+        if (!isCurrent(session)) return;
         range.ignored = true;
         clearNotice();
         v.currentTime = previous;
@@ -77,7 +74,8 @@
     }
     function check() {
       stop();
-      if (!active() || v.ended || v.paused || v.seeking || v.readyState < 2 || v.playbackRate <= 0) return;
+      if (!isCurrent(session) || v.ended || v.paused || v.seeking || v.readyState < 2 || v.playbackRate <= 0)
+        return;
       const t = v.currentTime;
       const range = ranges.find((r) => !r.ignored && r.end - t > 0.08);
       if (!range) return;
@@ -121,6 +119,36 @@
     document.addEventListener('visibilitychange', check, { signal });
     check();
   }
+  function isCurrent(session) {
+    return (
+      current === session &&
+      session.v.isConnected &&
+      session.v.currentSrc === session.src &&
+      route() === session.page
+    );
+  }
+  // The worker can disappear while the community lookup is pending. Only
+  // replay this read, once, and only for the same video and part.
+  async function lookup(session) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        return await blMessage({ type: 'sponsors', bvid: session.bvid });
+      } catch (error) {
+        if (!isCurrent(session) || !blConnected()) return [];
+        if (
+          !/message (?:channel|port) closed before a response was received|receiving end does not exist/i.test(
+            String(error?.message || error)
+          )
+        )
+          throw error;
+        if (attempt) return [];
+        await new Promise((resolve) => setTimeout(resolve, 250));
+        if (!isCurrent(session) || !blConnected()) return [];
+        const media = identity();
+        if (media?.bvid !== session.bvid || media.cid !== session.cid) return [];
+      }
+    }
+  }
   async function refresh(v) {
     if (!enabled || !v?.matches(selector) || !v.isConnected || !v.currentSrc || v.readyState < 1) return;
     const page = route(),
@@ -138,8 +166,8 @@
     reset();
     const ctrl = new AbortController();
     const session = (current = { ...media, v, page, src, signal: ctrl.signal, abort: () => ctrl.abort() });
-    const rows = await blMessage({ type: 'sponsors', bvid: media.bvid });
-    if (current !== session || v.currentSrc !== src || route() !== page || !v.isConnected) return;
+    const rows = await lookup(session);
+    if (!isCurrent(session)) return;
     if (!Number.isFinite(v.duration) && rows?.length) {
       v.addEventListener(
         'durationchange',

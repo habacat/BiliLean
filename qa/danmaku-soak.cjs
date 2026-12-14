@@ -44,7 +44,7 @@ const start = require('./start.cjs');
         worst = 0;
       const make = (i) => {
         const n = template.cloneNode(false);
-        n.textContent = '测试弹幕 ' + String(++added).padStart(4, '0') + ' · 丝滑';
+        n.textContent = '测试弹幕 ' + String(++added).padStart(4, '0') + ' 丝滑';
         n.style.setProperty('--offset', Math.round(width * (0.85 + (0.13 * ((i * 79) % 101)) / 101)) + 'px');
         n.style.setProperty('--top', ((i * 29) % (height - 34)) + 'px');
         n.style.setProperty('--translateX', -(width + 240) + 'px');

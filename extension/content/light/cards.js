@@ -48,7 +48,7 @@ const blCards = (() => {
         author: get('info--author'),
         duration: get('stats__duration'),
         views: get('stats--text') || get('stats--item'),
-        date: get('info--date').replace(/^·\s*/, ''),
+        date: get('info--date').replace(/^\u00b7\s*/, ''),
         space: safeURL(owner?.getAttribute('href'), /^space\.bilibili\.com$/, /^\/\d+\/?$/),
         cover: safeURL(
           img?.currentSrc ||
@@ -120,7 +120,7 @@ const blCards = (() => {
     a.append(cover, title);
     const meta = node('div', 'meta');
     if (v.author) meta.append(v.space ? link(v.space, v.author, true) : node('span', '', v.author));
-    meta.append(node('span', '', [v.views && v.views + '播放', v.date].filter(Boolean).join(' · ')));
+    meta.append(node('span', '', [v.views && v.views + '播放', v.date].filter(Boolean).join('　')));
     el.append(a, meta);
     return el;
   }
@@ -166,7 +166,7 @@ const blCards = (() => {
     const when = new Date(Number(row.view_at) * 1000);
     const label =
       video && length > 0 ? (done ? '已看完' : clock(watched) + ' / ' + clock(length)) : row.tag_name;
-    const part = h.page > 1 ? 'P' + h.page + ' · ' : '';
+    const part = h.page > 1 ? 'P' + h.page + ' ' : '';
     return {
       url: dest.href,
       title: part + (row.title || h.part || '无标题'),

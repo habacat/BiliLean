@@ -33,7 +33,7 @@ const prefix='.work/'+process.argv[2]+'-133-';
  let failed=false;
  await p.route(url+'**',async r=>{
    const u=new URL(r.request().url()),path=u.pathname;let data;
-   const rows=Array.from({length:10},(_,i)=>({title:'本地测试 · 第 '+(i+1)+' 条  '+('标题文字'.repeat(9)),bvid:'BV1gA1LzxENZ',cover:img,pic:img,duration:1893,owner:{name:'示例 UP 主'}}));
+   const rows=Array.from({length:10},(_,i)=>({title:'本地测试 第 '+(i+1)+' 条  '+('标题文字'.repeat(9)),bvid:'BV1gA1LzxENZ',cover:img,pic:img,duration:1893,owner:{name:'示例 UP 主'}}));
    if(path.endsWith('/history/cursor'))data={list:rows.map(v=>({...v,view_at:1700000000,progress:281,author_name:'测试作者',history:{business:'archive',page:2,bvid:v.bvid}}))};
    else if(path.endsWith('/web-interface/nav'))data={isLogin:true,mid:10001};
    else if(path.endsWith('/feed/nav'))data={items:rows.map(v=>({title:v.title,author:v.owner,jump_url:'//www.bilibili.com/video/'+v.bvid,cover:img}))};

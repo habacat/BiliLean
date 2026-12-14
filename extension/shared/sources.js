@@ -14,12 +14,12 @@ const blSources = (() => {
   ];
   for (const [name, codes] of groups)
     for (const code of codes)
-      rows.push([code, name + ' · ' + code, 'upos-sz-mirror' + code + '.bilivideo.com']);
+      rows.push([code, name + ' ' + code, 'upos-sz-mirror' + code + '.bilivideo.com']);
   rows.push(
-    ['tf_hw', '华为云 · TF', 'upos-tf-all-hw.bilivideo.com'],
-    ['tf_tx', '腾讯云 · TF', 'upos-tf-all-tx.bilivideo.com'],
-    ['hk', '香港 · BCache', 'cn-hk-eq-bcache-01.bilivideo.com'],
-    ['akamai', '海外 · Akamai', 'upos-hz-mirrorakam.akamaized.net']
+    ['tf_hw', '华为云 TF', 'upos-tf-all-hw.bilivideo.com'],
+    ['tf_tx', '腾讯云 TF', 'upos-tf-all-tx.bilivideo.com'],
+    ['hk', '香港 BCache', 'cn-hk-eq-bcache-01.bilivideo.com'],
+    ['akamai', '海外 Akamai', 'upos-hz-mirrorakam.akamaized.net']
   );
   const names = new Map(rows.map(([id, , host]) => [id, host]));
   function parse(value) {

@@ -34,7 +34,7 @@ const channel=process.argv[2]||'chrome',prefix='.work/'+channel+'-';
  await h.locator('nav a').last().click();await h.waitForSelector('.history-record');assert.equal(await h.locator('.history-view').count(),0);
  console.log('original history OK');
  const calls=[];
- const a={kid:5,history:{business:'archive',bvid:'BV1TmCWz6ErT',page:2},duration:180,progress:42,title:'测试视频 · 第二集',author_name:'示例作者',author_mid:946974,view_at:1797000000};
+ const a={kid:5,history:{business:'archive',bvid:'BV1TmCWz6ErT',page:2},duration:180,progress:42,title:'测试视频 第二集',author_name:'示例作者',author_mid:946974,view_at:1797000000};
  const b={...a,kid:4,history:{business:'pgc',epid:123456},title:'示例番剧',progress:-1};
  const c={...a,kid:3,history:{business:'article',oid:1234},title:'专栏示例',duration:0};
  const d={...a,kid:2,history:{business:'live',oid:54321},title:'直播示例',duration:0};

@@ -77,7 +77,7 @@ function blDownloads({ on, signal: lifetime, prefs }) {
       const files = [];
       for (const key of parts) {
         const text = key === 'video' ? '视频' : '音频';
-        label.textContent = text + '准备中 · 点击取消';
+        label.textContent = text + '准备中，点击取消';
         files.push(
           await load(media[key], signal, (n, total) => {
             if (performance.now() - last < 160) return;
@@ -86,7 +86,7 @@ function blDownloads({ on, signal: lifetime, prefs }) {
               text +
               ' ' +
               (total ? Math.floor((n / total) * 100) + '%' : (n / 1048576).toFixed(1) + ' MB') +
-              ' · 点击取消';
+              '，点击取消';
           })
         );
       }
@@ -132,7 +132,7 @@ function blDownloads({ on, signal: lifetime, prefs }) {
         previous = key;
         const label = qualities.find(([id]) => id === current)?.[1];
         resolution.replaceChildren(
-          new Option('跟随播放' + (label ? ' · ' + label : ''), '0'),
+          new Option('跟随播放' + (label ? '（' + label + '）' : ''), '0'),
           ...qualities.map(([id, name]) => new Option(name.slice(0, 48), String(id)))
         );
         if (qualities.some(([id]) => String(id) === chosen)) resolution.value = chosen;
@@ -149,8 +149,8 @@ function blDownloads({ on, signal: lifetime, prefs }) {
       };
       for (const [kind, name] of [
         ['both', '下载视频（含声音）'],
-        ['audio', '仅音频 · M4A'],
-        ['video', '仅视频轨 · 无声']
+        ['audio', '仅音频（M4A）'],
+        ['video', '仅视频轨（无声）']
       ]) {
         const b = document.createElement('button');
         b.type = 'button';

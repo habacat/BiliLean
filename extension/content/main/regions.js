@@ -8,7 +8,7 @@
     if (typeof value !== 'string') return '';
     const label = value.trim().replace(prefix, '').trim();
     if (
-      !/^[\p{L}· .()（）-]{1,32}$/u.test(label) ||
+      !/^[\p{L}\u00b7 .()（）-]{1,32}$/u.test(label) ||
       !/\p{L}/u.test(label) ||
       /^(?:未知|暂无|不详|未公开|保密|undefined|null|unknown)$/i.test(label)
     )

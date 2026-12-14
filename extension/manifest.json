@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "轻映 · B 站精简",
-  "version": "1.7.1",
+  "name": "轻映（B 站精简）",
+  "version": "1.7.2",
   "options_page": "ui/settings/settings.html",
   "description": "轻量首页、搜索和历史记录，精简动态、个人空间与播放页。支持日间、夜间、灰度和视频鼠标操作。",
   "minimum_chrome_version": "121",
@@ -13,7 +13,7 @@
   },
   "action": {
     "default_popup": "ui/popup/popup.html",
-    "default_title": "轻映 · B 站精简"
+    "default_title": "轻映（B 站精简）"
   },
   "permissions": [
     "declarativeNetRequestWithHostAccess",
