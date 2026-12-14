@@ -5,6 +5,7 @@
 <link rel="stylesheet" href="popup.css">
 <body>
 <header><img src="../../assets/icons/mark.svg" width="32" height="32" alt=""><h1>轻映</h1>
+<button id="more" type="button">更多设置</button>
 <label><span id="power">读取中</span><input type="checkbox" role="switch" id="enabled" aria-label="启用轻映" disabled></label></header>
 <fieldset disabled>
 <div class="appearance">
@@ -16,17 +17,21 @@
   </div>
 </div>
 <div class="block">
+<div class="pairs">
 <label>轻量首页<input type="checkbox" role="switch" id="home"></label>
 <label>轻量搜索<input type="checkbox" role="switch" id="search"></label>
 <label>轻量历史记录<input type="checkbox" role="switch" id="history"></label>
 <label>精简动态<input type="checkbox" role="switch" id="feed"></label>
+</div>
 <label>个人空间直达投稿<input type="checkbox" role="switch" id="space"></label>
 <label>精简广告<input type="checkbox" role="switch" id="ads"></label>
 <label title="减少主站统计和第三方设备指纹采集。若遇验证问题，请关闭后刷新">减少主站统计上报<input type="checkbox" role="switch" id="reduceReports"></label>
 </div>
 <div class="block">
+<div class="pairs">
 <label title="默认只显示作者名与 UP 主标记，刷新视频页生效">加载评论头像<input type="checkbox" role="switch" id="avatars"></label>
 <label title="仅在 B 站提供时显示，刷新页面生效">显示 IP 属地<input type="checkbox" role="switch" id="regions"></label>
+</div>
 <label>关闭悬停预览<input type="checkbox" role="switch" id="preview"></label>
 <label title="Ctrl 点击或中键开视频，切过去再加载">后台标签延迟加载<input type="checkbox" role="switch" id="defer"></label>
 <label title="打开新视频时尝试播放，浏览器可能要求先静音">打开视频自动播放<input type="checkbox" role="switch" id="autoplay"></label>
@@ -36,8 +41,15 @@
 <label title="收起评论与相关推荐，保留分集和弹幕">专注看视频<input type="checkbox" role="switch" id="focus"></label>
 <label><span>快捷键与倍速记忆<small>V 加速　X 减速　Z 切换原速　F 全屏</small></span><input type="checkbox" role="switch" id="keys"></label>
 </div>
+<div class="block" role="group" aria-labelledby="fullscreenLabel">
+<small id="fullscreenLabel">全屏时，鼠标离开底部后显示</small>
+<div class="pairs">
+<label>进度条<input type="checkbox" role="switch" id="fullscreenProgress"></label>
+<label title="仅在视频提供高能进度条时显示">热度图<input type="checkbox" role="switch" id="fullscreenHeatmap"></label>
+</div>
+</div>
 </fieldset>
-<footer><span role="status">外观即时生效，其他设置请刷新</span><button disabled>恢复默认</button></footer>
+<footer><span role="status">外观和全屏设置即时生效</span><button disabled>恢复默认</button></footer>
 <script src="../../shared/settings.js"></script>
 <script src="popup.js"></script>
 </body>

@@ -17,6 +17,7 @@ const start = require('./start.cjs');
     const resources = await panel.evaluate(async () => {
       const manifest = chrome.runtime.getManifest();
       const files = new Set([
+        manifest.options_page,
         ...Object.values(manifest.icons),
         manifest.background.service_worker,
         ...manifest.content_scripts.flatMap((entry) => [...(entry.js || []), ...(entry.css || [])]),

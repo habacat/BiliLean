@@ -172,15 +172,66 @@
     pendingThreads.add(host);
     near.observe(host);
   }
+  let skipGoods = true,
+    matches = () => false;
+  const boundComments = new WeakMap();
+  function filterReply(host) {
+    const row = host.localName === 'bili-comment-renderer' ? host.getRootNode().host : host;
+    if (!row) return;
+    const apply = (message, goods) => {
+      if (typeof message !== 'string') return;
+      const hidden =
+        (skipGoods && (goods || /https?:\/\/gaoneng\.bilibili\.com\/tetris/i.test(message))) ||
+        matches(message);
+      row.toggleAttribute('data-bl-filtered', !!hidden);
+    };
+    host.addEventListener('bl-reply-content', (event) => {
+      try {
+        const [message, goods] = JSON.parse(event.detail);
+        apply(message, goods === true);
+      } catch {}
+    });
+    const check = () => {
+      const content = host.shadowRoot.querySelector('#content,bili-rich-text');
+      if (content)
+        apply(content.textContent, !!content.querySelector('a[href*="//gaoneng.bilibili.com/tetris"]'));
+      host.dispatchEvent(new Event('bl-check-reply', { bubbles: true, composed: true }));
+    };
+    boundComments.set(host, check);
+    check();
+  }
+  function updateFilters(prefs) {
+    skipGoods = prefs.enabled && prefs.blockGoodsComments !== false;
+    try {
+      matches = blFilters(prefs.enabled ? prefs.commentFilters : '');
+    } catch {
+      matches = () => false;
+    }
+    document.documentElement?.toggleAttribute(
+      'data-bl-no-goods',
+      prefs.enabled && prefs.blockGoodsFeed !== false
+    );
+  }
+  function revisit(root) {
+    for (const el of root.querySelectorAll(
+      'bili-comments,bili-comment-thread-renderer,bili-comment-renderer,bili-comment-replies-renderer,bili-comment-reply-renderer'
+    )) {
+      if (!el.shadowRoot || !visited.has(el.shadowRoot)) continue;
+      boundComments.get(el)?.();
+      revisit(el.shadowRoot);
+    }
+  }
   function styleTree(host) {
     const tree = host.shadowRoot;
     if (!tree || visited.has(tree)) return;
     visited.add(tree);
     const name = host.localName;
+    if (name === 'bili-comment-renderer' || name === 'bili-comment-reply-renderer') filterReply(host);
     if (showRegions && name === 'bili-comment-action-buttons-renderer') {
       host.dispatchEvent(new Event('bl-region-comment', { composed: true, bubbles: true }));
     }
     if (
+      name === 'bili-comment-thread-renderer' ||
       rules[name] ||
       name === 'bili-rich-text' ||
       name === 'bili-comment-rich-textarea' ||
@@ -188,7 +239,9 @@
     ) {
       if (!sheets.has(name)) {
         const sheet = new CSSStyleSheet();
-        sheet.replaceSync(fontRule + (rules[name] || ''));
+        sheet.replaceSync(
+          fontRule + (rules[name] || '') + ':host([data-bl-filtered]){display:none !important}'
+        );
         sheets.set(name, sheet);
       }
       tree.adoptedStyleSheets.push(sheets.get(name));
@@ -218,11 +271,37 @@
     }
   });
   blPage.settings
-    .then((prefs) => {
+    .then(async (prefs) => {
       if (!prefs || !blConnected()) return;
       const { enabled, avatars, regions } = prefs;
       blMessage({ type: 'videoImages', enabled, avatars }).catch(() => {});
       if (!enabled) return;
+      await blPage.root;
+      updateFilters(prefs);
+      chrome.storage.onChanged.addListener(async (changes, area) => {
+        if (
+          area !== 'local' ||
+          !(changes.enabled || changes.blockGoodsComments || changes.commentFilters || changes.blockGoodsFeed)
+        )
+          return;
+        try {
+          updateFilters(await blReadSettings());
+          revisit(document);
+        } catch (e) {
+          blReport(e);
+        }
+      });
+      if (community) {
+        const post = (el) => el.dispatchEvent(new Event('bl-check-post', { bubbles: true }));
+        document.addEventListener(
+          'animationstart',
+          (e) => {
+            if (e.animationName === 'bl-goods-post') post(e.target);
+          },
+          true
+        );
+        document.querySelectorAll('.bili-dyn-list__item,.bili-dyn-item').forEach(post);
+      }
       showRegions = !!regions;
       showAvatars = !!avatars;
       if (playback && !prefs.focus) document.dispatchEvent(new Event('bl-prepare-comments'));
@@ -327,7 +406,6 @@
         window.navigation?.addEventListener('currententrychange', () => requestAnimationFrame(connect));
       }
       const init = () => {
-        if (playback) document.documentElement.dataset.blVideo = '';
         if (!avatars) document.documentElement.dataset.blNoFaces = '';
         connect();
       };

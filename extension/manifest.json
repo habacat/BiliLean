@@ -1,7 +1,8 @@
 {
   "manifest_version": 3,
   "name": "轻映 · B 站精简",
-  "version": "1.6.3",
+  "version": "1.7.0",
+  "options_page": "ui/settings/settings.html",
   "description": "轻量首页、搜索和历史记录，精简动态、个人空间与播放页。支持日间、夜间、灰度和视频鼠标操作。",
   "minimum_chrome_version": "121",
   "icons": {
@@ -103,6 +104,9 @@
       "world": "MAIN",
       "js": [
         "content/main/codec.js",
+        "shared/sources.js",
+        "content/main/xhr.js",
+        "content/main/cdn.js",
         "content/main/comment-preload.js",
         "content/main/video-compat.js",
         "content/main/video-reports.js",
@@ -120,7 +124,8 @@
       "run_at": "document_start",
       "world": "MAIN",
       "js": [
-        "content/main/regions.js"
+        "content/main/regions.js",
+        "content/main/goods.js"
       ]
     },
     {
@@ -244,6 +249,7 @@
         "shared/links.js",
         "content/core/content.js",
         "content/light/cards.js",
+        "shared/filters.js",
         "content/community/comments.js",
         "content/community/space.js",
         "content/core/guest.js"
@@ -275,8 +281,16 @@
         "shared/settings.js",
         "shared/links.js",
         "content/core/content.js",
+        "shared/filters.js",
         "content/community/comments.js",
         "content/player/header.js",
+        "content/player/sidebar.js",
+        "content/player/mux.js",
+        "content/player/media.js",
+        "content/player/speed-test.js",
+        "content/player/download.js",
+        "content/player/audio.js",
+        "content/player/gestures.js",
         "content/player/player.js",
         "content/player/segments.js",
         "content/core/guest.js"
@@ -291,6 +305,7 @@
         "shared/settings.js",
         "shared/links.js",
         "content/core/content.js",
+        "shared/filters.js",
         "content/community/comments.js",
         "content/core/guest.js"
       ],

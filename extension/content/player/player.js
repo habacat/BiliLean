@@ -87,157 +87,6 @@
     else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     else player.requestFullscreen().catch(() => {});
   }
-  function enableMouse() {
-    // Only the picture surface. Native controls, links, popups, and drag gestures keep their handlers.
-    const surface = [
-      '.bpx-player-video-area',
-      '.bpx-player-video-perch',
-      '.bpx-player-video-wrap',
-      '.bpx-player-video-wrap video',
-      '.bpx-player-video-poster',
-      '.bpx-player-visual-wrap',
-      '.bpx-player-visual-pixel',
-      '.bpx-player-state-play',
-      '.bpx-player-state-play *',
-      '.bpx-player-render-dm-wrap',
-      '.bpx-player-dm-mask-wrap',
-      '.bpx-player-row-dm-wrap'
-    ].join(',');
-    let first, down;
-    function cancel() {
-      if (first) clearTimeout(first.timer);
-      first = null;
-    }
-    function target(e) {
-      if (
-        !e.isTrusted ||
-        e.button !== 0 ||
-        e.pointerType === 'touch' ||
-        e.ctrlKey ||
-        e.altKey ||
-        e.shiftKey ||
-        e.metaKey ||
-        !(e.target instanceof Element) ||
-        !e.target.matches(surface)
-      )
-        return null;
-      const area = e.target.closest('.bpx-player-video-area');
-      if (!area) return null;
-      const video = area.querySelector('.bpx-player-video-wrap video') || area.querySelector('video');
-      return video?.matches(selector) ? video : null;
-    }
-    function setPaused(video, paused) {
-      if (paused) video.pause();
-      else video.play().catch(() => {});
-    }
-    on(
-      window,
-      'pointerdown',
-      (e) => {
-        const video = target(e);
-        down = video && { video, x: e.clientX, y: e.clientY, time: e.timeStamp };
-      },
-      { capture: true, passive: true }
-    );
-    on(
-      window,
-      'click',
-      (e) => {
-        const video = target(e);
-        const press = down;
-        down = null;
-        if (!video || !e.detail || !video.isConnected || video.ended) {
-          cancel();
-          return;
-        }
-        if (
-          press?.video === video &&
-          (e.timeStamp - press.time > 450 ||
-            Math.abs(e.clientX - press.x) > 6 ||
-            Math.abs(e.clientY - press.y) > 6)
-        )
-          return;
-        e.stopImmediatePropagation();
-        e.preventDefault();
-        const previous = first;
-        const pair =
-          previous?.video === video &&
-          previous.src === video.currentSrc &&
-          previous.page === route() &&
-          e.timeStamp - previous.time <= 900 &&
-          (e.detail % 2 === 0 ||
-            (e.timeStamp - previous.time <= 310 &&
-              Math.abs(e.clientX - previous.x) <= 5 &&
-              Math.abs(e.clientY - previous.y) <= 5));
-        cancel();
-        if (pair) {
-          // Windows may recognize a double-click later than the single-click delay.
-          if (previous.applied && video.paused !== previous.paused) setPaused(video, previous.paused);
-          toggleFullscreen(video);
-          return;
-        }
-        const entry = (first = {
-          video,
-          src: video.currentSrc,
-          page: route(),
-          paused: video.paused,
-          x: e.clientX,
-          y: e.clientY,
-          time: e.timeStamp
-        });
-        entry.timer = setTimeout(() => {
-          if (
-            entry.page !== route() ||
-            !video.isConnected ||
-            video.currentSrc !== entry.src ||
-            video.ended ||
-            video.paused !== entry.paused
-          )
-            return;
-          entry.applied = true;
-          setPaused(video, !entry.paused);
-        }, 240);
-      },
-      true
-    );
-    on(
-      window,
-      'dblclick',
-      (e) => {
-        if (!target(e)) return;
-        e.stopImmediatePropagation();
-        e.preventDefault();
-      },
-      true
-    );
-    lifetime.signal.addEventListener('abort', cancel, { once: true });
-    on(window, 'pagehide', cancel);
-    on(
-      window,
-      'pointercancel',
-      () => {
-        down = null;
-        cancel();
-      },
-      true
-    );
-    window.navigation?.addEventListener(
-      'currententrychange',
-      () => {
-        if (first && first.page !== route()) cancel();
-      },
-      { signal: lifetime.signal }
-    );
-    on(
-      document,
-      'emptied',
-      (e) => {
-        if (e.target === first?.video) cancel();
-      },
-      true
-    );
-  }
-
   function keydown(e) {
     if (
       !e.isTrusted ||
@@ -273,24 +122,21 @@
   // a login dialog, a buffer refill, or an ordinary tab switch.
   function configureStart(autoplay) {
     let key = route(),
-      handled = false,
-      pending;
+      handled = false;
     const intent = () => {
       fresh();
       handled = true;
-      clearTimeout(pending);
     };
     lifetime.signal.addEventListener('abort', intent, { once: true });
-    on(window, 'pagehide', () => clearTimeout(pending));
+    on(window, 'pagehide', intent);
     function fresh() {
       const next = route();
       if (next !== key) {
         key = next;
         handled = false;
-        clearTimeout(pending);
       }
     }
-    function start(v) {
+    async function start(v) {
       fresh();
       if (handled || !v.matches(selector) || v.ended || !v.isConnected) return;
       if (!autoplay) {
@@ -301,33 +147,37 @@
         intent();
         return;
       }
-      if (v.readyState < 2 || document.hidden) return;
-      clearTimeout(pending);
-      pending = setTimeout(async () => {
+      // Queue playback before the first decoded frame. The media element itself
+      // waits for enough data, without painting an extra paused frame at canplay.
+      if (
+        v.readyState < HTMLMediaElement.HAVE_METADATA ||
+        document.hidden ||
+        v !== mainVideo() ||
+        document.querySelector('.bili-mini-mask,.bili-mini-login-wrap,[role="dialog"][aria-modal="true"]')
+      )
+        return;
+      handled = true;
+      const page = key;
+      try {
+        await v.play();
+      } catch (e) {
         if (
-          handled ||
-          !v.isConnected ||
+          e.name !== 'NotAllowedError' ||
+          v.muted ||
           !v.paused ||
-          v.ended ||
+          !v.isConnected ||
           document.hidden ||
-          v !== mainVideo() ||
-          key !== route() ||
-          document.querySelector('.bili-mini-mask,.bili-mini-login-wrap,[role="dialog"][aria-modal="true"]')
+          lifetime.signal.aborted ||
+          page !== route()
         )
           return;
-        handled = true;
+        v.muted = true;
         try {
           await v.play();
-        } catch (e) {
-          if (e.name !== 'NotAllowedError' || v.muted || !v.isConnected || document.hidden) return;
-          v.muted = true;
-          try {
-            await v.play();
-          } catch {
-            v.muted = false;
-          }
+        } catch {
+          v.muted = false;
         }
-      }, 280);
+      }
     }
     on(
       window,
@@ -416,8 +266,22 @@
   blPage.settings
     .then((prefs) => {
       if (!prefs?.enabled || !blConnected()) return;
+      const options = { ...prefs };
+      const runtime = { on, signal: lifetime.signal, mainVideo, prefs: options };
+      const releaseSpace = blGestures({
+        ...runtime,
+        route,
+        selector,
+        editing,
+        toggleFullscreen,
+        display,
+        inRange
+      });
+      const refreshAudio = blEqualizer(runtime);
+      const showDownloads = blDownloads(runtime);
+      blSpeedTest(runtime.signal);
       chrome.storage.onChanged.addListener((changes, area) => {
-        if (area !== 'local') return;
+        if (area !== 'local' || lifetime.signal.aborted) return;
         if (changes.enabled?.newValue === false) {
           document.dispatchEvent(new Event('bl-stop-codec'));
           document.dispatchEvent(new Event('bl-compat-stop'));
@@ -426,9 +290,19 @@
           toast?.remove();
         }
         if (changes.reduceReports?.newValue === false) document.dispatchEvent(new Event('bl-reports-stop'));
+        if (lifetime.signal.aborted) return;
         if (changes.speed) setMemory(changes.speed.newValue);
+        if (changes.cdn)
+          document.dispatchEvent(new CustomEvent('bl-route-set', { detail: changes.cdn.newValue || 'auto' }));
+        if (changes.downloadTools) showDownloads(changes.downloadTools.newValue !== false);
+        for (const key of ['holdRate', 'holdSpace', 'eqPreamp', 'eqBands', 'equalizer', 'leveling']) {
+          if (changes[key]) options[key] = blPreference(key, changes[key].newValue);
+        }
+        if (changes.holdSpace || changes.holdRate) releaseSpace();
+        if (changes.leveling || changes.equalizer || changes.eqPreamp || changes.eqBands) refreshAudio();
       });
       if (prefs.reduceReports) document.dispatchEvent(new Event('bl-reports-start'));
+      document.dispatchEvent(new CustomEvent('bl-route-set', { detail: prefs.cdn }));
       document.dispatchEvent(new Event('bl-compat-start'));
       if (prefs.efficientCodec) {
         const rate = prefs.keys && inRange(prefs.speed?.current) ? prefs.speed.current : 1;
@@ -436,7 +310,6 @@
       }
       if (prefs.pauseWhenHidden) pauseInBackground();
       configureStart(prefs.autoplay);
-      enableMouse();
       if (!prefs.keys) return;
       setMemory(prefs.speed);
       // New videos inherit the saved value. Other running tabs keep their own playback rate.

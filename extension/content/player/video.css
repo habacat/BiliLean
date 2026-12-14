@@ -88,6 +88,21 @@ html[data-bl-video] :is(.bpx-player-sending-area,.bpx-player-sending-bar,.bpx-pl
   background-color:var(--bl-panel) !important; box-shadow:none !important; border-radius:0 !important
 }
 html[data-bl-video] .video-toolbar-container { padding:10px 0 !important; border-color:var(--bl-edge) !important }
+/* The site rotates custom links, related-content cards and AI note campaigns
+   in the slot before its fixed tools. A new campaign can change all of its
+   labels and classes. Match the slot, never descendants of the fixed tools. */
+html[data-bl-video][data-bl-ads] .video-toolbar-right > :is(
+  [class*="toolbar-right-"],.video-toolbar-right-item,.video-custom-interactive-layer-entry,
+  :has(~ :is(.toolbar-right-ai,.video-complaint,.video-note,.video-tool-more))
+):not(
+  .video-complaint,.toolbar-right-complaint,.video-note,.toolbar-right-note,.video-tool-more,
+  .toolbar-right-ai,.video-watchlater,.video-use-phone,.teleport,[role="dialog"],[role="menu"]
+) { display:none !important }
+/* The note editor and popovers are descendants of the toolbar: dim only the triggers. */
+html[data-bl-video] .video-toolbar-right > .video-complaint:not(:hover,:focus-within) > :is(.video-complaint-icon,.video-complaint-info),
+html[data-bl-video] .video-toolbar-right > .video-note:not(:hover,:focus-within) > .video-note-inner > :is(.video-note-icon,.video-note-info) {
+  opacity:.76;
+}
 html[data-bl-video] .video-toolbar-left .video-toolbar-item-text { font-family:var(--bl-mono) !important }
 html[data-bl-video] .video-desc-container { margin:12px 0 !important }
 /* Only the post-video topic row and campaign module. Keep descriptions, chapters,
@@ -166,7 +181,7 @@ html[data-bl-video] bili-comments {
   }
   html[data-bl-theme] :is(#bilibili-player,.bpx-player-container) .bpx-player-control-wrap .bpx-player-shadow-progress-area {
     position:absolute !important; inset:auto 0 0 !important; height:2px !important;
-    display:block !important; opacity:1 !important; visibility:visible !important;
+    display:var(--bl-edge-display,block) !important; opacity:1 !important; visibility:visible !important;
     pointer-events:none !important; overflow:hidden; transition:none !important;
   }
   html[data-bl-theme] :is(#bilibili-player,.bpx-player-container) .bpx-player-control-wrap:is(:hover,:active,:has(:focus-visible)) .bpx-player-shadow-progress-area {
@@ -178,10 +193,26 @@ html[data-bl-video] bili-comments {
   /* Use the existing SVG, keeping its native enabled/disabled state. */
   html[data-bl-theme] .bpx-player-control-wrap .bpx-player-pbp { transition:none !important }
   html[data-bl-theme] .bpx-player-control-wrap:not(:hover,:active,:has(:focus-visible)) .bpx-player-pbp {
-    top:auto !important; bottom:2px !important; height:10px !important;
+    top:auto !important; bottom:var(--bl-edge-height,2px) !important; height:10px !important;
     padding-inline:0 !important; transform:none !important; pointer-events:none !important;
   }
   html[data-bl-theme] .bpx-player-control-wrap:not(:hover,:active,:has(:focus-visible)) .bpx-player-pbp-pin-icon {
+    display:none !important;
+  }
+
+  /* The title, follow button and music link share a separate native overlay.
+     Keep its own interactive targets available, without waking it on every mouse move. */
+  html[data-bl-theme] :is(:fullscreen,.bpx-player-container[data-screen="full"]) .bpx-player-top-wrap:not(:hover,:has(:focus-visible)) {
+    opacity:0 !important; transition:none !important;
+  }
+  /* Only change the collapsed strip. The full seek controls and pin button stay native. */
+  html[data-bl-theme][data-bl-hide-progress] :is(:fullscreen,.bpx-player-container[data-screen="full"]) {
+    --bl-edge-display:none; --bl-edge-height:0px;
+  }
+  html[data-bl-theme] :is(:fullscreen,.bpx-player-container[data-screen="full"]) .bpx-player-control-wrap:not(:hover,:active,:has(:focus-visible)) .bpx-player-pbp {
+    opacity:1 !important; visibility:visible !important; left:0 !important; width:100% !important;
+  }
+  html[data-bl-theme][data-bl-hide-heatmap] :is(:fullscreen,.bpx-player-container[data-screen="full"]) .bpx-player-control-wrap:not(:hover,:active,:has(:focus-visible)) .bpx-player-pbp {
     display:none !important;
   }
 }
@@ -209,3 +240,74 @@ html[data-bl-video] .bpx-player-container[data-screen="mini"] .bpx-player-video-
 html[data-bl-video] .bpx-player-container[data-screen="mini"] {
   border-radius:0 !important;
 }
+
+/* The initial server bar must use the same entry policy as the hydrated one. */
+html:not([data-bl-ready]) #biliMainHeader .bili-header__bar { visibility:hidden }
+html[data-bl-video] #biliMainHeader .fixed-header .mini-header {
+  display:flex; align-items:center; box-sizing:border-box; padding-inline:24px !important;
+  min-width:0 !important; width:100%; gap:16px; background:var(--bl-surface,#fff) !important;
+}
+html[data-bl-video] .mini-header .left-entry__title { display:flex; align-items:center; gap:8px }
+html[data-bl-video] .mini-header :is(.default-entry,.left-entry__title,.mini-header__title) { color:var(--bl-ink) !important }
+html[data-bl-video] .mini-header .mini-header__logo { width:96px; height:44px; fill:var(--bl-signal) }
+html[data-bl-video] .mini-header .center-search-container { flex:1; min-width:0; max-width:610px; margin-inline:auto }
+html[data-bl-video] .mini-header .right-entry { min-width:clamp(190px,20vw,300px); anchor-name:--bl-actions }
+.bl-early-nav { position:fixed; position-anchor:--bl-actions; position-visibility:anchors-visible; z-index:2002;
+ top:0; right:anchor(right); display:flex; align-items:center; height:64px; gap:20px; font-size:14px }
+.bl-early-nav a { color:var(--bl-ink) }
+.bl-early-nav a:hover { color:var(--bl-signal) }
+html:not([data-bl-hide-nav~="upload"]) .bl-early-nav { padding-right:106px }
+@media(max-width:1000px){.bl-early-nav{display:none}}
+html[data-bl-video] .fixed-header .mini-header .center-search-container { anchor-name:--bl-search; height:40px }
+.bl-early-search { position:fixed; z-index:2002; position-anchor:--bl-search; position-visibility:anchors-visible; left:anchor(left); width:anchor-size(width); top:anchor(top); display:flex; background:var(--bl-hover,#f5f6f7); border:1px solid var(--bl-edge); border-radius:4px; height:38px; align-items:center; }
+.bl-early-search input { min-width:0; flex:1; padding:0 12px; color:var(--bl-ink); background:none; border:0; font-size:14px }
+.bl-early-search button { font-size:13px; padding:0 14px; border:none; color:var(--bl-signal); background:none; cursor:pointer }
+@media(max-width:1000px) {
+  html[data-bl-video] .mini-header .right-entry { min-width:0 }
+  html[data-bl-video] .mini-header .left-entry > li:not(:first-child) { display:none !important }
+}
+@media (min-width:681px) and (max-width:1050px) {
+  html[data-bl-video] .bili-header__bar .left-entry__item:not(.home-page-entry,.home-page-panel-entry):not(:has(> a[href*="/anime/"])) { display:none !important }
+  html[data-bl-video] .bili-header__bar :is(.center-search__bar,.nav-search-content,.nav-search-input) { min-width:0 !important }
+}
+@media (max-width:780px) {
+  html[data-bl-video] .bili-header__bar .right-entry__item:is(.vip-entry,.right-upload-entry,:has(> [data-idx="creation"])) {display:none !important}
+}
+
+/* Keep the native footer for requesting more results after the first set. */
+@keyframes bl-recommend-ready { from { outline-offset:0 } to { outline-offset:0 } }
+html[data-bl-video] #biliMainHeader[data-v-app],
+html[data-bl-video] .recommend-list-v1 > .rec-list { animation:bl-recommend-ready 1ms linear }
+html[data-bl-video] .recommend-list-v1 > .rec-list:not([data-bl-expanded]) > :nth-child(n+13 of .video-page-card-small:has(a[href*="/video/"]):not(:has(.game-card,a[href*="//cm.bilibili.com/"]))),
+html[data-bl-video] .recommend-list-v1 > .rec-list[data-bl-trim]:not([data-bl-expanded]) ~ .rec-footer { display:none !important }
+html[data-bl-video] .bl-more-videos {
+  width:100%; border:1px solid var(--bl-edge); background:var(--bl-panel); color:var(--bl-signal);
+  font:500 14px/34px var(--bl-font); border-radius:5px; cursor:pointer; margin:2px 0 10px;
+}
+html[data-bl-video] .bl-more-videos:hover { background:var(--bl-active) }
+/* Bilibili already recycles danmaku rows. Keep scroll measurements and native
+   focus/menus intact, isolate the scrolling region rather than virtualizing twice. */
+html[data-bl-video] .danmaku-box .bui-collapse-wrap-folded > .bui-collapse-body { content-visibility:hidden }
+html[data-bl-video] .danmaku-box .bui-long-list-wrap,
+html[data-bl-video] .video-pod .video-pod__body { contain:layout style; overscroll-behavior:contain }
+html[data-bl-video] .danmaku-box .bui-long-list-item .dm-info-row { contain:layout style }
+@keyframes bl-parts-ready { from { outline-offset:0 } to { outline-offset:0 } }
+html[data-bl-video] :is(.video-pod__list > .video-pod__item,#multi_page .list-box > li):first-child { animation:bl-parts-ready 1ms linear }
+html[data-bl-video] .video-pod__list > .video-pod__item:not(:first-child,.active,:focus-within,:has(.active)),
+html[data-bl-video] #multi_page .list-box > li:not(:first-child,.on,:focus-within) {
+  content-visibility:auto; contain-intrinsic-block-size:auto var(--bl-part-height,2.2em);
+}
+
+html[data-bl-video] .bpx-player-video-area:not(:hover) #bl-download:not(:has(:focus-visible),[data-busy]),
+html[data-bl-video] .bpx-player-container:is([data-screen="mini"],.bpx-state-no-cursor) #bl-download:not(:has(:focus-visible),[data-busy]) { display:none }
+#bl-download { position:absolute; right:14px; top:16%; z-index:85; display:flex; align-items:flex-start; flex-direction:row-reverse; color:#fff; font:13px/1.5 var(--bl-font) }
+#bl-download button { background:none; border:0; color:inherit; cursor:pointer; font:inherit; text-align:left; padding:7px 10px }
+#bl-download > button { text-align:center; width:32px; height:32px; padding:0; border-radius:50%; background:#101419ad; font:600 21px/32px system-ui }
+#bl-download > div { display:none; padding:5px; border-radius:7px; background:#101419f2; max-width:240px }
+#bl-download:is(:hover,[data-open],[data-busy]) > div { display:grid }
+#bl-download button:hover { color:#92e3ef; background:#25454d }
+#bl-download span:not(:empty) { padding:6px 10px; color:#9dd7e2; cursor:pointer }
+#bl-download[data-busy] div button { display:none }
+
+#bl-download select { width:100%; min-width:155px; max-width:210px; padding:5px 6px; margin-bottom:4px; background:#242f36; color:#eee; border:1px solid #46535b; border-radius:4px; cursor:pointer; font:inherit }
+#bl-download[data-busy] select { display:none }

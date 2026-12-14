@@ -9,7 +9,7 @@ const prefix='.work/'+process.argv[2]+'-140-';
   images:[...document.querySelectorAll('main img')].filter(i=>i.naturalWidth>0).length,href:document.querySelector('main article a')?.href,width:document.documentElement.scrollWidth,viewport:innerWidth}));
  const title=await open(home);console.log('official home',title,await p.title());
  assert.equal(await p.title(),title);assert.ok(title.includes('bilibili'));assert.equal(await p.locator('#bl-home header .brand').innerText(),'');
- const stable=()=>p.waitForSelector('.recommend-bar .refresh:enabled');
+ const stable=()=>p.waitForSelector('main[data-batches]:not([aria-busy=true])');
  const device=k=>p.locator('[data-device="'+k+'"][aria-pressed]');
  const select=async k=>{await device(k).click();await stable();await p.waitForTimeout(550);const d=await get();console.log(k,d);assert.equal(d.device,k);assert.equal(d.selected,k);assert.ok(d.count>0);return d};
  await p.waitForTimeout(600);await p.screenshot({path:prefix+'web.png'});

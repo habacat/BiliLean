@@ -18,7 +18,6 @@ html[data-bl-theme] .bili-header__bar #nav-searchform {
 html[data-bl-theme] .bili-header__bar .nav-search-content { border:none !important; box-shadow:none !important }
 html[data-bl-theme] .bili-header__bar :is(.right-entry__item-trigger,.left-entry__item-trigger) { transition:none !important }
 /* Same compact typography and dividers for the native and static views. */
-html[data-bl-theme] .bili-header__bar .game-download-notify-entry-wrap { display:none !important }
 html[data-bl-theme] .bili-header__bar .nav-search-input { font-size:14px !important }
 /* The signed-in avatar image has a white border inside its circular crop. */
 html[data-bl-theme] .bili-header__bar .header-avatar-wrap .header-entry-mini img {

@@ -168,5 +168,20 @@
         "script"
       ]
     }
+  },
+  {
+    "id": 9,
+    "action": {
+      "type": "redirect",
+      "redirect": {
+        "extensionPath": "/assets/placeholders/empty.json"
+      }
+    },
+    "condition": {
+      "initiatorDomains": ["www.bilibili.com"],
+      "regexFilter": "^https://api[.]bilibili[.]com/x/sunflower/artifex/toy/video/toy([?]|$)",
+      "requestMethods": ["get"],
+      "resourceTypes": ["xmlhttprequest"]
+    }
   }
 ]

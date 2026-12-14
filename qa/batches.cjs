@@ -17,7 +17,7 @@ const prefix='.work/'+process.argv[2]+'-140-';
  });
  let extra=0;p.on('request',r=>{if(r.url().includes('/index/top/feed/rcmd'))extra++});
  const calls=async()=>w.evaluate(()=>requests.length);
- const ready=()=>p.waitForSelector('.recommend-bar .refresh:enabled');
+ const ready=()=>p.waitForSelector('main[data-batches]:not([aria-busy=true])');
  const choose=async key=>{await p.locator('.device-switch [data-device='+key+']').click();await ready()};
  const inspect=async(key,n)=>{
    await ready();const d=await p.evaluate(()=>{const g=document.querySelector('main'),links=[...g.querySelectorAll('article h3')].map(x=>x.parentElement.href);return {key:g.dataset.device,n:+g.dataset.batches,count:links.length,unique:new Set(links).size,status:document.querySelector('.status').innerText}});

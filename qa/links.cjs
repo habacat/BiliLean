@@ -13,16 +13,22 @@ const start=require('./start.cjs'),assert=require('node:assert/strict');
    console.log('network',r.url(),'address',p.url());
    return r.url();
  };
+ const reported=origin+'/video/BV1J2CBzqEo8/';
+ assert.equal(await open(reported+'?'),reported);
+ assert.equal(p.url(),reported);
  const direct=await open(dirty);
  assert.equal(direct.split('#')[0],clean.split('#')[0]);assert.equal(p.url(),clean);
  const nav=await open(base+'?spm_id_from=333.1007.0.0&vd_source=abc&share_medium=ios');
  assert.equal(nav,base);assert.equal(p.url(),base);
  const page=origin+'/video/BV0000000000/';
  await p.route(page+'**',r=>r.fulfill({contentType:'text/html',body:'<!DOCTYPE html><html><body><div id="links"></div></body></html>'}));
- await open(page);
+ await open(page+'?#reply123');
+ assert.equal(p.url(),page+'#reply123');
  const unchanged=[origin+'/history?from=home&spm_id_from=1','https://search.bilibili.com/all?keyword=x&from=foo','https://space.bilibili.com/123/upload/video?spm_id_from=5',origin+'/video/other?from=home','https://example.com/video/BV0123456789/?vd_source=x','https://api.bilibili.com/x/player/playurl?trackid=x&sign=xyz'];
  const links=[
    [dirty,clean],[base+'?trackid=1#reply123',base+'#reply123'],
+   [base+'?',base],[base+'?#reply123',base+'#reply123'],
+   [base+'#reply?note',base+'#reply?note'],[origin+'/history?',origin+'/history?'],
    [base+'?%76d_source=x&UtM_custom=ad&p=3&%74=09&cid=31#reply42',base+'?p=3&%74=09&cid=31#reply42'],
    [origin+'/bangumi/play/ep123?share_session_id=2&t=92',origin+'/bangumi/play/ep123?t=92'],
    [origin+'/list/123?sid=8&oid=584&bvid=BV12345&spm_id_from=share',origin+'/list/123?sid=8&oid=584&bvid=BV12345'],
@@ -48,6 +54,14 @@ const start=require('./start.cjs'),assert=require('node:assert/strict');
  },dirty);
  console.log('SPA',state);
  assert.deepEqual(state,[{href:clean,state:{route:'keep',part:2},added:1},{href:origin+'/video/av123?p=5&t=35#reply42',state:{foo:1},added:1}]);
+ const empty=await p.evaluate(async href=>{
+   const n=history.length;
+   history.pushState({part:3},'',href+'?');await Promise.resolve();
+   const first=location.href;
+   history.replaceState({part:4},'',href+'?#reply42?note');await Promise.resolve();
+   return [first,location.href,history.state,history.length-n];
+ },reported);
+ assert.deepEqual(empty,[reported,reported+'#reply42?note',{part:4},1]);
  for(const [button,modifiers] of [['left',['Control']],['middle',[]]]){
    await a.evaluate((a,href)=>a.href=href,dirty);
    const [tab]=await Promise.all([ctx.waitForEvent('page',{timeout:7000}),a.click({button,modifiers})]);
@@ -57,6 +71,7 @@ const start=require('./start.cjs'),assert=require('node:assert/strict');
  const pop=await ctx.newPage();await pop.goto(ctx.popupURL);await pop.waitForSelector('#enabled:enabled');
  await pop.locator('#enabled').uncheck();await pop.waitForSelector('#enabled:enabled');assert.ok(!await enabled());
  await open(page+'?vd_source=kept');assert.equal(p.url(),page+'?vd_source=kept');
+ await open(page+'?');assert.equal(p.url(),page+'?');
  await pop.locator('#enabled').check();await pop.waitForSelector('#enabled:enabled');assert.ok(await enabled());
  console.log('disabled and re-enabled OK');
 } finally{await ctx.close()}})()

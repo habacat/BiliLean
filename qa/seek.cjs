@@ -2,6 +2,8 @@ const start=require('./start.cjs'),assert=require('node:assert/strict');
 const prefix='.work/'+process.argv[2]+'-132-';
 (async()=>{const ctx=await start();try{
  const p=ctx.pages()[0];p.setDefaultTimeout(18000);
+ const panel=await ctx.newPage();await panel.goto(ctx.popupURL);
+ await panel.waitForSelector('#enabled:enabled');await p.bringToFront();
  await p.goto('https://www.bilibili.com/video/BV1gA1LzxENZ/?',{waitUntil:'domcontentloaded',timeout:30000});
  await p.waitForFunction(()=>document.querySelector('video')?.readyState>=2&&document.querySelector('.bpx-player-progress-area .bpx-player-progress'));
  await p.waitForTimeout(1800);await require('./guest.cjs')(p);
@@ -13,9 +15,9 @@ const prefix='.work/'+process.argv[2]+'-132-';
    for(;e;e=e.parentElement){const s=getComputedStyle(e);if(+s.opacity===0||s.visibility==='hidden'||s.display==='none')return false}
    return true;
   }
-  return [shown('.bpx-player-progress-area .bpx-player-progress-schedule'),shown('.bpx-player-control-bottom'),shown('.bpx-player-shadow-progress-area .bpx-player-progress-schedule')];
+  return [shown('.bpx-player-progress-area .bpx-player-progress-schedule'),shown('.bpx-player-control-bottom'),shown('.bpx-player-shadow-progress-area .bpx-player-progress-schedule'),shown('.bpx-player-pbp > svg'),shown('.bpx-player-top-wrap')];
  });
- const check=async(name,want)=>{const got=await state();console.log(name,got);assert.deepEqual(got,want)};
+ const check=async(name,want)=>{const got=await state();console.log(name,got);assert.deepEqual(got.slice(0,want.length),want)};
  await p.mouse.move(12,95);await p.waitForTimeout(200);await check('outside',[false,false,false]);
  for(const full of [false,true]){
   if(full){await p.keyboard.press('f');await p.waitForFunction(()=>document.fullscreenElement!==null);await p.waitForTimeout(550)}
@@ -36,6 +38,24 @@ const prefix='.work/'+process.argv[2]+'-132-';
    assert.ok(Math.abs(fill.width/bar.width-progress)<.005);
   }
   await edgeState();
+  if(full){
+   await area.locator('.bpx-player-top-left-title').first().waitFor({state:'attached'});
+   await check('idle fullscreen',[false,false,true,true,false]);
+   for(const [progress,heat] of [[false,true],[true,false],[false,false],[true,true]]){
+    for(const [id,value] of [['fullscreenProgress',progress],['fullscreenHeatmap',heat]]){
+     await panel.locator('#'+id).setChecked(value);
+     await panel.waitForSelector('#enabled:enabled');
+    }
+    await p.mouse.move(b.x+b.width*.5,b.y+b.height-14);await p.waitForTimeout(260);
+    await check('bottom controls remain usable',[true,true,false,true,false]);
+    await p.mouse.move(b.x+b.width*.48,b.y+b.height*.42);await p.waitForTimeout(320);
+    await check('fullscreen settings',[false,false,progress,heat,false]);
+    if(!progress&&heat){
+     const svg=await area.locator('.bpx-player-pbp > svg').first().boundingBox();
+     assert.ok(Math.abs(svg.y+svg.height-b.y-b.height)<.6);
+    }
+   }
+  }
   await p.screenshot({path:prefix+(full?'full-picture':'picture')+'.png',clip:{x:b.x,y:b.y+b.height-112,width:b.width,height:112}});
   const r=await track.boundingBox();assert.ok(r.width>b.width*.8&&r.height>=2);
   const y=r.y+r.height/2+(full?0:-5);

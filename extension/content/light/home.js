@@ -56,6 +56,18 @@
     );
   }
 
+  async function desktopBatch(index, refresh, signal) {
+    if (index === 1 && refresh) {
+      const res = await fetch('/', { cache: 'no-store', signal });
+      if (!res.ok) throw new Error();
+      const source = node('template');
+      source.innerHTML = await res.text();
+      const rows = videos(source.content);
+      if (rows.size) return rows;
+    }
+    return extraDesktopCards(index, signal);
+  }
+
   const homeLayouts = new Map([
     ['standard', '标准网格'],
     ['compact', '紧凑网格'],
@@ -106,9 +118,9 @@
       }
       blStore({ feedLayout: mode }).catch(blReport);
     };
-    // Every entry in parts is exactly one server response, even if it contains
-    // duplicates. Reducing the count and switching back use only this page's cache.
-    const cache = new Map([['web', { parts: initial.size ? [initial] : [], cursor: initial.size ? 1 : 0 }]]);
+    // Keep arrival order for display and the request index for retries.
+    // A duplicate-only response still counts as one batch.
+    const cache = new Map([['web', { parts: new Map(initial.size ? [[1, initial]] : []), cursor: 0 }]]);
     let active = 'web',
       pending,
       seq = 0;
@@ -126,7 +138,7 @@
     }
     function merged(batch) {
       const rows = new Map();
-      for (const part of batch.parts.slice(0, batches)) {
+      for (const part of [...batch.parts.values()].slice(0, batches)) {
         for (const [id, v] of part) if (!rows.has(id)) rows.set(id, v);
       }
       return rows;
@@ -136,7 +148,7 @@
       indicate(key);
       const rows = merged(batch);
       grid.dataset.device = key;
-      grid.dataset.batches = String(Math.min(batches, batch.parts.length));
+      grid.dataset.batches = String(Math.min(batches, batch.parts.size));
       const nextCards = new Map();
       for (const row of rows.values()) {
         nextCards.set(row, visibleCards.get(row) || card(row, mode !== 'text'));
@@ -159,71 +171,72 @@
       const previous = cache.get(key);
       const batch =
         refresh || !previous
-          ? { parts: [], cursor: 0 }
-          : { parts: previous.parts.slice(), cursor: previous.cursor };
+          ? { parts: new Map(), cursor: 0 }
+          : { parts: new Map(previous.parts), cursor: previous.cursor };
       indicate(key);
       next.disabled = true;
       grid.setAttribute('aria-busy', 'true');
       status.textContent = '正在加载' + devices.get(key) + '推荐…';
-      try {
-        const signal = AbortSignal.any([ctrl.signal, AbortSignal.timeout(15000)]);
-        while (batch.parts.length < batches && !signal.aborted) {
-          let more;
-          if (key === 'web' && refresh && !batch.parts.length) {
-            const res = await fetch('/', { cache: 'no-store', signal });
-            if (!res.ok) break;
-            const source = node('template');
-            source.innerHTML = await res.text();
-            more = videos(source.content);
-            batch.cursor = 1;
-            if (!more.size) more = await extraDesktopCards(1, signal);
-          } else if (key === 'web') {
-            more = await extraDesktopCards(batch.cursor + 1, signal);
-            batch.cursor++;
-          } else {
-            if (batch.parts.length && !batch.cursor) break;
-            const result = await blMessage({
-              type: 'deviceFeed',
-              device: key,
-              refresh,
-              cursor: batch.cursor
-            });
-            if (run !== seq) return;
-            if (!Array.isArray(result?.rows)) break;
-            more = mobileCards(result.rows);
-            batch.cursor = result.cursor;
-          }
-          if (run !== seq) return;
-          if (!more.size) break;
-          batch.parts.push(more);
-          if (batch.parts.length < batches && !grid.childElementCount) {
-            cache.set(key, { parts: batch.parts.slice(), cursor: batch.cursor });
-            display(key, batch);
-          }
+      const signal = AbortSignal.any([ctrl.signal, AbortSignal.timeout(15000)]);
+      function show() {
+        cache.set(key, batch);
+        display(key, batch);
+        next.disabled = false;
+        status.textContent = '';
+      }
+      if (batch.parts.size) show();
+      if (key === 'web') {
+        // Desktop pages are independent. Paint each successful result immediately;
+        // only the final status waits for the slowest request.
+        const requests = [];
+        for (let index = 1; batch.parts.size + requests.length < batches; index++) {
+          if (batch.parts.has(index)) continue;
+          requests.push(
+            desktopBatch(index, refresh, signal).then((rows) => {
+              if (run !== seq || signal.aborted || !rows.size) return;
+              batch.parts.set(index, rows);
+              show();
+            })
+          );
         }
-      } catch {
-        // Keep complete earlier batches if a later request failed.
+        await Promise.allSettled(requests);
+      } else {
+        // App feeds require the cursor from the preceding response.
+        while (batch.parts.size < batches && !signal.aborted) {
+          if (batch.parts.size && !batch.cursor) break;
+          const result = await blMessage({
+            type: 'deviceFeed',
+            device: key,
+            refresh,
+            cursor: batch.cursor
+          }).catch(() => null);
+          if (run !== seq) return;
+          if (signal.aborted || !Array.isArray(result?.rows)) break;
+          const rows = mobileCards(result.rows);
+          if (!rows.size) break;
+          batch.parts.set(batch.parts.size + 1, rows);
+          batch.cursor = result.cursor;
+          show();
+        }
       }
       if (run !== seq) return;
       pending = null;
       next.disabled = false;
       grid.setAttribute('aria-busy', 'false');
-      if (!batch.parts.length) {
+      if (!batch.parts.size) {
         display(active, cache.get(active));
         status.textContent = blConnected()
           ? devices.get(key) +
             '推荐暂不可用，' +
-            (cache.get(active).parts.length ? '保留' + devices.get(active) + '列表。' : '请重试。')
+            (cache.get(active).parts.size ? '保留' + devices.get(active) + '列表。' : '请重试。')
           : '扩展已更新，请刷新页面。';
         return;
       }
       const old = refresh && previous ? merged(previous) : null;
       const repeated = old?.size && [...merged(batch).keys()].every((id) => old.has(id));
-      cache.set(key, batch);
-      display(key, batch);
       status.textContent =
-        batch.parts.length < batches
-          ? '本次仅加载 ' + batch.parts.length + ' 批'
+        batch.parts.size < batches
+          ? '本次仅加载 ' + batch.parts.size + ' 批'
           : repeated
             ? '暂时没有新推荐，稍后再试。'
             : '';

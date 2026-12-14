@@ -1,5 +1,76 @@
 (() => {
   'use strict';
+  // The server shell and the interactive header have different markup. Fill
+  // the shell's empty search slot until the native form takes over.
+  function earlyHeader() {
+    if (!location.pathname.startsWith('/video/')) return;
+    const observer = new MutationObserver(attach);
+    const done = () => {
+      observer.disconnect();
+      draft?.form?.remove();
+      shortcuts?.remove();
+    };
+    let draft, shortcuts;
+    function attach() {
+      const mount = document.getElementById('biliMainHeader');
+      if (!mount) return;
+      const native = mount.querySelector('.nav-search-input');
+      if (native) {
+        if (draft?.value && !native.value) {
+          native.value = draft.value;
+          native.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+        if (draft && document.activeElement === draft) native.focus({ preventScroll: true });
+        done();
+        document.dispatchEvent(new Event('bl-header-live'));
+        return;
+      }
+      const slot = mount.querySelector('.fixed-header .center-search-container:empty');
+      if (!slot || draft || !document.body || !CSS.supports('anchor-name:--bl-search')) return;
+      const form = document.createElement('form');
+      form.className = 'bl-early-search';
+      form.action = 'https://search.bilibili.com/all';
+      draft = document.createElement('input');
+      draft.name = 'keyword';
+      draft.placeholder = '搜索视频';
+      draft.setAttribute('aria-label', '搜索视频');
+      const button = document.createElement('button');
+      button.textContent = '搜索';
+      form.append(draft, button);
+
+      shortcuts = document.createElement('nav');
+      shortcuts.className = 'bl-early-nav';
+      shortcuts.setAttribute('aria-label', '快捷入口');
+      const hidden = document.documentElement.dataset.blHideNav?.split(' ') || [];
+      for (const [key, text, url] of [
+        ['message', '消息', 'https://message.bilibili.com/'],
+        ['dynamic', '动态', 'https://t.bilibili.com/'],
+        ['history', '历史', 'https://www.bilibili.com/history']
+      ]) {
+        if (hidden.includes(key)) continue;
+        const link = document.createElement('a');
+        link.href = url;
+        link.textContent = text;
+        shortcuts.append(link);
+      }
+      document.body.append(form, shortcuts);
+      observer.disconnect();
+      observer.observe(mount, { childList: true, subtree: true });
+    }
+    observer.observe(document, { childList: true, subtree: true });
+    attach();
+    // Bound a missing mount. A mounted shell only watches its own children.
+    setTimeout(() => {
+      if (!draft) done();
+    }, 15000);
+    document.addEventListener('bl-compat-stop', done, { once: true });
+  }
+  blPage.startup
+    .then(() => {
+      if (document.documentElement.hasAttribute('data-bl-video')) earlyHeader();
+    })
+    .catch(blReport);
+
   // Keep the site's event handlers, full text and follow state. Only observe the
   // small action panel, which Vue replaces after the login state is resolved.
   function compactFollow() {

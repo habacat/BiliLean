@@ -1,3 +1,4 @@
+const blFrequencies = Object.freeze([31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000]);
 const blDefaults = Object.freeze({
   enabled: true,
   theme: 'night',
@@ -19,6 +20,35 @@ const blDefaults = Object.freeze({
   avatars: false,
   regions: true,
   pauseWhenHidden: false,
+  fullscreenProgress: true,
+  fullscreenHeatmap: true,
+  headerItems: Object.freeze({
+    anime: true,
+    live: false,
+    game: false,
+    shop: false,
+    manga: false,
+    match: false,
+    app: false,
+    vip: false,
+    message: true,
+    dynamic: true,
+    fav: true,
+    history: true,
+    creation: false,
+    upload: false
+  }),
+  cdn: 'auto',
+  blockGoodsComments: true,
+  blockGoodsFeed: true,
+  commentFilters: '',
+  holdSpace: true,
+  holdRate: 2.5,
+  equalizer: false,
+  leveling: 'off',
+  eqBands: Object.freeze(blFrequencies.map(() => 0)),
+  eqPreamp: 0,
+  downloadTools: true,
   keys: true,
   focus: false
 });
@@ -46,6 +76,25 @@ function blReport(error) {
 }
 
 const blThemes = ['day', 'night', 'gray'];
+// Storage can contain partial objects from older versions. Use the same
+// bounds at startup and when another extension page changes a preference.
+function blPreference(key, value) {
+  const fallback = blDefaults[key];
+  const gain = (n) => (Number.isFinite(n) ? Math.min(12, Math.max(-12, n)) : 0);
+  if (key === 'headerItems')
+    return Object.fromEntries(
+      Object.entries(fallback).map(([id, def]) => [id, typeof value?.[id] === 'boolean' ? value[id] : def])
+    );
+  if (key === 'eqBands') return blFrequencies.map((_, i) => gain(value?.[i]));
+  if (key === 'eqPreamp') return gain(value);
+  if (key === 'holdRate')
+    return Number.isFinite(value) && value >= 1.25 && value <= 4 && Number.isInteger(value * 4)
+      ? value
+      : fallback;
+  if (key === 'leveling') return ['off', 'normal', 'night'].includes(value) ? value : fallback;
+  if (key === 'theme') return blThemes.includes(value) ? value : fallback;
+  return typeof value === typeof fallback ? value : fallback;
+}
 async function blReadSettings(extra = {}) {
   // v1.2 stored a boolean palette and enabled background pausing implicitly.
   // Only the new, explicit opt-in is allowed to pause a hidden player.
@@ -56,9 +105,7 @@ async function blReadSettings(extra = {}) {
     dark: true
   });
   if (!blThemes.includes(prefs.theme)) prefs.theme = dark ? 'night' : 'day';
-  for (const key of Object.keys(blDefaults)) {
-    if (typeof blDefaults[key] === 'boolean' && typeof prefs[key] !== 'boolean') prefs[key] = blDefaults[key];
-  }
+  for (const key of Object.keys(blDefaults)) prefs[key] = blPreference(key, prefs[key]);
   return prefs;
 }
 

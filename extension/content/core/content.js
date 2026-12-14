@@ -80,6 +80,10 @@ const blPage = (() => {
   const playback = www && /^\/(video|list|bangumi\/play)\//.test(location.pathname);
   const kind = home ? 'home' : search ? 'search' : historyPage ? 'history' : null;
   const settings = blReadSettings(playback ? { speed: null } : {}).then(Object.freeze);
+  function headerItems(html, value) {
+    const hidden = Object.keys(value).filter((key) => !value[key]);
+    html.dataset.blHideNav = hidden.join(' ');
+  }
   function original() {
     const url = new URL(location.href);
     if (url.searchParams.get('bl_original') === '1') return;
@@ -89,6 +93,12 @@ const blPage = (() => {
   const startup = Promise.all([settings, root]).then(([prefs, html]) => {
     if (!prefs.enabled || !blConnected()) return;
     applyTheme(html, prefs.theme);
+    headerItems(html, prefs.headerItems);
+    if (playback) {
+      html.dataset.blVideo = '';
+      html.toggleAttribute('data-bl-hide-progress', !prefs.fullscreenProgress);
+      html.toggleAttribute('data-bl-hide-heatmap', !prefs.fullscreenHeatmap);
+    }
     const stopCleaning = blInstallLinkCleanup();
     const previewEvents = new AbortController();
     chrome.storage.onChanged.addListener((changes, area) => {
@@ -100,7 +110,18 @@ const blPage = (() => {
         window.removeEventListener('auxclick', queueVideo, true);
         delete html.dataset.blTheme;
         delete html.dataset.blPalette;
-      } else if (changes.theme && html.dataset.blTheme) applyTheme(html, changes.theme.newValue);
+        delete html.dataset.blHideNav;
+        delete html.dataset.blVideo;
+        html.removeAttribute('data-bl-hide-progress');
+        html.removeAttribute('data-bl-hide-heatmap');
+      } else if (html.dataset.blTheme) {
+        if (changes.theme) applyTheme(html, changes.theme.newValue);
+        if (changes.headerItems) headerItems(html, blPreference('headerItems', changes.headerItems.newValue));
+        if (playback && changes.fullscreenProgress)
+          html.toggleAttribute('data-bl-hide-progress', changes.fullscreenProgress.newValue === false);
+        if (playback && changes.fullscreenHeatmap)
+          html.toggleAttribute('data-bl-hide-heatmap', changes.fullscreenHeatmap.newValue === false);
+      }
     });
     if (feed && prefs.feed && !params.has('bl_original')) html.dataset.blFeed = '';
     if (prefs.defer) {

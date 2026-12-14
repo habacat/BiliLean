@@ -63,14 +63,11 @@
       }
       return Reflect.apply(request, this, arguments);
     });
-    const xhr = XMLHttpRequest.prototype;
-    const open = xhr.open;
-    replace(xhr, 'open', function openLog(method, url, ...rest) {
-      // Keep native readyState, abort, timeout and load events (including XHR reuse).
-      if (active && isLog(url) && /^(get|post)$/i.test(method))
-        return Reflect.apply(open, this, ['GET', 'data:application/json,%7B%7D', ...rest]);
-      return Reflect.apply(open, this, arguments);
-    });
+    restore.push(
+      blWatchXHR((_xhr, method, url) => {
+        if (isLog(url) && /^(get|post)$/i.test(method)) return ['GET', 'data:application/json,%7B%7D'];
+      })
+    );
   }
   document.addEventListener('bl-reports-start', install, { once: true });
 })();

@@ -72,8 +72,15 @@ def generate_navigation_rule():
         },
         "condition": {"regexFilter": pattern, "resourceTypes": ["main_frame"], "requestMethods": ["get"]},
     }
+    # removeParams cannot remove a bare separator because there is no key.
+    empty_query = {
+        "id": 2,
+        "priority": 2,
+        "action": {"type": "redirect", "redirect": {"transform": {"query": ""}}},
+        "condition": {**rule["condition"], "regexFilter": pattern + "$"},
+    }
     target = SOURCE / "rules/clean-links.json"
-    content = (json.dumps([rule], indent=2) + "\n").encode()
+    content = (json.dumps([rule, empty_query], indent=2) + "\n").encode()
     if not target.exists() or target.read_bytes() != content:
         target.write_bytes(content)
 
@@ -82,6 +89,8 @@ def assets(manifest):
     # Follow manifest entries and local dependencies, not a recursive file glob.
     worker_name = manifest["background"]["service_worker"]
     names = {"manifest.json", manifest["action"]["default_popup"], worker_name, *manifest["icons"].values()}
+    if "options_page" in manifest:
+        names.add(manifest["options_page"])
     worker = asset(worker_name).read_text(encoding="utf8")
     for imports in re.findall(r"importScripts\(([^)]+)\)", worker):
         for path in re.findall(r"""['"]([^'"]+)['"]""", imports):
@@ -91,16 +100,32 @@ def assets(manifest):
     routes, exclusions = set(), set()
     core = ["shared/settings.js", "shared/links.js", "content/core/content.js"]
     light = ["content/light/" + name for name in ("cards.js", "navigation.js", "static.js")]
+    dependencies = {
+        "content/main/cdn.js": ("content/main/xhr.js", "shared/sources.js"),
+        "content/main/video-reports.js": ("content/main/xhr.js",),
+        "content/community/comments.js": ("shared/filters.js",),
+        "content/player/download.js": ("content/player/mux.js", "content/player/media.js"),
+        "content/player/speed-test.js": ("content/player/media.js",),
+        "content/player/player.js": ("content/player/gestures.js", "content/player/audio.js",
+                                     "content/player/download.js", "content/player/speed-test.js"),
+    }
+    # Chromium may run a repeated script path only in the first world.
+    page_scripts = {s for entry in manifest["content_scripts"] if entry.get("world") == "MAIN"
+                    for s in entry.get("js", [])}
     for entry in manifest["content_scripts"]:
         scripts = entry.get("js", [])
         names.update(scripts)
         names.update(entry.get("css", []))
         if not scripts:
             continue
+        for index, script in enumerate(scripts):
+            for dependency in dependencies.get(script, ()):
+                require(dependency in scripts[:index], f"{script} requires {dependency} first")
         if entry.get("world") == "MAIN":
-            require(all(s.startswith("content/main/") for s in scripts), "Unexpected page-world script")
+            require(all(s.startswith("content/main/") or s == "shared/sources.js" for s in scripts), "Unexpected page-world script")
             continue
         require(not any(s.startswith("content/main/") for s in scripts), "Wrong script execution world")
+        require(page_scripts.isdisjoint(scripts), "Repeated script across execution worlds")
         require(scripts[:3] == core and len(set(scripts)) == len(scripts), f"Bad script order: {scripts}")
         if "exclude_matches" in entry:
             exclusions.update(entry["exclude_matches"])

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="night">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>轻映设置</title>
+<link rel="stylesheet" href="settings.css">
+<body>
+<header><img src="../../assets/icons/mark.svg" width="40" height="40" alt=""><strong>轻映</strong><span>设置</span><output id="notice" role="status"></output></header>
+<main>
+<nav aria-label="设置分类">
+<button data-view="routes" aria-current="page">播放线路</button>
+<button data-view="sound">播放与音效</button>
+<button data-view="header">顶栏入口</button>
+<button data-view="filters">评论与动态</button>
+</nav>
+<div id="views">
+<section id="routes">
+<div class="title"><h1>播放线路</h1><button class="primary" id="test">一键测速</button></div>
+<p>切换后从下一段音视频开始使用。部分线路受视频和所在网络限制。</p>
+<div class="source"><select id="player" aria-label="测速视频"></select><span id="summary" role="status">每条线路最多读取 512 KiB</span></div>
+<div class="route-grid headings"><span>优先线路</span><span>下载速度</span><span>首字节</span></div>
+<div id="lines"></div>
+</section>
+<section id="sound" hidden>
+<h1>播放与音效</h1>
+<div class="row"><label>长按空格加速<input type="checkbox" id="holdSpace"></label>
+<select aria-label="长按空格目标倍速" id="holdRate"></select></div>
+<p>播放中按住 0.3 秒加速，松开恢复原速。轻按仍可暂停。</p>
+<label>显示下载悬浮按钮<input type="checkbox" id="downloadTools"></label>
+<p>鼠标移入播放器，可选下载清晰度和音视频格式。可选画质由当前播放权限决定。</p>
+<div class="line"></div>
+<label>音量均衡<select id="leveling"><option value="off">关闭</option><option value="normal">标准</option><option value="night">夜间 · 压低突发音量</option></select></label>
+<p>优先使用视频响度数据平衡不同视频的音量。没有响度数据时，仍会压缩过大的声音。</p>
+<div class="row"><label>十段均衡器<input type="checkbox" id="equalizer"></label>
+<select id="preset" aria-label="均衡器预设"><option>平直</option><option>人声</option><option>低音增强</option><option>清晰高音</option><option>夜间</option><option disabled>自定义</option></select></div>
+<p>使用 Web Audio 实时处理。开启后若没有变化，请在视频内点击一次。仅对兼容的网页播放器生效。</p>
+<div id="bands"></div>
+<div class="pre"><span>前级增益</span><input id="eqPreamp" type="range" min="-12" max="12" step="1" aria-label="前级增益"><output id="gain"></output><button id="flat">重置音效</button></div>
+</section>
+<section id="header" hidden>
+<div class="title"><h1>顶栏入口</h1><button id="defaults">恢复精简布局</button></div>
+<p>选择原站顶栏显示的入口。首页、搜索和账号始终保留，窄窗口下自动收起部分入口。</p>
+<h2>左侧导航</h2><div class="switches" id="left"></div>
+<h2>账号与投稿</h2><div class="switches" id="right"></div>
+</section>
+<section id="filters" hidden>
+<h1>评论与动态</h1>
+<label>屏蔽带货评论<input type="checkbox" id="blockGoodsComments"></label>
+<label>屏蔽带货动态和相关转发<input type="checkbox" id="blockGoodsFeed"></label>
+<p>根据商品卡片、商品标记和推广链接判断。关闭开关可恢复显示。</p>
+<h2><label for="commentFilters">评论关键词</label></h2>
+<p>每行一个关键词或正则表达式。普通文字按原文匹配，正则可写成 /限时|领券/i。留空可取消过滤。</p>
+<textarea id="commentFilters" rows="9" spellcheck="false" placeholder="输入关键词，每行一条"></textarea>
+<div class="title"><span id="validation" role="alert"></span><button class="primary" id="save">保存规则</button></div>
+</section>
+</div>
+</main>
+<script src="../../shared/settings.js"></script>
+<script src="../../shared/filters.js"></script>
+<script src="../../shared/sources.js"></script>
+<script src="settings.js"></script>
+</body></html>

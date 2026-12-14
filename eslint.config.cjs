@@ -1,9 +1,19 @@
 const js = require('./qa/node_modules/@eslint/js');
 const globals = require('./qa/node_modules/globals');
-const shared =
-  'blConnected blStore blMessage blReport blThemes blRuleKeys blDefaults blReadSettings blSyncRules blCleanVideoURL blInstallLinkCleanup blPage blCards blStatic blNavigation blSegments';
 const providers = {
-  'shared/settings.js': shared.split(' ').slice(0, 9),
+  'shared/settings.js':
+    'blConnected blStore blMessage blReport blThemes blRuleKeys blDefaults blReadSettings blSyncRules blFrequencies blPreference'.split(
+      ' '
+    ),
+  'content/main/xhr.js': ['blWatchXHR'],
+  'content/player/gestures.js': ['blGestures'],
+  'content/player/audio.js': ['blEqualizer'],
+  'content/player/media.js': ['blMedia'],
+  'content/player/speed-test.js': ['blSpeedTest'],
+  'content/player/download.js': ['blDownloads'],
+  'shared/filters.js': ['blFilters'],
+  'shared/sources.js': ['blSources'],
+  'content/player/mux.js': ['blMux'],
   'shared/links.js': ['blCleanVideoURL', 'blInstallLinkCleanup'],
   'content/light/cards.js': ['blCards'],
   'background/segments-api.js': ['blSegments'],
@@ -21,7 +31,11 @@ module.exports = [
         ...globals.browser,
         ...globals.worker,
         chrome: 'readonly',
-        ...Object.fromEntries(shared.split(' ').map((key) => [key, 'readonly']))
+        ...Object.fromEntries(
+          Object.values(providers)
+            .flat()
+            .map((key) => [key, 'readonly'])
+        )
       }
     },
     rules: {

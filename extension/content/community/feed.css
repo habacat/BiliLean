@@ -34,3 +34,10 @@ html:is([data-bl-space],[data-bl-feed]) .bili-dyn-list__item { border-top:1px so
 html[data-bl-space] .bili-dyn-list__item:not(:focus-within) { content-visibility:auto; contain-intrinsic-block-size:auto 310px }
 html:is([data-bl-space],[data-bl-feed]) .bili-dyn-item .bili-dyn-title__text { color:var(--bl-signal) !important }
 html:is([data-bl-space],[data-bl-feed]) .bili-dyn-time { font:12px/1.5 var(--bl-mono) !important; color:var(--bl-soft) !important }
+
+@keyframes bl-goods-post { from { outline-offset:0 } to { outline-offset:0 } }
+html[data-bl-no-goods] :is(.bili-dyn-list__item,.bili-dyn-item) { animation:bl-goods-post 1ms linear }
+html[data-bl-no-goods] :is(.bili-dyn-list__item,.bili-dyn-item):is([data-bl-post-goods],:has(
+  [data-bl-post-goods],.bili-dyn-card-goods,.bili-dyn-additional-goods,.bili-dyn-card-goods__item,
+  .bili-dyn-content a[href*="//gaoneng.bilibili.com/tetris"],[data-type="ADDITIONAL_TYPE_GOODS"]
+)) { display:none !important }

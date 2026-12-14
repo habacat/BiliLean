@@ -75,6 +75,22 @@ class PackageTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "execution world"):
             self.files()
 
+    def test_repeated_script_across_worlds(self):
+        group = next(g for g in self.manifest["content_scripts"] if "content/player/media.js" in g.get("js", []))
+        group["js"].append("shared/sources.js")
+        with self.assertRaisesRegex(ValueError, "across execution worlds"):
+            self.files()
+
+    def test_media_dependencies(self):
+        for module, before in (("content/main/cdn.js", "content/main/xhr.js"),
+                               ("content/player/player.js", "content/player/download.js")):
+            scripts = next(g["js"] for g in self.manifest["content_scripts"] if module in g.get("js", []))
+            index = scripts.index(before)
+            scripts.append(scripts.pop(index))
+            with self.subTest(module=module), self.assertRaisesRegex(ValueError, "requires"):
+                self.files()
+            scripts.insert(index, scripts.pop())
+
     def test_misordered_bootstrap(self):
         entry = next(g for g in self.manifest["content_scripts"] if "content/light/home.js" in g.get("js", []))
         entry["js"].reverse()

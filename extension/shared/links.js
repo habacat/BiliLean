@@ -81,7 +81,8 @@ function blInstallLinkCleanup() {
     window.addEventListener(type, cleanTarget, options);
   }
   function current() {
-    if (controller.signal.aborted || !location.search) return;
+    // location.search is empty for both "/video/BV…/" and "/video/BV…/?".
+    if (controller.signal.aborted) return;
     const before = location.href,
       after = blCleanVideoURL(before);
     if (before !== after) {
@@ -95,7 +96,7 @@ function blInstallLinkCleanup() {
     // Coalesce router changes without overriding the site's History methods.
     let queued = false;
     const schedule = () => {
-      if (queued || !location.search) return;
+      if (queued || !location.href.includes('?')) return;
       queued = true;
       queueMicrotask(() => {
         queued = false;

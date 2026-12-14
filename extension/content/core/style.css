@@ -1,8 +1,7 @@
 /* Keep native pages intact outside specific cards and ad slots. */
 html[data-bl-ads] :is(
   #slide_ad, .slide-ad-exp, .right-bottom-banner.ad-report, .ad-floor-exp, .video-page-special-card-small,
-  .brand-ad-list, .ad-feedback-entry, .bili-header__bar .game-download-notify-entry-wrap,
-  .bili-header__bar .game-entry-popover-wrap, .bili-header__bar a[href^="//app.bilibili.com/"],
+  .brand-ad-list, .ad-feedback-entry,
   .video-list > div:has(> .bili-video-card :is(.bili-video-card__stats--ad,a[href*="//cm.bilibili.com/"])),
   .feed-card:has(.bili-video-card__stats--ad, a[href*="//cm.bilibili.com/"]),
   .bili-video-card:has(.bili-video-card__stats--ad, a[href*="//cm.bilibili.com/"])
@@ -16,13 +15,21 @@ html[data-bl-focus] :is(.right-container .recommend-list-v1, #reco_list, .right-
 
 /* Match only the entry's own link. The home menu mounts links to live,
    manga and other sections on first hover and retains them after closing. */
-html[data-bl-theme] .bili-header__bar :is(
-  .left-entry__item:has(> a:is(
-    [href*="//live.bilibili.com"],[href*="//show.bilibili.com"],[href*="//manga.bilibili.com"],
-    [href*="/match/"],[href*="//app.bilibili.com/"]
-  )),
-  .vip-entry, .right-upload-entry, .upload-entry, .right-entry__item:not(.header-avatar-wrap):has(> [data-idx="creation"],> [data-idx="upload"],> a[href*="//member.bilibili.com/"],> a[href*="//account.bilibili.com/big"])
-),
+html[data-bl-hide-nav~="anime"] .bili-header__bar :is(.left-entry__item,ul.left-entry > li):has(> a[href*="/anime/"]),
+html[data-bl-hide-nav~="live"] .bili-header__bar :is(.left-entry__item,ul.left-entry > li):has(> a[href*="//live.bilibili.com"]),
+html[data-bl-hide-nav~="game"] .bili-header__bar .left-entry :is(.game-entry-popover-wrap,.game-download-notify-entry-wrap),
+html[data-bl-hide-nav~="game"] .bili-header__bar :is(.left-entry__item,ul.left-entry > li):has(> a[href*="//game.bilibili.com"]),
+html[data-bl-hide-nav~="shop"] .bili-header__bar :is(.left-entry__item,ul.left-entry > li):has(> a[href*="//show.bilibili.com"]),
+html[data-bl-hide-nav~="manga"] .bili-header__bar :is(.left-entry__item,ul.left-entry > li):has(> a[href*="//manga.bilibili.com"]),
+html[data-bl-hide-nav~="match"] .bili-header__bar :is(.left-entry__item,ul.left-entry > li):has(> a[href*="/match/"]),
+html[data-bl-hide-nav~="app"] .bili-header__bar :is(.left-entry__item,ul.left-entry > li):has(> a[href*="//app.bilibili.com/"]),
+html[data-bl-hide-nav~="vip"] .bili-header__bar :is(.vip-entry,.right-entry__item:has(> a[href*="//account.bilibili.com/big"])),
+html[data-bl-hide-nav~="message"] .bili-header__bar .right-entry__item:has(> [data-idx="message"]),
+html[data-bl-hide-nav~="dynamic"] .bili-header__bar .right-entry__item:has(> [data-idx="dynamic"]),
+html[data-bl-hide-nav~="fav"] .bili-header__bar .right-entry__item:has(> [data-idx="fav"]),
+html[data-bl-hide-nav~="history"] .bili-header__bar .right-entry__item:has(> [data-idx="history"]),
+html[data-bl-hide-nav~="creation"] .bili-header__bar .right-entry__item:has(> [data-idx="creation"],> a[href*="//member.bilibili.com/"]),
+html[data-bl-hide-nav~="upload"] .bili-header__bar :is(.right-entry-item--upload,.upload-entry,.right-upload-entry,.right-entry__item:has(> [data-idx="upload"])) { display:none !important }
 html[data-bl-theme] :is(
    .upinfo-btn-panel :is(.old-charge-btn,.new-charge-btn,.not-follow-charge-btn,.follow-charge-btn),
   .up-info__btn-panel :is(.charge-btn,.charge-btn-loaded,[class*="-charge-btn"]),

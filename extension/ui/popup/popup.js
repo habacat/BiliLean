@@ -55,7 +55,9 @@ async function save(patch, restore = false) {
       ? '请在扩展管理页重新加载新版'
       : patch.theme
         ? '外观已切换'
-        : '已保存，请刷新 B 站页面';
+        : 'fullscreenProgress' in patch || 'fullscreenHeatmap' in patch
+          ? '全屏设置已生效'
+          : '已保存，请刷新 B 站页面';
   } catch {
     if (synced) await blSyncRules(before).catch(() => {});
     paint(before || current);
@@ -76,4 +78,9 @@ chrome.storage.onChanged.addListener((changes, area) => {
     if (changes[key]) patch[key] = changes[key].newValue ?? blDefaults[key];
   if (Object.keys(patch).length) paint({ ...current, ...patch });
 });
+document.querySelector('#more').onclick = async () => {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  const url = chrome.runtime.getURL(chrome.runtime.getManifest().options_page);
+  await chrome.tabs.create({ url: url + '#' + (tab?.id || '') });
+};
 init();
