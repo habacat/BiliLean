@@ -180,7 +180,7 @@ html[data-bl-video] bili-comments {
     background-color:rgba(255,255,255,.46) !important; box-shadow:0 0 0 1px #0006;
   }
   html[data-bl-theme] :is(#bilibili-player,.bpx-player-container) .bpx-player-control-wrap .bpx-player-shadow-progress-area {
-    position:absolute !important; inset:auto 0 0 !important; height:2px !important;
+    position:var(--bl-edge-position,absolute) !important; inset:auto 0 var(--bl-edge-inset,0px) !important; height:2px !important;
     display:var(--bl-edge-display,block) !important; opacity:1 !important; visibility:visible !important;
     pointer-events:none !important; overflow:hidden; transition:none !important;
   }
@@ -193,26 +193,46 @@ html[data-bl-video] bili-comments {
   /* Use the existing SVG, keeping its native enabled/disabled state. */
   html[data-bl-theme] .bpx-player-control-wrap .bpx-player-pbp { transition:none !important }
   html[data-bl-theme] .bpx-player-control-wrap:not(:hover,:active,:has(:focus-visible)) .bpx-player-pbp {
-    top:auto !important; bottom:var(--bl-edge-height,2px) !important; height:10px !important;
+    position:var(--bl-edge-position,absolute) !important; top:auto !important;
+    bottom:calc(var(--bl-edge-inset,0px) + var(--bl-edge-height,2px)) !important;
+    height:var(--bl-heat-height,10px) !important;
     padding-inline:0 !important; transform:none !important; pointer-events:none !important;
   }
   html[data-bl-theme] .bpx-player-control-wrap:not(:hover,:active,:has(:focus-visible)) .bpx-player-pbp-pin-icon {
     display:none !important;
   }
+}
 
-  /* The title, follow button and music link share a separate native overlay.
-     Keep its own interactive targets available, without waking it on every mouse move. */
-  html[data-bl-theme] :is(:fullscreen,.bpx-player-container[data-screen="full"]) .bpx-player-top-wrap:not(:hover,:has(:focus-visible)) {
-    opacity:0 !important; transition:none !important;
+/* The player has separate browser and web fullscreen modes. Keep both free
+   of the download widget, even when it has focus or a transfer is running. */
+html[data-bl-video] :is(:fullscreen,.bpx-player-container:is([data-screen="full"],[data-screen="web"])) {
+  & #bl-download { display:none !important }
+  &[data-bl-cursor-idle], &[data-bl-cursor-idle] *,
+  &[data-bl-cursor-idle] *::before, &[data-bl-cursor-idle] *::after {
+    cursor:none !important;
   }
-  /* Only change the collapsed strip. The full seek controls and pin button stay native. */
-  html[data-bl-theme][data-bl-hide-progress] :is(:fullscreen,.bpx-player-container[data-screen="full"]) {
-    --bl-edge-display:none; --bl-edge-height:0px;
+  @media (hover:hover) and (pointer:fine) {
+    /* The control entity can extend below the player. Only the collapsed
+       strip uses viewport coordinates. Leave native seek targets in place. */
+    --bl-edge-position:fixed;
+    --bl-edge-inset:env(safe-area-inset-bottom,0px);
+    --bl-heat-height:clamp(20px,2.5vh,28px);
+    --bl-edge-display:var(--bl-full-progress,block);
+    --bl-edge-height:var(--bl-full-progress-height,2px);
+
+    & .bpx-player-top-wrap:not(:hover,:has(:focus-visible)) {
+      opacity:0 !important; transition:none !important;
+    }
+    & .bpx-player-control-wrap:not(:hover,:active,:has(:focus-visible)) .bpx-player-pbp {
+      opacity:1 !important; visibility:visible !important; left:0 !important; width:100% !important;
+      padding:0 !important; margin:0 !important;
+      & > svg { display:block !important; width:100% !important; height:100% !important }
+    }
   }
-  html[data-bl-theme] :is(:fullscreen,.bpx-player-container[data-screen="full"]) .bpx-player-control-wrap:not(:hover,:active,:has(:focus-visible)) .bpx-player-pbp {
-    opacity:1 !important; visibility:visible !important; left:0 !important; width:100% !important;
-  }
-  html[data-bl-theme][data-bl-hide-heatmap] :is(:fullscreen,.bpx-player-container[data-screen="full"]) .bpx-player-control-wrap:not(:hover,:active,:has(:focus-visible)) .bpx-player-pbp {
+}
+html[data-bl-hide-progress] { --bl-full-progress:none; --bl-full-progress-height:0px }
+@media (hover:hover) and (pointer:fine) {
+  html[data-bl-hide-heatmap] :is(:fullscreen,.bpx-player-container:is([data-screen="full"],[data-screen="web"])) .bpx-player-control-wrap:not(:hover,:active,:has(:focus-visible)) .bpx-player-pbp {
     display:none !important;
   }
 }

@@ -15,7 +15,7 @@ WORK = ROOT / ".work"
 QUICK = [
     "paths", "guest-policy", "compat-policy", "reports-policy", "reports",
     "third-party", "codec-policy", "segments-fixture", "resilience", "comment-perf",
-    "diagnostics", "sponsors", "player-gestures", "mouse", "seek",
+    "diagnostics", "sponsors", "player-gestures", "mouse", "seek", "fullscreen",
 ]
 FULL = QUICK + [
     "guest-login", "compat", "watch-tools", "download", "restart",

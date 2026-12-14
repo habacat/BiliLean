@@ -30,7 +30,7 @@ const prefix='.work/'+process.argv[2]+'-132-';
    const offset=b.y+b.height-bar.y-bar.height;
    const heat=await area.locator('.bpx-player-pbp > svg').first().boundingBox();
    console.log('heatmap',heat);
-   assert.ok(heat && Math.abs(heat.y+heat.height-bar.y)<.6 && heat.height<=10.1);
+   assert.ok(heat && Math.abs(heat.y+heat.height-bar.y)<.6 && (full ? heat.height>=20 && heat.height<=28 : heat.height<=10.1));
    const fill=await edge.locator('.bpx-player-progress-schedule-current').boundingBox();
    const progress=await video.evaluate(v=>v.currentTime/v.duration);
    console.log({full,offset,height:bar.height,ratio:fill.width/bar.width,progress});

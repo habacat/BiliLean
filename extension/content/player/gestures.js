@@ -10,6 +10,58 @@ function blGestures({
   inRange,
   prefs
 }) {
+  // Browser fullscreen fires fullscreenchange. The site's web fullscreen
+  // only changes data-screen, including while the video is paused.
+  function fullscreenCursor() {
+    let player, surface, timer;
+    const screen = new MutationObserver(sync);
+    function reveal() {
+      clearTimeout(timer);
+      surface?.removeAttribute('data-bl-cursor-idle');
+    }
+    function wake(event) {
+      if (!surface || event?.pointerType === 'touch') return;
+      reveal();
+      timer = setTimeout(() => surface.setAttribute('data-bl-cursor-idle', ''), 600);
+    }
+    function sync() {
+      reveal();
+      const full = document.fullscreenElement;
+      surface =
+        full && (full.contains(player) || player?.contains(full))
+          ? full
+          : player?.matches('[data-screen="web"],[data-screen="full"]')
+            ? player
+            : null;
+      wake();
+    }
+    function bind() {
+      if (signal.aborted) return;
+      const next = mainVideo()?.closest('.bpx-player-container, #bilibili-player');
+      if (player !== next) {
+        screen.disconnect();
+        player = next;
+        if (player) screen.observe(player, { attributes: true, attributeFilter: ['data-screen'] });
+      }
+      sync();
+    }
+    blPage.ready.then(bind);
+    on(document, 'loadedmetadata', bind, true);
+    on(document, 'fullscreenchange', bind);
+    for (const name of ['pointermove', 'pointerdown'])
+      on(window, name, wake, { capture: true, passive: true });
+    on(window, 'blur', reveal);
+    on(window, 'focus', wake);
+    signal.addEventListener(
+      'abort',
+      () => {
+        screen.disconnect();
+        reveal();
+      },
+      { once: true }
+    );
+  }
+
   function enableMouse() {
     // Only the picture surface. Native controls, links, popups, and drag gestures keep their handlers.
     const surface = [
@@ -282,6 +334,7 @@ function blGestures({
     return () => finish();
   }
 
+  fullscreenCursor();
   enableMouse();
   return spaceHold(prefs);
 }
