@@ -425,8 +425,10 @@
           clearTimeout(timer);
           toast?.remove();
         }
+        if (changes.reduceReports?.newValue === false) document.dispatchEvent(new Event('bl-reports-stop'));
         if (changes.speed) setMemory(changes.speed.newValue);
       });
+      if (prefs.reduceReports) document.dispatchEvent(new Event('bl-reports-start'));
       document.dispatchEvent(new Event('bl-compat-start'));
       if (prefs.efficientCodec) {
         const rate = prefs.keys && inRange(prefs.speed?.current) ? prefs.speed.current : 1;

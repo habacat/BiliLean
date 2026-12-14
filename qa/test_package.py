@@ -63,7 +63,9 @@ class PackageTests(unittest.TestCase):
             self.files()
 
     def test_missing_public_resource(self):
-        self.manifest["web_accessible_resources"][0]["resources"].remove("assets/placeholders/blank.png")
+        target = "assets/placeholders/blank.png"
+        group = next(entry for entry in self.manifest["web_accessible_resources"] if target in entry["resources"])
+        group["resources"].remove(target)
         with self.assertRaisesRegex(ValueError, "Redirect target"):
             self.files()
 

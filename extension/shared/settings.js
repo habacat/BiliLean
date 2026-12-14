@@ -10,6 +10,7 @@ const blDefaults = Object.freeze({
   feed: true,
   space: true,
   ads: true,
+  reduceReports: true,
   preview: true,
   defer: true,
   autoplay: true,
@@ -61,7 +62,7 @@ async function blReadSettings(extra = {}) {
   return prefs;
 }
 
-const blRuleKeys = ['home', 'search', 'history', 'space', 'ads'];
+const blRuleKeys = ['home', 'search', 'history', 'space', 'ads', 'reduceReports'];
 async function blSyncRules(state) {
   const managed = chrome.runtime
     .getManifest()

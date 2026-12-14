@@ -1,0 +1,30 @@
+[
+  {
+    "id": 1,
+    "action": {
+      "type": "redirect",
+      "redirect": { "extensionPath": "/assets/placeholders/reports.js" }
+    },
+    "condition": {
+      "initiatorDomains": ["www.bilibili.com"],
+      "resourceTypes": ["script"],
+      "requestMethods": ["get"],
+      "isUrlFilterCaseSensitive": true,
+      "regexFilter": "^https://s1[.]hdslb[.]com/bfs/seed/(log/report/log-reporter[.]js|jinkela/short/(b-mirror/biliMirror[.]umd[.]mini[.]js|reporter-pb/index[.]js))([?]|$)"
+    }
+  },
+  {
+    "id": 2,
+    "action": {
+      "type": "redirect",
+      "redirect": { "extensionPath": "/assets/placeholders/empty.js" }
+    },
+    "condition": {
+      "initiatorDomains": ["www.bilibili.com"],
+      "resourceTypes": ["script"],
+      "requestMethods": ["get"],
+      "isUrlFilterCaseSensitive": true,
+      "regexFilter": "^https://s1[.]hdslb[.]com/bfs/static/fingerprint/shm/lib/du_web_sdk_3[.]0[.]0[.]js([?]|$)"
+    }
+  }
+]

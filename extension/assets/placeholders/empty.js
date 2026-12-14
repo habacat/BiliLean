@@ -1,1 +1,1 @@
-/* No advertising SDK. */
+/* Intentionally empty. Do not synthesize identifiers or API responses. */

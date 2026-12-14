@@ -14,9 +14,13 @@ html[data-bl-focus] :is(.right-container .recommend-list-v1, #reco_list, .right-
   display:none !important
 }
 
-/* Only global navigation entries. Never hide the profile submission tab. */
+/* Match only the entry's own link. The home menu mounts links to live,
+   manga and other sections on first hover and retains them after closing. */
 html[data-bl-theme] .bili-header__bar :is(
-  .left-entry__item:has(a:is([href*="//live.bilibili.com"],[href*="//show.bilibili.com"],[href*="//manga.bilibili.com"],[href*="/match/"])),
+  .left-entry__item:has(> a:is(
+    [href*="//live.bilibili.com"],[href*="//show.bilibili.com"],[href*="//manga.bilibili.com"],
+    [href*="/match/"],[href*="//app.bilibili.com/"]
+  )),
   .vip-entry, .right-upload-entry, .upload-entry, .right-entry__item:not(.header-avatar-wrap):has(> [data-idx="creation"],> [data-idx="upload"],> a[href*="//member.bilibili.com/"],> a[href*="//account.bilibili.com/big"])
 ),
 html[data-bl-theme] :is(

@@ -18,7 +18,7 @@ html[data-bl-theme] .bili-header__bar #nav-searchform {
 html[data-bl-theme] .bili-header__bar .nav-search-content { border:none !important; box-shadow:none !important }
 html[data-bl-theme] .bili-header__bar :is(.right-entry__item-trigger,.left-entry__item-trigger) { transition:none !important }
 /* Same compact typography and dividers for the native and static views. */
-html[data-bl-theme] .bili-header__bar :is(.game-download-notify-entry-wrap,.left-entry__item:has(a[href*="//app.bilibili.com/"])) { display:none !important }
+html[data-bl-theme] .bili-header__bar .game-download-notify-entry-wrap { display:none !important }
 html[data-bl-theme] .bili-header__bar .nav-search-input { font-size:14px !important }
 /* The signed-in avatar image has a white border inside its circular crop. */
 html[data-bl-theme] .bili-header__bar .header-avatar-wrap .header-entry-mini img {
@@ -73,10 +73,31 @@ html[data-bl-theme] .bili-header .bili-header__bar {
   html[data-bl-theme] .bili-header__bar .right-entry { margin-left:12px !important; flex:none !important }
 }
 @media (max-width:680px) {
+  /* The native search bar and its input otherwise overflow their flex slot
+     and cover the account button when the home entry is present. */
+  html[data-bl-theme] .bili-header__bar :is(.center-search__bar,.nav-search-content,.nav-search-input) { min-width:0 !important }
   html[data-bl-theme] .bili-header__bar .left-entry__item:not(.home-page-entry,.home-page-panel-entry) { display:none !important }
   html[data-bl-theme] .bili-header__bar .right-entry__item > .v-popover.is-bottom {
     --bl-menu-right:12px; position:fixed !important; top:52px !important; bottom:auto !important;
   }
+}
+
+@media (max-width:540px) {
+  html[data-bl-theme] .bili-header .bili-header__bar { padding-inline:8px !important; column-gap:6px !important }
+  html[data-bl-theme] .bili-header__bar :is(.left-entry,.right-entry,.center-search-container) { margin-inline:0 !important }
+  html[data-bl-theme] .bili-header__bar .left-entry__item { margin-right:0 !important }
+  html[data-bl-theme] .bili-header__bar .right-entry__main > .right-entry__item { margin-right:clamp(1px, 2vw - 5px, 6px) !important }
+}
+@media (max-width:460px) {
+  html[data-bl-theme] .bili-header__bar #nav-searchform { padding-inline:2px 36px !important }
+  html[data-bl-theme] .bili-header__bar .nav-search-btn { right:2px !important }
+  html[data-bl-theme] .bili-header__bar .nav-search-content { padding-inline:4px 0 !important }
+  html[data-bl-theme] .bili-header__bar .nav-search-input { padding-right:0 !important; text-overflow:ellipsis }
+  /* Keep the home link's accessible name and native menu on the logo. */
+  html[data-bl-theme] .bili-header__bar .left-entry__item-trigger:has(> .big-logo) > :is(.trigger-text,.trigger-arrow) {
+    position:absolute !important; width:1px !important; height:1px !important; overflow:hidden; clip-path:inset(50%);
+  }
+  html[data-bl-theme] .bili-header__bar .left-entry__item-trigger > .big-logo { margin-right:0 !important }
 }
 
 /* Keep icon font glyphs and emoji intact; Chinese in numeric labels needs an

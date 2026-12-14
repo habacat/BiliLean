@@ -12,9 +12,9 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT / ".work"
-QUICK = ["paths", "guest-policy", "compat-policy", "codec-policy", "segments-fixture", "resilience", "comment-perf", "diagnostics", "sponsors", "mouse", "seek"]
+QUICK = ["paths", "guest-policy", "compat-policy", "reports-policy", "reports", "third-party", "codec-policy", "segments-fixture", "resilience", "comment-perf", "diagnostics", "sponsors", "mouse", "seek"]
 FULL = QUICK + [
-    "guest-login", "compat", "discussion", "danmaku", "home-layouts", "batches", "devices", "previews", "paint", "pages", "history-feed",
+    "guest-login", "compat", "header-home", "discussion", "danmaku", "home-layouts", "batches", "devices", "previews", "paint", "pages", "history-feed",
     "options", "keys", "background", "comments", "regions", "links", "invalidation", "toggle",
 ]
 

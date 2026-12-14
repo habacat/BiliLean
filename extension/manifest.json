@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "轻映 · B 站精简",
-  "version": "1.6.0",
+  "version": "1.6.3",
   "description": "轻量首页、搜索和历史记录，精简动态、个人空间与播放页。支持日间、夜间、灰度和视频鼠标操作。",
   "minimum_chrome_version": "121",
   "icons": {
@@ -41,6 +41,11 @@
         "id": "home",
         "enabled": true,
         "path": "rules/home.json"
+      },
+      {
+        "id": "reduceReports",
+        "enabled": true,
+        "path": "rules/reports.json"
       },
       {
         "id": "ads",
@@ -100,6 +105,7 @@
         "content/main/codec.js",
         "content/main/comment-preload.js",
         "content/main/video-compat.js",
+        "content/main/video-reports.js",
         "content/main/guest-guide.js"
       ]
     },
@@ -297,6 +303,10 @@
     }
   ],
   "web_accessible_resources": [
+    {
+      "resources": ["assets/placeholders/reports.js"],
+      "matches": ["https://www.bilibili.com/*"]
+    },
     {
       "resources": [
         "assets/placeholders/blank.png",
