@@ -18,6 +18,7 @@ const providers = {
   'shared/links.js': ['blCleanVideoURL', 'blInstallLinkCleanup'],
   'content/light/cards.js': ['blCards'],
   'content/light/api.js': ['blApi'],
+  'content/live/common.js': ['blLive'],
   'content/fixed/danmaku.js': ['blFixedDanmaku'],
   'background/segments-api.js': ['blSegments'],
   'content/core/content.js': ['blPage'],

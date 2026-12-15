@@ -13,6 +13,9 @@ function paint(state) {
   document.documentElement.dataset.theme = theme;
   for (const radio of document.querySelectorAll('input[name=theme]')) radio.checked = radio.value === theme;
   for (const box of boxes) box.checked = Boolean(current[box.id]);
+  const livePlayer = document.querySelector('#livePlayer');
+  livePlayer.checked = current.live && (current.livePlayer || current.fixed);
+  livePlayer.disabled = !current.live || current.fixed;
   document.querySelector('#power').textContent = current.enabled ? '已启用' : '已暂停';
 }
 function lock(value) {

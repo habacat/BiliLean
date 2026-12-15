@@ -107,6 +107,10 @@ def assets(manifest):
         "content/light/home.js": ("shared/recommendations.js", "content/light/api.js"),
         "content/light/search.js": ("content/light/api.js",),
         "content/light/api.js": ("content/light/static.js",),
+        "content/live/common.js": ("content/light/api.js",),
+        "content/live/directory.js": ("content/live/common.js",),
+        "content/live/room.js": ("content/live/common.js",),
+        "content/live/native.js": ("content/live/common.js",),
         "content/fixed/lists.js": ("content/light/api.js",),
         "content/fixed/watch.js": ("content/light/api.js", "shared/recommendations.js",
                                    "shared/filters.js", "content/fixed/danmaku.js"),
@@ -141,7 +145,9 @@ def assets(manifest):
             routes.update(entry["matches"])
         if light[-1] in scripts:
             require(scripts[3:6] == light, "Bad static dependencies")
-    require(routes == exclusions, "Route exclusions are stale")
+    # The live host has no generic fallback injection to exclude.
+    require({url for url in routes if not url.startswith("https://live.bilibili.com/")} == exclusions,
+            "Route exclusions are stale")
 
     public = {name for entry in manifest["web_accessible_resources"] for name in entry["resources"]}
     names.update(public)

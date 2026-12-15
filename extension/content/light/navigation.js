@@ -300,25 +300,32 @@ const blNavigation = (() => {
     input.setAttribute('aria-label', '搜索哔哩哔哩');
     form.append(input, node('button', '', '搜索'));
     const nav = node('nav');
-    for (const [name, url] of Object.entries({
-      动态: 'https://t.bilibili.com/',
-      热门: '/v/popular/all',
-      历史: '/history',
-      稍后再看: '/list/watchlater'
-    }))
-      nav.append(link(new URL(url, 'https://www.bilibili.com/').href, name));
-    const favorites = node('button', 'favorites', '收藏');
-    favorites.addEventListener('click', async () => {
-      favorites.disabled = true;
-      try {
-        location.assign(await collection(new AbortController().signal));
-      } catch {
-        status.textContent = '请在原版首页登录后打开收藏。';
-      } finally {
-        favorites.disabled = false;
-      }
-    });
-    nav.append(favorites, link(original, label));
+    const status = node('span', 'status');
+    status.setAttribute('role', 'status');
+    const compact = blPage.kind === 'liveRoom' || blPage.kind === 'liveDirectory';
+    if (!compact) {
+      for (const [name, url] of Object.entries({
+        动态: 'https://t.bilibili.com/',
+        热门: '/v/popular/all',
+        历史: '/history',
+        稍后再看: '/list/watchlater'
+      }))
+        nav.append(link(new URL(url, 'https://www.bilibili.com/').href, name));
+      const favorites = node('button', 'favorites', '收藏');
+      nav.append(favorites);
+      const collection = previews(head, nav, [...nav.children]);
+      favorites.addEventListener('click', async () => {
+        favorites.disabled = true;
+        try {
+          location.assign(await collection(new AbortController().signal));
+        } catch {
+          status.textContent = '请在原版首页登录后打开收藏。';
+        } finally {
+          favorites.disabled = false;
+        }
+      });
+    }
+    nav.append(link(original, label));
     const toggle = node('select', 'theme');
     toggle.id = 'bl-theme';
     toggle.setAttribute('aria-label', '页面外观');
@@ -338,9 +345,9 @@ const blNavigation = (() => {
       }
     });
     head.append(brand, form, nav, toggle);
-    const collection = previews(head, nav, [...nav.children].slice(0, -1));
-    const status = node('span', 'status');
-    status.setAttribute('role', 'status');
+    const live = link('https://live.bilibili.com/', '直播');
+    live.className = 'bl-live-link';
+    nav.prepend(live);
     return { shell, head, input, status };
   }
   // Native anchors keep Enter, Ctrl+Enter, link menus and deferred tabs intact.
@@ -362,7 +369,7 @@ const blNavigation = (() => {
         event.altKey ||
         event.metaKey ||
         event.shiftKey ||
-        !shell.querySelector('.bl-preview[hidden]')
+        shell.querySelector('.bl-preview:not([hidden])')
       )
         return;
       const target = event.target;
@@ -418,7 +425,8 @@ const blNavigation = (() => {
     document.body.replaceChildren(shell);
     document.documentElement.dataset.blHome = '';
     blPage.applyTheme(document.documentElement, blPage.theme);
-    if (blPage.kind !== 'watch') blPage.settings.then((prefs) => gridKeys(shell, prefs)).catch(blReport);
+    if (!['watch', 'liveRoom'].includes(blPage.kind))
+      blPage.settings.then((prefs) => gridKeys(shell, prefs)).catch(blReport);
   }
   return Object.freeze({ layout, mount });
 })();

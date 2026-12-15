@@ -1,0 +1,88 @@
+[
+  {
+    "id": 1,
+    "action": {
+      "type": "modifyHeaders",
+      "responseHeaders": [
+        {
+          "header": "content-type",
+          "operation": "set",
+          "value": "text/plain; charset=utf-8"
+        }
+      ]
+    },
+    "condition": {
+      "regexFilter": "^https://live[.]bilibili[.]com/([?]spm_id_from=[a-zA-Z0-9._-]+)?$",
+      "isUrlFilterCaseSensitive": true,
+      "resourceTypes": [
+        "main_frame"
+      ],
+      "requestMethods": [
+        "get"
+      ]
+    }
+  },
+  {
+    "id": 2,
+    "action": {
+      "type": "modifyHeaders",
+      "responseHeaders": [
+        {
+          "header": "content-type",
+          "operation": "set",
+          "value": "text/plain; charset=utf-8"
+        }
+      ]
+    },
+    "condition": {
+      "regexFilter": "^https://live[.]bilibili[.]com/p/eden/area-tags/?[?]([^&]*&)*parentAreaId=[1-9][0-9]*(&.*)?$",
+      "isUrlFilterCaseSensitive": true,
+      "resourceTypes": [
+        "main_frame"
+      ],
+      "requestMethods": [
+        "get"
+      ]
+    }
+  },
+  {
+    "id": 3,
+    "action": {
+      "type": "modifyHeaders",
+      "responseHeaders": [
+        {
+          "header": "content-type",
+          "operation": "set",
+          "value": "text/plain; charset=utf-8"
+        }
+      ]
+    },
+    "condition": {
+      "regexFilter": "^https://live[.]bilibili[.]com/[1-9][0-9]{0,18}/?[?]([^&]*&)*bl_player=1(&|$)",
+      "isUrlFilterCaseSensitive": true,
+      "resourceTypes": [
+        "main_frame"
+      ],
+      "requestMethods": [
+        "get"
+      ]
+    }
+  },
+  {
+    "id": 4,
+    "action": {
+      "type": "allow"
+    },
+    "condition": {
+      "regexFilter": "^https://live[.]bilibili[.]com/([1-9][0-9]{0,18}/?|p/eden/area-tags/?)[?]([^&]*&)*bl_original=1(&|$)",
+      "isUrlFilterCaseSensitive": true,
+      "resourceTypes": [
+        "main_frame"
+      ],
+      "requestMethods": [
+        "get"
+      ]
+    },
+    "priority": 10
+  }
+]

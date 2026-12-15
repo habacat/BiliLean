@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "轻映（B 站精简）",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "options_page": "ui/settings/settings.html",
-  "description": "自带固定界面，支持首页、搜索、历史、普通视频播放和推荐筛选。也可精简原站播放器、动态与个人空间。",
+  "description": "自带固定界面，支持轻量直播、普通视频播放、首页推荐筛选、搜索与历史，也可精简原站播放器、动态和个人空间。",
   "minimum_chrome_version": "121",
   "icons": {
     "16": "assets/icons/16.png",
@@ -24,6 +24,7 @@
     "https://search.bilibili.com/*",
     "https://space.bilibili.com/*",
     "https://t.bilibili.com/*",
+    "https://live.bilibili.com/*",
     "https://api.bilibili.com/*",
     "https://app.bilibili.com/*",
     "https://cm.bilibili.com/*",
@@ -87,6 +88,16 @@
         "id": "fixedFeed",
         "enabled": false,
         "path": "rules/fixedFeed.json"
+      },
+      {
+        "id": "live",
+        "enabled": true,
+        "path": "rules/live.json"
+      },
+      {
+        "id": "livePlayer",
+        "enabled": true,
+        "path": "rules/livePlayer.json"
       }
     ]
   },
@@ -380,6 +391,43 @@
         "content/core/theme.css",
         "content/core/pages.css",
         "content/fixed/fixed.css"
+      ]
+    },
+    {
+      "matches": [
+        "https://live.bilibili.com/",
+        "https://live.bilibili.com/?*",
+        "https://live.bilibili.com/p/eden/area-tags*",
+        "https://live.bilibili.com/1*",
+        "https://live.bilibili.com/2*",
+        "https://live.bilibili.com/3*",
+        "https://live.bilibili.com/4*",
+        "https://live.bilibili.com/5*",
+        "https://live.bilibili.com/6*",
+        "https://live.bilibili.com/7*",
+        "https://live.bilibili.com/8*",
+        "https://live.bilibili.com/9*"
+      ],
+      "run_at": "document_start",
+      "js": [
+        "shared/settings.js",
+        "shared/links.js",
+        "content/core/content.js",
+        "content/light/cards.js",
+        "content/light/navigation.js",
+        "content/light/static.js",
+        "content/light/api.js",
+        "content/live/common.js",
+        "content/live/directory.js",
+        "content/live/room.js",
+        "content/live/native.js"
+      ],
+      "css": [
+        "content/light/static.css",
+        "content/core/theme.css",
+        "content/core/pages.css",
+        "content/live/live.css",
+        "content/live/native.css"
       ]
     }
   ],

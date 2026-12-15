@@ -38,21 +38,39 @@ const start = require('./start.cjs');
       );
     });
     async function idle(x, y) {
-      await p.mouse.move(x, y);
-      assert.notEqual(await cursor(), 'none', 'pointer movement reveals cursor');
-      assert.equal(await widget.isVisible(), false);
-      await p.waitForTimeout(420);
-      assert.notEqual(await cursor(), 'none', 'cursor hidden too early');
-      const elapsed = await p.evaluate(async () => {
-        const { x, y, t } = window.lastPoint;
-        while (performance.now() - t < 1100) {
-          if (getComputedStyle(document.elementFromPoint(x, y)).cursor === 'none')
-            return performance.now() - t;
-          await new Promise(requestAnimationFrame);
-        }
-        return -1;
+      // Start sampling in the same pointer event. Browser automation round
+      // trips and an external 420 ms sleep can outlast the 600 ms deadline.
+      await p.evaluate(() => {
+        window.idleProbe = new Promise((resolve) => {
+          const timeout = setTimeout(() => resolve({ visibleUntil: -1, elapsed: -1 }), 4000);
+          window.addEventListener(
+            'pointermove',
+            () => {
+              const point = window.lastPoint;
+              let visibleUntil = -1;
+              const frame = () => {
+                const ms = performance.now() - point.t;
+                const el = document.elementFromPoint(point.x, point.y);
+                const hidden = el && getComputedStyle(el).cursor === 'none';
+                if (hidden || ms >= 1100 || !el) {
+                  clearTimeout(timeout);
+                  resolve({ visibleUntil, elapsed: hidden ? ms : -1 });
+                  return;
+                }
+                visibleUntil = ms;
+                requestAnimationFrame(frame);
+              };
+              requestAnimationFrame(frame);
+            },
+            { capture: true, once: true }
+          );
+        });
       });
-      console.log('cursor idle ms', Math.round(elapsed));
+      await p.mouse.move(x, y);
+      assert.equal(await widget.isVisible(), false);
+      const { visibleUntil, elapsed } = await p.evaluate(() => window.idleProbe);
+      console.log('cursor last visible and idle ms', Math.round(visibleUntil), Math.round(elapsed));
+      assert.ok(visibleUntil >= 420, 'cursor hidden too early');
       assert.ok(elapsed >= 585 && elapsed < 850);
       assert.equal(await widget.isVisible(), false);
     }

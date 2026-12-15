@@ -1,0 +1,124 @@
+/* Structural selectors are limited to a recognized, interactive numeric room.
+   Retain the site's login, live stream, player menus, chat input and dialogs. */
+html[data-bl-live-room] {
+  --room-paper:#fff; --room-bg:#f6f9fb; --room-ink:#24343a; --room-note:#546b76; --room-rule:#dce4e7;
+  --room-chat:clamp(280px,22vw,362px); --room-gap:16px; --room-bar:54px;
+  --room-width:min(96vw,calc((100dvh - 154px) * 16 / 9 + var(--room-chat) + var(--room-gap)));
+}
+html[data-bl-live-room][data-bl-palette=night] {
+  --room-paper:#15171a; --room-bg:#090a0c; --room-ink:#d1d5d9; --room-note:#a2abb4; --room-rule:#303337;
+}
+html[data-bl-live-room][data-bl-no-chat] { --room-chat:0px; --room-gap:0px }
+html[data-bl-live-room],html[data-bl-live-room] :is(body,.live-room-app,.live-room-app .app-content) {
+  min-width:0 !important; min-height:0 !important; background:var(--room-bg) !important
+}
+html[data-bl-live-room] :is(.live-room-app,.live-room-app .app-content) { width:100% !important }
+html[data-bl-live-room] .live-room-app .app-body {
+  width:var(--room-width) !important; max-width:100% !important; margin-inline:auto !important
+}
+html[data-bl-live-room] .player-and-aside-area { width:100% !important; height:auto !important; margin:0 !important }
+html[data-bl-live-room] #player-ctnr {
+  width:calc(100% - var(--room-chat) - var(--room-gap)) !important; height:auto !important;
+  border-radius:5px !important; box-shadow:none !important; background:var(--room-paper) !important
+}
+html[data-bl-live-room] #head-info-vm {
+  width:100% !important; height:var(--room-bar) !important; padding-inline:14px !important;
+  background:var(--room-paper) !important; color:var(--room-ink) !important; border:none !important
+}
+html[data-bl-live-room] #head-info-vm .header-left { min-width:0; flex-shrink:1 }
+html[data-bl-live-room] #head-info-vm .live-profile { min-width:0 }
+html[data-bl-live-room] #head-info-vm .profile-text { min-width:0; overflow:hidden !important }
+html[data-bl-live-room] #head-info-vm .anchor-username { color:var(--room-ink) !important }
+html[data-bl-live-room] #head-info-vm .header-right { flex:none }
+html[data-bl-live-room] #head-info-vm .header-center,
+html[data-bl-live-room] #head-info-vm :is(.activity-pendant,.rank-entries,.vip-icon,.heat-index-scroll-wrapper),
+html[data-bl-live-room] #player-ctnr :is(#gift-control-vm,.gift-control-section,.gift-panel,.gift-corner-mark),
+html[data-bl-live-room] :is(#gift-screen-animation-vm,#rank-list-vm,.gift-rank-cntr,#all-guide-cards,#penury-gift-msg,
+  #lottery-gift-toast,#relocated-cards-area,.room-entry-intro,.live-room-app #sections-vm,.live-room-app .link-footer,
+  #link-footer-vm,.live-room-app .activity-gather-entry,.live-room-app .live-room-bg,.live-room-app .pendant-container,
+  #room-background-vm,.live-room-app .side-bar-cntr,#head-info-vm .blive-avatar-pendant,
+  .side-bar-cntr:has(.side-bar-btn .concerned),.side-bar-popup-cntr),
+html[data-bl-live-room] .link-navbar :is(.nav-items-ctnr,.showmore-link,.shortcuts-ctnr,.start-live),
+html[data-bl-live-room] #chat-items :is(.gift-item,.gift-msg,.chat-item.gift,.chat-item.welcome,.chat-item.guard-buy,
+  .chat-item .fans-medal-item,.chat-item .guard-icon,.chat-item .title-label,.chat-item .user-level),
+html[data-bl-live-room][data-bl-no-chat] #aside-area-vm { display:none !important }
+html[data-bl-live-room] #bl-live-tools {
+  display:flex; gap:16px; align-items:center; order:1; margin-left:auto; min-width:0; padding-left:15px;
+  font:14px/1.5 var(--bl-font); color:var(--room-ink); flex:1
+}
+html[data-bl-live-room] #bl-live-tools :is(a,button) {
+  background:none; border:0; color:var(--room-note); white-space:nowrap; cursor:pointer; text-decoration:none;
+  font:inherit; flex:none; padding:5px 0
+}
+html[data-bl-live-room] #bl-live-tools :is(a,button):is(:focus-visible,:hover) { color:var(--bl-signal) }
+html[data-bl-live-room] #bl-live-tools .bl-room-title {
+  margin-right:auto; white-space:nowrap; text-overflow:ellipsis; overflow:hidden; min-width:0; font-size:15px
+}
+html[data-bl-live-room] #head-info-vm .header-right { order:2; margin-left:12px }
+html[data-bl-live-room] #player-ctnr .fullscreen-container-paddingbox { height:0 !important; padding-top:56.25% !important }
+html[data-bl-live-room] #fullscreen-container:has(#live-player-ctnr.normal):not(:fullscreen) {
+  grid-template-rows:minmax(0,1fr) 0 !important; height:100% !important
+}
+html[data-bl-live-room] #aside-area-vm {
+  top:0 !important; bottom:0 !important; left:auto !important; right:0 !important;
+  width:var(--room-chat) !important; height:100% !important; border:1px solid var(--room-rule) !important;
+  border-radius:5px !important; background:var(--room-paper) !important; box-shadow:none !important
+}
+html[data-bl-live-room] #aside-area-vm :is(.chat-history-panel,#chat-history-list,.chat-control-panel,.control-panel-ctnr) {
+  background:var(--room-paper) !important; color:var(--room-ink) !important; border-color:var(--room-rule) !important
+}
+html[data-bl-live-room] #chat-history-list { height:100% !important }
+html[data-bl-live-room] #chat-items :is(.danmaku-content,.danmaku-item .text,.room-title,.chat-item .text) { color:var(--room-ink) !important }
+html[data-bl-live-room] #chat-items :is(.user-name,.username,.room-area) { color:var(--room-note) !important }
+html[data-bl-live-room] #chat-control-panel-vm :is(.chat-input-ctnr,.chat-input,.visitor-hint,textarea) {
+  color:var(--room-note) !important; background:var(--room-bg) !important; border-color:var(--room-rule) !important
+}
+html[data-bl-live-room] :is(.link-navbar-ctnr,.link-navbar-wrap,.link-navbar,.link-navbar #main-ctnr) {
+  background:var(--room-paper) !important; color:var(--room-ink) !important; min-width:0 !important;
+  width:100% !important; box-shadow:none !important
+}
+/* The search and account controls can be siblings of #main-ctnr. Leave
+   the site's hidden alternate navbar hidden during hydration. */
+html[data-bl-live-room] .link-navbar {
+  box-sizing:border-box; padding-inline:2vw !important; align-items:center; justify-content:space-between
+}
+html[data-bl-live-room] .link-navbar > #main-ctnr {
+  flex:1 1 0 !important; margin:0 !important; padding:0 !important; min-width:0 !important
+}
+html[data-bl-live-room] .link-navbar > #main-ctnr:has(> #right-part) {
+  display:flex !important; align-items:center; justify-content:space-between
+}
+html[data-bl-live-room] .link-navbar #main-ctnr::before,html[data-bl-live-room] .link-navbar #main-ctnr::after { display:none !important }
+html[data-bl-live-room] .link-navbar #left-part { min-width:0; width:auto !important; flex:1 1 0 }
+html[data-bl-live-room] .link-navbar #left-part .flex-block { justify-content:flex-start !important }
+html[data-bl-live-room] .link-navbar #right-part { flex:1 1 0 !important; justify-content:flex-end; width:auto !important; padding:0 !important }
+html[data-bl-live-room] .link-navbar .entry-title,html[data-bl-live-room] .link-navbar .entry-title * { color:var(--room-ink) !important }
+html[data-bl-live-room] .link-navbar :is(#nav-searchform,#nav-searchform .search-bar) { background:var(--room-bg) !important; border-color:var(--room-rule) !important }
+html[data-bl-live-room] .link-navbar #nav-searchform input { color:var(--room-ink) !important }
+html[data-bl-live-room] .link-navbar .search-block {
+  flex:0 1 min(40vw,460px) !important; width:auto !important; box-sizing:border-box; padding:0 !important;
+  min-width:0 !important; top:auto !important; margin:0 !important; align-self:center
+}
+html[data-bl-live-room] .link-navbar .nav-search-content { border:0 !important; box-shadow:none !important }
+html[data-bl-live-room] .link-navbar .nav-search-content::placeholder { color:var(--room-note) !important }
+html[data-bl-live-room][data-bl-palette=night] .link-navbar .search-icon { filter:invert(1) }
+html[data-bl-live-room] #chat-control-panel-vm .visitor-hint { box-sizing:border-box; padding-block:0 !important; display:flex; align-items:center }
+html[data-bl-live-room] .link-navbar .search-bar-ctnr { width:100% !important }
+@media(max-width:1100px) {
+  html[data-bl-live-room] #bl-live-tools { gap:12px; font-size:13px }
+  html[data-bl-live-room] #bl-live-tools .bl-room-title { display:none }
+  html[data-bl-live-room] #bl-live-tools { justify-content:flex-end }
+}
+@media(max-width:960px),(max-height:520px) {
+  html[data-bl-live-room] { --room-width:96vw }
+  html[data-bl-live-room] #player-ctnr { width:100% !important; float:none !important }
+  html[data-bl-live-room] #aside-area-vm {
+    position:relative !important; width:100% !important; height:clamp(265px,45vh,490px) !important; margin-top:12px
+  }
+}
+@media(max-width:680px) {
+  html[data-bl-live-room] #head-info-vm { height:auto !important; flex-wrap:wrap; gap:4px; padding:6px 10px !important }
+  html[data-bl-live-room] #head-info-vm .header-right { order:0; margin-left:auto }
+  html[data-bl-live-room] #bl-live-tools { justify-content:space-between; flex-basis:100%; padding:0; margin:0 }
+  html[data-bl-live-room] .link-navbar .search-block { display:none !important }
+}

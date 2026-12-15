@@ -75,6 +75,52 @@ class PackageTests(unittest.TestCase):
             with self.subTest(url=url):
                 self.assertFalse(fixed(url))
 
+    def test_live_routes(self):
+        resources = {g["id"]: g for g in self.manifest["declarative_net_request"]["rule_resources"]}
+        self.assertTrue(resources["live"]["enabled"])
+        self.assertTrue(resources["livePlayer"]["enabled"])
+        self.assertIn("https://live.bilibili.com/*", self.manifest["host_permissions"])
+        self.assertNotIn("https://api.live.bilibili.com/*", self.manifest["host_permissions"])
+        interactive = pack.load(resources["live"]["path"])
+        pure = interactive + pack.load(resources["livePlayer"]["path"])
+        for rule in pure:
+            condition, action = rule["condition"], rule["action"]
+            self.assertEqual(condition["requestMethods"], ["get"])
+            self.assertEqual(condition["resourceTypes"], ["main_frame"])
+            self.assertTrue(condition["isUrlFilterCaseSensitive"])
+            if action["type"] == "modifyHeaders":
+                self.assertEqual(action["responseHeaders"], [
+                    {"header": "content-type", "operation": "set", "value": "text/plain; charset=utf-8"}
+                ])
+            else:
+                self.assertEqual(action["type"], "allow")
+
+        def active(path, rules):
+            return max(((r.get("priority", 1), r["action"]["type"]) for r in rules
+                        if re.search(r["condition"]["regexFilter"], "https://live.bilibili.com/" + path)),
+                       default=(0, ""))[1] == "modifyHeaders"
+
+        for rules in (interactive, pure):
+            for path in ("", "?spm_id_from=333.123", "123?bl_player=1", "6/?from=x&bl_player=1",
+                         "p/eden/area-tags?parentAreaId=2&areaId=0", "p/eden/area-tags/?areaId=7&parentAreaId=2"):
+                self.assertTrue(active(path, rules), path)
+                original = path + ("&" if "?" in path else "?") + "bl_original=1&k=2"
+                self.assertFalse(active(original, rules), original)
+            for path in ("123?bl_chat=1", "6/?from=x&bl_chat=1", "6?bl_original=1", "1234/extra",
+                         "?next=login", "p/eden/other", "p/eden/area-tags", "p/eden/area-tags?parentAreaId=0",
+                         "12345678901234567890", "0", "123abc", "passport/login", "activity/123"):
+                self.assertFalse(active(path, rules), path)
+        for path in ("6", "123/", "123?from=home", "6/?k=v&bl_original=10"):
+            self.assertFalse(active(path, interactive), path)
+            self.assertTrue(active(path, pure), path)
+
+    def test_live_dependencies(self):
+        scripts = next(g["js"] for g in self.manifest["content_scripts"] if "content/live/room.js" in g.get("js", []))
+        common = "content/live/common.js"
+        scripts.append(scripts.pop(scripts.index(common)))
+        with self.assertRaisesRegex(ValueError, "requires"):
+            self.files()
+
     def test_bad_references(self):
         for bad in ("../outside.js", "/absolute.js", "C:/file.js", "shared\\links.js", "shared//links.js"):
             with self.subTest(path=bad), self.assertRaises(ValueError):

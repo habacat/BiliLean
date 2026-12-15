@@ -16,6 +16,9 @@ const blDefaults = Object.freeze({
   mutedCreators: Object.freeze([]),
   home: true,
   fixed: false,
+  live: true,
+  livePlayer: true,
+  liveChat: true,
   search: true,
   history: true,
   feed: true,
@@ -152,12 +155,24 @@ async function blReadSettings(extra = {}, recommendations = true) {
   return prefs;
 }
 
-const blRuleKeys = ['home', 'search', 'history', 'space', 'feed', 'fixed', 'ads', 'reduceReports'];
+const blRuleKeys = [
+  'home',
+  'search',
+  'history',
+  'space',
+  'feed',
+  'fixed',
+  'live',
+  'livePlayer',
+  'ads',
+  'reduceReports'
+];
 async function blSyncRules(state) {
   const flags = {
     ...state,
     cleanLinks: true,
     fixedSpace: state.fixed && state.space,
+    livePlayer: state.live && (state.fixed || state.livePlayer),
     fixedFeed: state.fixed && state.feed
   };
   const managed = chrome.runtime.getManifest().declarative_net_request.rule_resources.map((r) => r.id);

@@ -16,10 +16,16 @@ const blPage = (() => {
     /^\/history\/?$/.test(location.pathname) &&
     (!location.search || /^\?spm_id_from=[a-zA-Z0-9._-]+$/.test(location.search));
   const feed = location.hostname === 't.bilibili.com' && location.pathname === '/';
+  const live = location.hostname === 'live.bilibili.com';
+  const room = live && /^\/[1-9]\d{0,18}\/?$/.test(location.pathname);
+  const directory =
+    live && (location.pathname === '/' || /^\/p\/eden\/area-tags\/?$/.test(location.pathname));
   // These additional routes arrive as inert text only while their fixed
   // ruleset is enabled. Other paths keep the normal site, including sign-in.
   function fixedRoute() {
     if (document.contentType !== 'text/plain' || params.get('bl_original') === '1') return null;
+    if (directory) return 'liveDirectory';
+    if (room) return 'liveRoom';
     if (www && /^\/video\/(?:BV[a-zA-Z0-9]{10}|av\d+)\/?$/.test(location.pathname)) return 'watch';
     if (www && /^\/v\/popular\/all\/?$/.test(location.pathname)) return 'popular';
     if (www && /^\/list\/watchlater\/?$/.test(location.pathname)) return 'later';
@@ -111,6 +117,7 @@ const blPage = (() => {
   }
   const startup = Promise.all([settings, root]).then(([prefs, html]) => {
     if (!prefs.enabled || !blConnected()) return;
+    if (live && (!prefs.live || params.get('bl_original') === '1' || (!kind && !room))) return;
     applyTheme(html, prefs.theme);
     headerItems(html, prefs.headerItems);
     if (playback) {
@@ -118,11 +125,11 @@ const blPage = (() => {
       html.toggleAttribute('data-bl-hide-progress', !prefs.fullscreenProgress);
       html.toggleAttribute('data-bl-hide-heatmap', !prefs.fullscreenHeatmap);
     }
-    const stopCleaning = blInstallLinkCleanup();
+    const stopCleaning = live ? () => {} : blInstallLinkCleanup();
     const previewEvents = new AbortController();
     chrome.storage.onChanged.addListener((changes, area) => {
       if (area !== 'local') return;
-      if (changes.enabled?.newValue === false) {
+      if (changes.enabled?.newValue === false || (live && changes.live?.newValue === false)) {
         stopCleaning();
         previewEvents.abort();
         window.removeEventListener('click', queueVideo, true);
@@ -147,7 +154,8 @@ const blPage = (() => {
           html.toggleAttribute('data-bl-hide-heatmap', changes.fullscreenHeatmap.newValue === false);
       }
     });
-    if (kind && prefs.fixed && document.contentType === 'text/plain') html.dataset.blFixed = '';
+    if (kind && (prefs.fixed || live) && document.contentType === 'text/plain') html.dataset.blFixed = '';
+    if (live) return;
     if (feed && prefs.feed && !params.has('bl_original') && !kind) html.dataset.blFeed = '';
     if (prefs.defer) {
       window.addEventListener('click', queueVideo, true);

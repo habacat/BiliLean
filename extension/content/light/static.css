@@ -29,6 +29,7 @@ html[data-bl-home] body { margin:0; background:var(--bl-bg); }
 }
 #bl-home nav { gap:clamp(12px,1.6vw,30px); margin-left:auto; white-space:nowrap }
 #bl-home nav a:last-child { font-size:14px; color:var(--bl-mute); border-left:1px solid var(--bl-line); padding-left:20px }
+html[data-bl-hide-nav~="live"] #bl-home:not(.bl-live) .bl-live-link { display:none }
 #bl-home form { flex:1; max-width:520px; min-width:190px }
 #bl-home input, #bl-home button {
   font:inherit; background:var(--bl-paper); color:var(--bl-ink); border:1px solid var(--bl-line);

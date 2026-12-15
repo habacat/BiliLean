@@ -8,6 +8,8 @@ h1 { margin:0 auto 0 0; font-size:21px }
 #power { color:var(--dim); font-size:13px }
 fieldset { margin:4px 0; border:none; padding:0; min-width:0 }
 fieldset:disabled { opacity:.55 }
+label:has(#livePlayer[disabled]) { color:var(--dim); cursor:default }
+#livePlayer:disabled { opacity:.65; cursor:default }
 label { cursor:pointer; font-weight:600 }
 .block { padding:6px 0 }
 .block + .block { border-top:1px solid var(--line) }

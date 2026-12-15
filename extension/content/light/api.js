@@ -1,8 +1,7 @@
 // Read-only Bilibili requests. Only callers in the isolated world choose paths.
 const blApi = (() => {
   'use strict';
-  async function get(path, params = {}, signal) {
-    const url = new URL('https://api.bilibili.com/x/' + path);
+  async function read(url, params, signal) {
     url.search = new URLSearchParams(params);
     const timeout = AbortSignal.timeout(11000);
     const response = await fetch(url, {
@@ -16,6 +15,12 @@ const blApi = (() => {
     if (body?.code !== 0 || !body.data || body.data.v_voucher)
       throw new Error(body?.code === -101 ? 'login' : body?.data?.v_voucher ? 'verify' : 'unavailable');
     return body.data;
+  }
+  function get(path, params = {}, signal) {
+    return read(new URL('https://api.bilibili.com/x/' + path), params, signal);
+  }
+  function live(path, params = {}, signal) {
+    return read(new URL('https://api.live.bilibili.com/' + path), params, signal);
   }
   function explain(error) {
     if (error?.message === 'login') return '请先在原版页面登录。';
@@ -33,5 +38,5 @@ const blApi = (() => {
       return data;
     });
   }
-  return Object.freeze({ get, explain, search });
+  return Object.freeze({ get, live, explain, search });
 })();
