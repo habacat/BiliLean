@@ -1,6 +1,7 @@
 // Ordinary video pages also send logs directly from the player.
 (() => {
   'use strict';
+  if (document.contentType === 'text/plain') return;
   if (!location.pathname.startsWith('/video/')) return;
 
   // Match only the known log collectors, including protocol-relative URLs.

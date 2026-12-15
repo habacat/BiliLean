@@ -1,8 +1,9 @@
 (() => {
   'use strict';
+  if (document.contentType === 'text/plain') return;
   if (!location.pathname.startsWith('/video/')) return;
-  blPage.startup
-    .then(() => {
+  Promise.all([blPage.startup, blPage.settings])
+    .then(([, prefs]) => {
       const html = document.documentElement;
       if (!html.dataset.blTheme) return;
       const scope = new AbortController();
@@ -25,23 +26,59 @@
         sample = row;
         if (row) sizing.observe(row);
       }
-      let current, toggle, route, first;
+      let current, toggle, reveal, route, first, match;
+      let showAll = false;
+      let records = new WeakMap();
       const rootSelector = '.recommend-list-v1 > .rec-list';
       const key = () => location.pathname.replace(/\/$/, '');
+      function inspect(el) {
+        const link = el.querySelector('a[href*="/video/"]');
+        if (!link || el.querySelector('.game-card,a[href*="//cm.bilibili.com/"]')) return null;
+        const item = { id: link.pathname };
+        if (match) {
+          const author = el.querySelector('.upname a');
+          // The play count is the text after the play icon. The next icon
+          // starts the danmaku counter, which must never be concatenated.
+          const plays = el.querySelector('.playinfo .play')?.nextSibling;
+          item.excluded = !!match({
+            title: el.querySelector('.title')?.textContent,
+            duration: el.querySelector('.duration')?.textContent,
+            author: author?.querySelector('.name')?.textContent || author?.textContent,
+            space: author?.href,
+            views: plays?.nodeType === Node.TEXT_NODE ? plays.textContent : undefined
+          });
+        }
+        return item;
+      }
       function refresh() {
         if (!current?.isConnected) return;
-        const links = [...current.children].filter(
-          (e) =>
-            e.matches('.video-page-card-small') &&
-            !e.querySelector('.game-card,a[href*="//cm.bilibili.com/"]') &&
-            e.querySelector('a[href*="/video/"]')
-        );
-        const id = links[0]?.querySelector('a[href*="/video/"]')?.pathname;
-        if (route !== key() || first !== id) current.removeAttribute('data-bl-expanded');
+        const links = [];
+        for (const el of current.children) {
+          if (!el.classList.contains('video-page-card-small')) continue;
+          if (!records.has(el)) records.set(el, inspect(el));
+          const item = records.get(el);
+          if (item) links.push([el, item]);
+          else el.removeAttribute('data-bl-filtered');
+        }
+        const id = links[0]?.[1].id;
+        if (route !== key() || first !== id) {
+          current.removeAttribute('data-bl-expanded');
+          showAll = false;
+        }
         first = id;
         route = key();
+        let hidden = 0;
+        for (const [el, item] of links) {
+          if (item.excluded) hidden++;
+          el.toggleAttribute('data-bl-filtered', !!item.excluded && !showAll);
+        }
+        if (hidden) {
+          reveal.textContent = showAll ? '恢复推荐筛选' : '查看筛掉的 ' + hidden + ' 个推荐';
+          reveal.setAttribute('aria-pressed', String(showAll));
+          if (current.nextElementSibling !== reveal) current.after(reveal);
+        } else reveal.remove();
         const expanded = current.hasAttribute('data-bl-expanded');
-        const extra = links.length - 12;
+        const extra = links.length - (showAll ? 0 : hidden) - 12;
         if (extra <= 0) {
           toggle.remove();
           current.removeAttribute('data-bl-trim');
@@ -50,9 +87,52 @@
         current.setAttribute('data-bl-trim', '');
         toggle.setAttribute('aria-expanded', String(expanded));
         toggle.textContent = expanded ? '收起推荐' : '展开其余 ' + extra + ' 个推荐';
-        if (current.nextElementSibling !== toggle) current.after(toggle);
+        const after = hidden ? reveal : current;
+        if (after.nextElementSibling !== toggle) after.after(toggle);
       }
-      const observer = new MutationObserver(refresh);
+      const observer = new MutationObserver((mutations) => {
+        let dirty = false;
+        for (const m of mutations) {
+          if (m.target === current) {
+            for (const el of m.addedNodes) records.delete(el);
+            dirty = true;
+            continue;
+          }
+          const target = m.target.nodeType === Node.ELEMENT_NODE ? m.target : m.target.parentElement;
+          const row = target?.closest('.video-page-card-small');
+          if (!row || row.parentElement !== current) continue;
+          if (
+            !match &&
+            m.type !== 'attributes' &&
+            ![...m.addedNodes, ...m.removedNodes].some(
+              (el) =>
+                el.nodeType === Node.ELEMENT_NODE &&
+                (el.matches('a,.game-card') || el.querySelector('a,.game-card'))
+            )
+          )
+            continue;
+          records.delete(row);
+          dirty = true;
+        }
+        if (dirty) refresh();
+      });
+      function observe() {
+        observer.disconnect();
+        records = new WeakMap();
+        if (!current) return;
+        observer.observe(current, {
+          childList: true,
+          subtree: true,
+          characterData: !!match,
+          attributeFilter: ['href']
+        });
+        refresh();
+      }
+      blRecommendations.watch(prefs, true, (matcher) => {
+        match = matcher;
+        showAll = false;
+        observe();
+      });
       function attach() {
         measure();
         if (html.hasAttribute('data-bl-focus')) return;
@@ -66,8 +146,19 @@
         if (list === current) return refresh();
         observer.disconnect();
         toggle?.remove();
+        reveal?.remove();
         current = list;
         if (!list) return;
+        showAll = false;
+        reveal = document.createElement('button');
+        reveal.type = 'button';
+        reveal.className = 'bl-reveal-videos';
+        reveal.onclick = () => {
+          showAll = !showAll;
+          list.toggleAttribute('data-bl-expanded', showAll);
+          refresh();
+          if (showAll) list.querySelector('.video-page-card-small')?.scrollIntoView({ block: 'nearest' });
+        };
         toggle = document.createElement('button');
         toggle.type = 'button';
         toggle.className = 'bl-more-videos';
@@ -76,8 +167,7 @@
           refresh();
           if (closing) toggle.scrollIntoView({ block: 'nearest' });
         };
-        observer.observe(list, { childList: true });
-        refresh();
+        observe();
       }
       document.addEventListener(
         'animationstart',
@@ -133,6 +223,7 @@
           observer.disconnect();
           sizing.disconnect();
           toggle?.remove();
+          reveal?.remove();
         }
       });
     })

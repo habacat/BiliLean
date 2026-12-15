@@ -46,6 +46,7 @@ const blCards = (() => {
         url,
         title: title.textContent.trim(),
         author: get('info--author'),
+        reason: get('info--rcmd') || get('info--tag') || get('info--recommend'),
         duration: get('stats__duration'),
         views: get('stats--text') || get('stats--item'),
         date: get('info--date').replace(/^\u00b7\s*/, ''),
@@ -200,6 +201,7 @@ const blCards = (() => {
         .replace(/&gt;/g, '>');
       if (!title) continue;
       const path = '/video/' + v.bvid;
+      const time = /^(\d{1,5}):([0-5]?\d)$/.exec(v.duration);
       const cover = safeURL(
         String(v.pic || '').replace(/^http:/, 'https:'),
         /^i\d+\.hdslb\.com$/,
@@ -211,7 +213,9 @@ const blCards = (() => {
         url: videoTarget(v.bvid, v.arcurl),
         title,
         author: String(v.author || ''),
-        duration: String(v.duration || ''),
+        duration: time ? clock(+time[1] * 60 + +time[2]) : String(v.duration || ''),
+        plays: v.play,
+        reason: v.reason,
         space: /^\d+$/.test(v.mid) ? 'https://space.bilibili.com/' + v.mid : '',
         cover: cover && !cover.includes('@') && !cover.includes('?') ? cover + '@672w_378h_1c.webp' : cover,
         date: Number.isFinite(date.getTime()) ? date.toLocaleDateString('zh-CN') : '',
@@ -221,5 +225,44 @@ const blCards = (() => {
     return cards;
   }
 
-  return Object.freeze({ node, link, safeURL, videoTarget, videos, card, clock, historyItem, searchCards });
+  function archives(rows) {
+    if (!Array.isArray(rows)) return new Map();
+    return searchCards(
+      rows
+        .filter(
+          (v) =>
+            v &&
+            (!v.goto || v.goto === 'av') &&
+            !v.ad_info &&
+            !v.business_info &&
+            !v.is_ad &&
+            typeof v.title === 'string' &&
+            typeof v.bvid === 'string'
+        )
+        .map((v) => ({
+          type: 'video',
+          bvid: v.bvid,
+          title: v.title,
+          pic: v.pic || v.cover,
+          author: v.owner?.name || v.author,
+          mid: v.owner?.mid || v.mid,
+          play: v.stat?.view ?? v.play,
+          reason: v.rcmd_reason?.content,
+          duration: v.duration > 0 ? clock(v.duration) : v.length || '',
+          pubdate: v.pubdate || v.created
+        }))
+    );
+  }
+  return Object.freeze({
+    node,
+    link,
+    safeURL,
+    videoTarget,
+    videos,
+    card,
+    clock,
+    historyItem,
+    searchCards,
+    archives
+  });
 })();

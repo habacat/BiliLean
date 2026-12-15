@@ -343,10 +343,82 @@ const blNavigation = (() => {
     status.setAttribute('role', 'status');
     return { shell, head, input, status };
   }
+  // Native anchors keep Enter, Ctrl+Enter, link menus and deferred tabs intact.
+  // Use card geometry so the two-row feature tile and compact lists work alike.
+  function gridKeys(shell, prefs) {
+    const grid = shell.querySelector('main');
+    const search = shell.querySelector('header input[type=search]');
+    let enabled = prefs.keys;
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area === 'local' && changes.keys) enabled = changes.keys.newValue !== false;
+    });
+    document.addEventListener('keydown', (event) => {
+      if (
+        !enabled ||
+        !document.documentElement.dataset.blTheme ||
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.ctrlKey ||
+        event.altKey ||
+        event.metaKey ||
+        event.shiftKey ||
+        !shell.querySelector('.bl-preview[hidden]')
+      )
+        return;
+      const target = event.target;
+      const item = target.matches('main > article > a') ? target.parentElement : null;
+      if (!item && target !== document.body && target !== document.documentElement) return;
+      const key = event.key;
+      if (key === '/') {
+        event.preventDefault();
+        search.focus();
+        search.select();
+        return;
+      }
+      if (item && key === 'Escape') return target.blur();
+      if (!['j', 'k'].includes(key) && !(item && /^Arrow(Left|Right|Up|Down)$/.test(key))) return;
+      if (!grid) return;
+      const cards = [...grid.querySelectorAll(':scope > article:has(>a:first-child)')];
+      if (!cards.length) return;
+      let next;
+      if (!item) {
+        const visible = cards.filter((el) => {
+          const r = el.getBoundingClientRect();
+          return r.bottom > 0 && r.top < innerHeight;
+        });
+        next = (visible.length ? visible : cards).at(key === 'j' ? 0 : -1);
+      } else if (key === 'j' || key === 'k') {
+        next = cards[cards.indexOf(item) + (key === 'j' ? 1 : -1)];
+      } else {
+        const vertical = key === 'ArrowUp' || key === 'ArrowDown';
+        const forward = key === 'ArrowRight' || key === 'ArrowDown';
+        const [start, end, side, far] = vertical
+          ? ['top', 'bottom', 'left', 'right']
+          : ['left', 'right', 'top', 'bottom'];
+        const r = item.getBoundingClientRect();
+        let best = Infinity;
+        for (const el of cards) {
+          const box = el.getBoundingClientRect();
+          const gap = forward ? box[start] - r[end] : r[start] - box[end];
+          if (gap < -1 || box[side] >= r[far] || box[far] <= r[side]) continue;
+          const distance = gap + Math.abs(box[side] - r[side]);
+          if (distance < best) {
+            best = distance;
+            next = el;
+          }
+        }
+      }
+      event.preventDefault();
+      if (!next) return;
+      next.firstElementChild.focus({ preventScroll: true });
+      next.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    });
+  }
   function mount(shell) {
     document.body.replaceChildren(shell);
     document.documentElement.dataset.blHome = '';
     blPage.applyTheme(document.documentElement, blPage.theme);
+    if (blPage.kind !== 'watch') blPage.settings.then((prefs) => gridKeys(shell, prefs)).catch(blReport);
   }
   return Object.freeze({ layout, mount });
 })();

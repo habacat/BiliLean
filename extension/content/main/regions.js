@@ -2,6 +2,7 @@
 // No fetch interception, account tokens, remote scripts or per-user requests.
 (() => {
   'use strict';
+  if (document.contentType === 'text/plain') return;
   const prefix = /^IP\s*(?:属地|归属地|所在地)\s*[:：]?\s*/i;
   function region(value) {
     if (value && typeof value === 'object') value = value.location ?? value.text;

@@ -56,9 +56,12 @@ async function deviceFeed(tabId, device, refresh, cursor) {
         aid,
         title: item.title,
         pic: item.cover,
-        author: item.args?.up_name || '',
+        author: typeof item.args?.up_name === 'string' ? item.args.up_name : '',
         mid: String(item.args?.up_id || ''),
         duration: Number(item.player_args?.duration) || 0,
+        reason: [item.bottom_rcmd_reason, item.top_rcmd_reason, item.rcmd_reason?.content].find(
+          (v) => v === '已关注' || v === '新关注'
+        ),
         views: views?.replace(/(?:观看|次播放|播放)$/, '') || ''
       });
     }
@@ -71,6 +74,24 @@ async function deviceFeed(tabId, device, refresh, cursor) {
 
 // The popup writes through extension storage. Content scripts request only scoped actions.
 let pending = Promise.resolve();
+// Serialize per-creator edits so two open recommendation grids cannot
+// overwrite each other's updates. Never make a Bilibili account change.
+async function editCreator({ uid, name, mute }) {
+  const data = await chrome.storage.local.get({ enabled: true, mutedCreators: [] });
+  if (!data.enabled && mute) return 'paused';
+  const list = blPreference('mutedCreators', data.mutedCreators);
+  const index = list.findIndex((item) => item.uid === uid);
+  if (mute) {
+    if (index >= 0) return 'unchanged';
+    if (list.length >= 500) return 'full';
+    list.unshift({ uid, name: name.trim().slice(0, 80) });
+  } else {
+    if (index < 0) return 'unchanged';
+    list.splice(index, 1);
+  }
+  await chrome.storage.local.set({ mutedCreators: list });
+  return 'saved';
+}
 // Short session handoff from a video to its UP's space. No account history on disk.
 const upCacheKey = 'recentUpComments';
 const recent = (rows) => (rows || []).filter((r) => r.expires > Date.now());
@@ -79,6 +100,33 @@ chrome.storage.onChanged.addListener((changes, area) => {
     chrome.storage.session.remove(upCacheKey);
 });
 chrome.runtime.onMessage.addListener((msg, sender, respond) => {
+  const home =
+    sender.frameId === 0 &&
+    sender.tab?.id > 0 &&
+    sender.origin === 'https://www.bilibili.com' &&
+    new URL(sender.url).pathname === '/';
+  if (msg.type === 'feedSettings' && home) {
+    chrome.tabs
+      .create({ url: chrome.runtime.getURL(chrome.runtime.getManifest().options_page) + '#recommend' })
+      .then(
+        () => respond(true),
+        () => respond(false)
+      );
+    return true;
+  }
+  if (
+    msg.type === 'editCreator' &&
+    (home ||
+      (!msg.mute &&
+        sender.url?.split('#')[0] === chrome.runtime.getURL(chrome.runtime.getManifest().options_page))) &&
+    typeof msg.uid === 'string' &&
+    /^[1-9]\d{0,19}$/.test(msg.uid) &&
+    typeof msg.mute === 'boolean' &&
+    (!msg.mute || typeof msg.name === 'string')
+  ) {
+    pending = pending.then(() => editCreator(msg)).then(respond, () => respond('error'));
+    return true;
+  }
   if (
     msg.type === 'sponsors' &&
     sender.frameId === 0 &&
@@ -92,14 +140,7 @@ chrome.runtime.onMessage.addListener((msg, sender, respond) => {
       .then(respond, () => respond([]));
     return true;
   }
-  if (
-    msg.type === 'deviceFeed' &&
-    sender.tab?.id > 0 &&
-    sender.frameId === 0 &&
-    sender.origin === 'https://www.bilibili.com' &&
-    new URL(sender.url).pathname === '/' &&
-    ['android', 'iphone', 'android_hd', 'ipad'].includes(msg.device)
-  ) {
+  if (msg.type === 'deviceFeed' && home && ['android', 'iphone', 'android_hd', 'ipad'].includes(msg.device)) {
     deviceFeed(
       sender.tab.id,
       msg.device,

@@ -2,6 +2,7 @@
 // replace the player, modify manifests, synthesize signatures or persist URLs.
 (() => {
   'use strict';
+  if (document.contentType === 'text/plain') return;
   const tracks = new Map();
   const active = {};
   const failed = new Set();

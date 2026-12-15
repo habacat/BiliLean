@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const { layout, mount } = blNavigation;
-  const { node, link, card, videos, searchCards, clock, safeURL } = blCards;
+  const { node, link, card, videos, archives, clock, safeURL } = blCards;
   const devices = new Map([
     ['web', '电脑端'],
     ['android', '安卓手机'],
@@ -27,37 +27,24 @@
         author: row.author,
         space: /^[1-9]\d*$/.test(row.mid) ? 'https://space.bilibili.com/' + row.mid : '',
         views: row.views,
+        reason: row.reason,
         cover: cover && !/[@?]/.test(cover) ? cover + '@672w_378h_1c.webp' : cover
       });
     }
     return batch;
   }
   async function extraDesktopCards(index, signal) {
-    const url = new URL('https://api.bilibili.com/x/web-interface/wbi/index/top/feed/rcmd');
-    url.search = new URLSearchParams({ fresh_type: 3, ps: 20, fresh_idx: index, fresh_idx_1h: index });
-    const res = await fetch(url, { credentials: 'include', cache: 'no-store', signal });
-    if (!res.ok) throw new Error();
-    const { code, data } = await res.json();
-    if (code !== 0 || !Array.isArray(data?.item)) throw new Error();
-    return searchCards(
-      data.item
-        .filter((v) => v?.goto === 'av' && !v.ad_info && !v.business_info && !v.is_ad)
-        .map((v) => ({
-          type: 'video',
-          bvid: v.bvid,
-          title: v.title,
-          pic: v.pic,
-          author: v.owner?.name,
-          mid: v.owner?.mid,
-          play: v.stat?.view,
-          duration: v.duration > 0 ? clock(v.duration) : '',
-          pubdate: v.pubdate
-        }))
+    const data = await blApi.get(
+      'web-interface/wbi/index/top/feed/rcmd',
+      { fresh_type: 3, ps: 20, fresh_idx: index, fresh_idx_1h: index },
+      signal
     );
+    if (!Array.isArray(data.item)) throw new Error();
+    return archives(data.item.filter((v) => v?.goto === 'av'));
   }
 
-  async function desktopBatch(index, refresh, signal) {
-    if (index === 1 && refresh) {
+  async function desktopBatch(index, refresh, signal, fixed) {
+    if (index === 1 && refresh && !fixed) {
       const res = await fetch('/', { cache: 'no-store', signal });
       if (!res.ok) throw new Error();
       const source = node('template');
@@ -78,7 +65,8 @@
     ['single', '单栏列表'],
     ['text', '纯文字']
   ]);
-  function renderHome(initial, preferred, batches, mode) {
+  function renderHome(initial, prefs) {
+    let { feedDevice: preferred, feedBatches: batches, feedLayout: mode } = prefs;
     if (!homeLayouts.has(mode)) mode = 'standard';
     if (!devices.has(preferred)) preferred = 'web';
     if (![1, 2, 3].includes(batches)) batches = 1;
@@ -88,6 +76,18 @@
     controls.setAttribute('role', 'group');
     controls.setAttribute('aria-label', '推荐来源');
     const next = node('button', 'refresh', '换一批');
+    const previousPage = node('button', 'feed-back', '上一批');
+    previousPage.hidden = true;
+    const settings = node('button', 'feed-settings', '筛选');
+    settings.title = '设置推荐筛选';
+    const summary = node('div', 'feed-summary');
+    const reveal = node('button', 'feed-reveal');
+    const details = node('span');
+    summary.hidden = true;
+    summary.append(details, reveal);
+    const notice = node('div', 'feed-notice');
+    notice.setAttribute('role', 'status');
+    notice.hidden = true;
     const tools = node('div', 'feed-tools');
     const layoutLabel = node('label', 'feed-layout');
     layoutLabel.append(node('span', '', '版式'));
@@ -121,10 +121,64 @@
     // Keep arrival order for display and the request index for retries.
     // A duplicate-only response still counts as one batch.
     const cache = new Map([['web', { parts: new Map(initial.size ? [[1, initial]] : []), cursor: 0 }]]);
+    // Keep a single reversible refresh per source. Only normalized metadata
+    // survives a switch, never detached card trees, raw HTML or image data.
+    const history = new Map();
     let active = 'web',
       pending,
+      webIndex = 0,
       seq = 0;
     let visibleCards = new Map();
+    let match,
+      showAll = false,
+      noticeTimer;
+    const creators = new WeakMap();
+    function inform(text, action) {
+      clearTimeout(noticeTimer);
+      notice.replaceChildren(node('span', '', text));
+      if (action) notice.append(action);
+      notice.hidden = false;
+      noticeTimer = setTimeout(() => {
+        notice.hidden = true;
+        notice.replaceChildren();
+      }, 8000);
+    }
+    settings.onclick = async (e) => {
+      if (!e.isTrusted) return;
+      if (!(await blMessage({ type: 'feedSettings' }).catch(() => false))) inform('请刷新页面后重试');
+    };
+    function makeCard(row) {
+      const el = card(row, mode !== 'text');
+      const uid = blRecommendations.uid(row.space);
+      if (uid && row.author) {
+        const mute = node('button', 'mute-creator');
+        mute.title = '隐藏此 UP 主的推荐';
+        mute.setAttribute('aria-label', '隐藏 ' + row.author + ' 的推荐');
+        creators.set(mute, { uid, name: row.author });
+        el.append(mute);
+      }
+      return el;
+    }
+    grid.addEventListener('click', async (e) => {
+      const creator = creators.get(e.target);
+      if (!creator || !e.isTrusted || !document.documentElement.dataset.blTheme) return;
+      const edit = (mute) => blMessage({ type: 'editCreator', ...creator, mute }).catch(() => null);
+      const result = await edit(true);
+      if (result === 'full') return inform('已隐藏 500 位 UP 主，请先在筛选设置中移出部分名单');
+      if (result === 'unchanged') return inform('该 UP 主已在隐藏名单中');
+      if (result !== 'saved') return inform('未能隐藏，请刷新后重试');
+      const undo = node('button', '', '撤销');
+      undo.onclick = async (event) => {
+        if (!event.isTrusted) return;
+        undo.disabled = true;
+        const result = await edit(false);
+        if (!undo.isConnected) return;
+        if (result === 'saved' || result === 'unchanged') notice.hidden = true;
+        else inform('撤销失败，可在推荐筛选中移出');
+      };
+      inform('已隐藏 ' + creator.name + ' 的推荐', undo);
+      if (document.activeElement === document.body && e.detail === 0) undo.focus();
+    });
     for (const [key, label] of devices) {
       const button = node('button', '', label);
       button.dataset.device = key;
@@ -143,17 +197,25 @@
       }
       return rows;
     }
-    function display(key, batch) {
-      active = key;
-      indicate(key);
+    function paint(batch) {
       const rows = merged(batch);
-      grid.dataset.device = key;
       grid.dataset.batches = String(Math.min(batches, batch.parts.size));
       const nextCards = new Map();
+      const excluded = new Map();
       for (const row of rows.values()) {
-        nextCards.set(row, visibleCards.get(row) || card(row, mode !== 'text'));
+        const reason = match?.(row);
+        if (reason) {
+          excluded.set(reason, (excluded.get(reason) || 0) + 1);
+          if (!showAll) continue;
+        }
+        const el = visibleCards.get(row) || makeCard(row);
+        const mute = el.querySelector('.mute-creator');
+        if (mute) mute.hidden = reason === 'UP 主';
+        nextCards.set(row, el);
       }
-      // Appending subsequent batches leaves already painted covers in place.
+      // Remove only obsolete nodes first. Moving a retained node to close a
+      // gap would drop keyboard focus and restart content-visibility work.
+      for (const [row, el] of visibleCards) if (!nextCards.has(row)) el.remove();
       let last = null;
       for (const el of nextCards.values()) {
         const at = last ? last.nextElementSibling : grid.firstElementChild;
@@ -162,7 +224,25 @@
       }
       while (grid.lastElementChild && grid.lastElementChild !== last) grid.lastElementChild.remove();
       visibleCards = nextCards;
-      if (!rows.size) grid.append(link('/?bl_original=1', '打开原版首页继续 →'));
+      summary.hidden = !excluded.size;
+      if (excluded.size) {
+        const total = [...excluded.values()].reduce((sum, n) => sum + n, 0);
+        details.textContent =
+          (showAll ? '已显示全部，' : total === rows.size ? '本批全部已隐藏，' : '') +
+          [...excluded].map(([label, n]) => label + ' ' + n).join('，');
+        reveal.textContent = showAll ? '恢复筛选' : '显示这 ' + total + ' 条';
+        reveal.setAttribute('aria-pressed', String(showAll));
+      }
+      if (!rows.size) grid.append(link('/?bl_original=1', '打开原版首页继续'));
+    }
+    function display(key, batch) {
+      if (key !== active) showAll = false;
+      active = key;
+      indicate(key);
+      grid.dataset.device = key;
+      previousPage.hidden = !history.has(key);
+      previousPage.textContent = history.get(key)?.older ? '上一批' : '回到新一批';
+      paint(batch);
     }
     async function select(key, refresh = false) {
       const run = ++seq;
@@ -178,7 +258,13 @@
       grid.setAttribute('aria-busy', 'true');
       status.textContent = '正在加载' + devices.get(key) + '推荐…';
       const signal = AbortSignal.any([ctrl.signal, AbortSignal.timeout(15000)]);
+      let firstPaint = true;
       function show() {
+        if (firstPaint && refresh) {
+          if (previous?.parts.size) history.set(key, { batch: previous, older: true });
+          showAll = false;
+        }
+        firstPaint = false;
         cache.set(key, batch);
         display(key, batch);
         next.disabled = false;
@@ -192,7 +278,7 @@
         for (let index = 1; batch.parts.size + requests.length < batches; index++) {
           if (batch.parts.has(index)) continue;
           requests.push(
-            desktopBatch(index, refresh, signal).then((rows) => {
+            desktopBatch(prefs.fixed ? ++webIndex : index, refresh, signal, prefs.fixed).then((rows) => {
               if (run !== seq || signal.aborted || !rows.size) return;
               batch.parts.set(index, rows);
               show();
@@ -251,16 +337,38 @@
       blStore({ feedBatches: batches }).catch(blReport);
       select(controls.querySelector('[aria-pressed=true]')?.dataset.device || active);
     };
+    previousPage.onclick = () => {
+      const saved = history.get(active);
+      if (!saved) return;
+      ++seq;
+      pending?.abort();
+      pending = null;
+      history.set(active, { batch: cache.get(active), older: !saved.older });
+      cache.set(active, saved.batch);
+      showAll = false;
+      display(active, saved.batch);
+      grid.setAttribute('aria-busy', 'false');
+      next.disabled = false;
+      status.textContent = saved.batch.parts.size < batches ? '已恢复 ' + saved.batch.parts.size + ' 批' : '';
+    };
+    reveal.onclick = () => {
+      showAll = !showAll;
+      paint(cache.get(active));
+    };
     next.onclick = () => select(active, true);
-    tools.append(layoutLabel, count, next);
+    tools.append(layoutLabel, count, settings, previousPage, next);
     bar.append(node('h1', '', '推荐视频'), controls, tools, status);
-    shell.append(head, bar, grid);
+    shell.append(head, bar, summary, grid, notice);
+    blRecommendations.watch(prefs, false, (matcher) => {
+      match = matcher;
+      showAll = false;
+      settings.setAttribute('aria-pressed', String(!!match));
+      if (grid.dataset.device) paint(cache.get(active));
+    });
     mount(shell);
     if (preferred === 'web' && initial.size) display('web', cache.get('web'));
     if (preferred !== 'web' || !initial.size || batches > 1) select(preferred);
   }
 
-  blStatic('home', (source, prefs) =>
-    renderHome(videos(source), prefs.feedDevice, prefs.feedBatches, prefs.feedLayout)
-  );
+  blStatic('home', (source, prefs) => renderHome(prefs.fixed ? new Map() : videos(source), prefs));
 })();

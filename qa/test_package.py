@@ -1,4 +1,5 @@
 """Check the unpacked extension contract without opening a browser."""
+import re
 import shutil
 import sys
 import tempfile
@@ -34,6 +35,45 @@ class PackageTests(unittest.TestCase):
         self.assertIn("shared/settings.js", files)
         self.assertIn("rules/clean-links.json", files)
         self.assertNotIn("_metadata", files)
+
+    def test_fixed_routes(self):
+        rules = []
+        for group in self.manifest["declarative_net_request"]["rule_resources"]:
+            if not group["id"].startswith("fixed"):
+                continue
+            self.assertFalse(group["enabled"])
+            for rule in pack.load(group["path"]):
+                condition = rule["condition"]
+                self.assertEqual(condition["resourceTypes"], ["main_frame"])
+                self.assertEqual(condition["requestMethods"], ["get"])
+                self.assertTrue(condition["isUrlFilterCaseSensitive"])
+                action = rule["action"]
+                if action["type"] == "modifyHeaders":
+                    self.assertEqual(action["responseHeaders"], [
+                        {"header": "content-type", "operation": "set", "value": "text/plain; charset=utf-8"}
+                    ])
+                else:
+                    self.assertEqual(action["type"], "allow")
+                rules.append((re.compile(condition["regexFilter"]), rule.get("priority", 1), action["type"]))
+
+        def fixed(url):
+            matches = [(rank, action) for regex, rank, action in rules if regex.search("https://" + url)]
+            return bool(matches) and max(matches)[1] == "modifyHeaders"
+
+        for url in ("www.bilibili.com/video/BV1234567890/?p=2&t=7", "www.bilibili.com/video/av123",
+                    "www.bilibili.com/v/popular/all", "www.bilibili.com/list/watchlater/?spm_id_from=abc",
+                    "space.bilibili.com/123/upload/video", "space.bilibili.com/123/favlist?fid=45",
+                    "t.bilibili.com/"):
+            with self.subTest(url=url):
+                self.assertTrue(fixed(url))
+                self.assertFalse(fixed(url + ("&" if "?" in url else "?") + "bl_original=1&k=2"))
+        for url in ("www.bilibili.com/list/watchlater?bvid=BV1234567890&p=2",
+                    "www.bilibili.com/list/watchlater/?aid=12&cid=123", "www.bilibili.com/list/42",
+                    "www.bilibili.com/video/BV123", "www.bilibili.com/bangumi/play/ep1",
+                    "www.bilibili.com/", "www.bilibili.com/login", "t.bilibili.com/123",
+                    "space.bilibili.com/123/dynamic", "live.bilibili.com/123"):
+            with self.subTest(url=url):
+                self.assertFalse(fixed(url))
 
     def test_bad_references(self):
         for bad in ("../outside.js", "/absolute.js", "C:/file.js", "shared\\links.js", "shared//links.js"):
@@ -93,9 +133,19 @@ class PackageTests(unittest.TestCase):
 
     def test_misordered_bootstrap(self):
         entry = next(g for g in self.manifest["content_scripts"] if "content/light/home.js" in g.get("js", []))
-        entry["js"].reverse()
+        entry["js"][:3] = reversed(entry["js"][:3])
         with self.assertRaisesRegex(ValueError, "order"):
             self.files()
+
+    def test_recommendation_dependencies(self):
+        for consumer in ("content/light/home.js", "content/player/sidebar.js"):
+            scripts = next(g["js"] for g in self.manifest["content_scripts"] if consumer in g.get("js", []))
+            dependency = "shared/recommendations.js"
+            index = scripts.index(dependency)
+            scripts.append(scripts.pop(index))
+            with self.subTest(consumer=consumer), self.assertRaisesRegex(ValueError, "requires shared/recommendations"):
+                self.files()
+            scripts.insert(index, scripts.pop())
 
 
 if __name__ == "__main__":

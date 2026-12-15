@@ -1,5 +1,6 @@
 (() => {
   'use strict';
+  if (document.contentType === 'text/plain') return;
   const { ready, params } = blPage;
   const { node, link, card, videos } = blCards;
   async function pinSpaceHeader(html) {

@@ -1,5 +1,6 @@
 (() => {
   'use strict';
+  if (document.contentType === 'text/plain') return;
   const playback =
     location.hostname === 'www.bilibili.com' && /^\/(video|list|bangumi\/play)\//.test(location.pathname);
   const community = ['space.bilibili.com', 't.bilibili.com'].includes(location.hostname);
@@ -285,7 +286,7 @@
         )
           return;
         try {
-          updateFilters(await blReadSettings());
+          updateFilters(await blReadSettings({}, false));
           revisit(document);
         } catch (e) {
           blReport(e);

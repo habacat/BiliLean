@@ -2,6 +2,7 @@
 // startup. Give only this document a hint, without changing persistent settings.
 (() => {
   'use strict';
+  if (document.contentType === 'text/plain') return;
   const key = 'bilibili_player_codec_prefer_type';
   const automatic = (value) => value === null || value === '0';
   const video = '#bilibili-player video, .bpx-player-video-wrap video';

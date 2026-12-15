@@ -5,7 +5,17 @@ const blDefaults = Object.freeze({
   feedDevice: 'web',
   feedBatches: 1,
   feedLayout: 'standard',
+  feedRules: Object.freeze({
+    minSeconds: 0,
+    minViews: 0,
+    titles: '',
+    authors: '',
+    keepFollowed: true,
+    related: false
+  }),
+  mutedCreators: Object.freeze([]),
   home: true,
+  fixed: false,
   search: true,
   history: true,
   feed: true,
@@ -81,6 +91,34 @@ const blThemes = ['day', 'night', 'gray'];
 function blPreference(key, value) {
   const fallback = blDefaults[key];
   const gain = (n) => (Number.isFinite(n) ? Math.min(12, Math.max(-12, n)) : 0);
+  if (key === 'feedRules') {
+    const result = { ...fallback };
+    for (const [id, def] of Object.entries(fallback)) {
+      const v = value?.[id];
+      if (typeof def === 'boolean' && typeof v === 'boolean') result[id] = v;
+      if (typeof def === 'string' && typeof v === 'string' && v.length <= 13000) result[id] = v;
+      if (
+        typeof def === 'number' &&
+        Number.isSafeInteger(v) &&
+        v >= 0 &&
+        v <= (id === 'minSeconds' ? 86400 : 1e9)
+      )
+        result[id] = v;
+    }
+    return result;
+  }
+  if (key === 'mutedCreators') {
+    if (!Array.isArray(value)) return [];
+    const creators = new Map();
+    for (const item of value.slice(0, 500)) {
+      if (typeof item?.uid !== 'string' || !/^[1-9]\d{0,19}$/.test(item.uid)) continue;
+      creators.set(item.uid, {
+        uid: item.uid,
+        name: typeof item.name === 'string' ? item.name.slice(0, 80) : ''
+      });
+    }
+    return [...creators.values()];
+  }
   if (key === 'headerItems')
     return Object.fromEntries(
       Object.entries(fallback).map(([id, def]) => [id, typeof value?.[id] === 'boolean' ? value[id] : def])
@@ -95,27 +133,35 @@ function blPreference(key, value) {
   if (key === 'theme') return blThemes.includes(value) ? value : fallback;
   return typeof value === typeof fallback ? value : fallback;
 }
-async function blReadSettings(extra = {}) {
+async function blReadSettings(extra = {}, recommendations = true) {
   // v1.2 stored a boolean palette and enabled background pausing implicitly.
   // Only the new, explicit opt-in is allowed to pause a hidden player.
-  const { dark, ...prefs } = await chrome.storage.local.get({
+  const defaults = {
     ...extra,
     ...blDefaults,
     theme: null,
     dark: true
-  });
+  };
+  if (!recommendations) {
+    delete defaults.feedRules;
+    delete defaults.mutedCreators;
+  }
+  const { dark, ...prefs } = await chrome.storage.local.get(defaults);
   if (!blThemes.includes(prefs.theme)) prefs.theme = dark ? 'night' : 'day';
-  for (const key of Object.keys(blDefaults)) prefs[key] = blPreference(key, prefs[key]);
+  for (const key of Object.keys(blDefaults)) if (key in prefs) prefs[key] = blPreference(key, prefs[key]);
   return prefs;
 }
 
-const blRuleKeys = ['home', 'search', 'history', 'space', 'ads', 'reduceReports'];
+const blRuleKeys = ['home', 'search', 'history', 'space', 'feed', 'fixed', 'ads', 'reduceReports'];
 async function blSyncRules(state) {
-  const managed = chrome.runtime
-    .getManifest()
-    .declarative_net_request.rule_resources.map((r) => r.id)
-    .filter((id) => id === 'cleanLinks' || blRuleKeys.includes(id));
-  const enableRulesetIds = managed.filter((key) => state.enabled && (key === 'cleanLinks' || state[key]));
+  const flags = {
+    ...state,
+    cleanLinks: true,
+    fixedSpace: state.fixed && state.space,
+    fixedFeed: state.fixed && state.feed
+  };
+  const managed = chrome.runtime.getManifest().declarative_net_request.rule_resources.map((r) => r.id);
+  const enableRulesetIds = managed.filter((key) => state.enabled && flags[key]);
   await chrome.declarativeNetRequest.updateEnabledRulesets({
     enableRulesetIds,
     disableRulesetIds: managed.filter((key) => !enableRulesetIds.includes(key))

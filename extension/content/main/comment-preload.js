@@ -2,6 +2,7 @@
 // request. A link created in the isolated world uses a different preload cache.
 (() => {
   'use strict';
+  if (document.contentType === 'text/plain') return;
   // Match the site's classic script request (including its credentials mode).
   document.addEventListener(
     'bl-compat-start',

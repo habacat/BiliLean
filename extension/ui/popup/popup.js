@@ -53,11 +53,15 @@ async function save(patch, restore = false) {
     paint(next);
     statusLine.textContent = outdated
       ? '请在扩展管理页重新加载新版'
-      : patch.theme
-        ? '外观已切换'
-        : 'fullscreenProgress' in patch || 'fullscreenHeatmap' in patch
-          ? '全屏设置已生效'
-          : '已保存，请刷新 B 站页面';
+      : 'fixed' in patch
+        ? patch.fixed
+          ? '刷新后使用固定界面，互动请点原版'
+          : '已关闭固定界面，请刷新页面'
+        : patch.theme
+          ? '外观已切换'
+          : 'fullscreenProgress' in patch || 'fullscreenHeatmap' in patch
+            ? '全屏设置已生效'
+            : '已保存，请刷新 B 站页面';
   } catch {
     if (synced) await blSyncRules(before).catch(() => {});
     paint(before || current);

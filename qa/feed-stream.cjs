@@ -128,6 +128,21 @@ const start = require('./start.cjs');
     await p.waitForTimeout(150);
     assert.deepEqual(await titles(), ['partial', 'third', 'retry']);
     console.log('Cursor feed first paint and stale-response cancellation passed');
+    // Returning while other requests are in flight must win even if their
+    // responses arrive after the cached list has already been painted.
+    await refreshAll();
+    await release(2, api('oneMore'));
+    await p.waitForSelector('main[data-batches="1"][aria-busy=true]');
+    await p.click('.feed-back');
+    await ready();
+    await release(1, { contentType: 'text/html', body: html('discarded') });
+    await release(3, api('lateAgain'));
+    await p.waitForTimeout(100);
+    assert.deepEqual(await titles(), ['partial', 'third', 'retry']);
+    await p.click('.feed-back');
+    assert.deepEqual(await titles(), ['oneMore']);
+    assert.equal(pending.size, 0);
+    console.log('Undo during partial refresh aborted the outstanding requests and restored both snapshots');
   } finally {
     await ctx.close();
   }

@@ -14,6 +14,7 @@ const assert = require('node:assert/strict');
     const url = 'https://www.bilibili.com/video/BV0000000000/';
     const sdk = 'https://s1.hdslb.com/bfs/static/fingerprint/shm/lib/du_web_sdk_3.0.0.js';
     const report = 'https://hdaa.shuzilm.cn/report';
+    const controls = [sdk + '.extra', sdk.replace('3.0.0', '3.0.1'), sdk.replace('s1.', 'i1.')];
     const failures = [];
     const local = ctx.extensionURL + 'assets/placeholders/empty.js';
     let redirects, downloads, attempts;
@@ -28,21 +29,23 @@ const assert = require('node:assert/strict');
     await page.route('**/*', (r) => {
       const u = r.request().url();
       if (u.startsWith('chrome-extension:')) return r.continue();
+      // A visible video tab can also preload its own navigation bundle.
+      // Keep that request separate from the four fingerprint fixtures.
+      if (u === 'https://s1.hdslb.com/bfs/seed/laputa-header/bili-header.umd.js')
+        return r.fulfill({ contentType: 'text/javascript', body: '' });
       if (u === url || u === 'https://space.bilibili.com/123/upload/video')
         return r.fulfill({
           contentType: 'text/html',
           body: `<!doctype html><title>Fixture</title>
         <script src="${sdk}?v=fixture"></script>
-        <script src="${sdk}.extra"></script>
-        <script src="${sdk.replace('3.0.0', '3.0.1')}"></script>
-        <script src="${sdk.replace('s1.', 'i1.')}"></script>`
+        ${controls.map((src) => `<script src="${src}"></script>`).join('\n')}`
         });
       if (u === report) {
         attempts++;
         return r.fulfill({ status: 204, headers: { 'Access-Control-Allow-Origin': '*' } });
       }
       if (r.request().resourceType() === 'script') {
-        downloads++;
+        downloads.push(u);
         return r.fulfill({
           contentType: 'text/javascript',
           body:
@@ -54,13 +57,18 @@ const assert = require('node:assert/strict');
       return r.fulfill({ status: 204 });
     });
     async function visit(address, enabled) {
-      redirects = downloads = attempts = 0;
+      redirects = attempts = 0;
+      downloads = [];
       await page.goto(address);
       await page.evaluate(() => window.sent?.then(() => {}));
       const state = await page.evaluate(() => [window.unrelated, typeof window.du_web_sdk]);
       assert.deepEqual(state, [3, 'undefined']);
-      assert.deepEqual([redirects, downloads, attempts], enabled ? [1, 3, 0] : [0, 4, 1]);
-      console.log(new URL(address).hostname, { redirects, downloads, attempts });
+      assert.deepEqual(
+        downloads.sort(),
+        (enabled ? [...controls] : [...controls, sdk + '?v=fixture']).sort()
+      );
+      assert.deepEqual([redirects, attempts], enabled ? [1, 0] : [0, 1]);
+      console.log(new URL(address).hostname, { redirects, downloads: downloads.length, attempts });
     }
     const toggle = async (id) => {
       await panel.locator('#' + id).click();

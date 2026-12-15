@@ -50,6 +50,70 @@
   function header() {
     for (const [id, input] of entries) input.checked = prefs.headerItems[id];
   }
+  function loadRules(rules) {
+    for (const [key, value] of Object.entries(rules)) {
+      const el = $('feed-form').elements.namedItem(key);
+      if (el.type === 'checkbox') el.checked = value;
+      else el.value = value || '';
+    }
+    $('feed-validation').textContent = '';
+  }
+  function creators() {
+    const group = $('muted-group');
+    group.hidden = !prefs.mutedCreators.length;
+    $('muted-count').textContent = prefs.mutedCreators.length;
+    $('muted-list').replaceChildren(
+      ...prefs.mutedCreators.map(({ uid, name }) => {
+        const row = document.createElement('div');
+        const label = document.createElement('span');
+        const code = document.createElement('small');
+        code.textContent = 'UID ' + uid;
+        label.append(name, code);
+        const remove = document.createElement('button');
+        remove.textContent = '移出';
+        remove.setAttribute('aria-label', '移出 ' + (name || uid));
+        remove.onclick = async () => {
+          remove.disabled = true;
+          const result = await blMessage({ type: 'editCreator', uid, mute: false }).catch(() => null);
+          if (result !== 'saved' && result !== 'unchanged') {
+            remove.disabled = false;
+            notify('移出失败，请重新打开设置');
+          }
+        };
+        row.append(label, remove);
+        return row;
+      })
+    );
+  }
+  function recommendations() {
+    loadRules(prefs.feedRules);
+    creators();
+    $('clear-feed').onclick = () => {
+      loadRules(blDefaults.feedRules);
+      $('feed-validation').textContent = '保存后清空条件';
+    };
+    $('feed-form').oninput = () => ($('feed-validation').textContent = '');
+    $('feed-form').onsubmit = (event) => {
+      event.preventDefault();
+      const form = new FormData(event.currentTarget);
+      const feedRules = {
+        minSeconds: Number(form.get('minSeconds')),
+        minViews: Number(form.get('minViews')),
+        keepFollowed: form.has('keepFollowed'),
+        related: form.has('related'),
+        titles: form.get('titles').trim(),
+        authors: form.get('authors').trim()
+      };
+      try {
+        blRecommendations.compile(feedRules, []);
+      } catch (e) {
+        $('feed-validation').textContent = e.message;
+        return;
+      }
+      $('feed-validation').textContent = '';
+      save({ feedRules });
+    };
+  }
   function eq() {
     const values = prefs.eqBands;
     $('preset').selectedIndex = presets.findIndex((row) => row.every((n, i) => values[i] === n));
@@ -177,6 +241,8 @@
           section.hidden = section.id !== btn.dataset.view;
         if (btn.dataset.view === 'routes') players();
       };
+    recommendations();
+    if (location.hash === '#recommend') document.querySelector('[data-view="recommend"]').click();
     Object.keys(blDefaults.headerItems).forEach((key, i) => {
       const label = document.createElement('label'),
         input = document.createElement('input');
@@ -256,6 +322,8 @@
       if (changes.cdn) for (const [key, line] of lines) line.radio.checked = key === prefs.cdn;
       if (changes.eqBands || changes.eqPreamp) eq();
       if (changes.commentFilters) $('commentFilters').value = prefs.commentFilters;
+      if (changes.feedRules) loadRules(prefs.feedRules);
+      if (changes.mutedCreators) creators();
       if (changes.leveling) $('leveling').value = prefs.leveling;
       if (changes.holdRate) $('holdRate').value = prefs.holdRate;
       for (const key of flags) if (changes[key]) $(key).checked = prefs[key];

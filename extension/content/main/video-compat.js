@@ -2,6 +2,7 @@
 // logging, site permissions and other events untouched. Remove adapters on use.
 (() => {
   'use strict';
+  if (document.contentType === 'text/plain') return;
   if (!location.pathname.startsWith('/video/')) return;
   function install() {
     const scope = new AbortController();

@@ -1,5 +1,6 @@
 (() => {
   'use strict';
+  if (document.contentType === 'text/plain') return;
   const watched = new WeakSet();
   // The renderer owns the original message and link metadata, even if its
   // displayed text is shortened or a link has been converted into a label.

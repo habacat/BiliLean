@@ -2,6 +2,7 @@
 // playback permissions, time-limited previews and verification entirely native.
 (() => {
   'use strict';
+  if (document.contentType === 'text/plain') return;
   if (!location.pathname.startsWith('/video/')) return;
   document.addEventListener(
     'bl-guest-start',

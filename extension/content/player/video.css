@@ -298,13 +298,19 @@ html[data-bl-video] .fixed-header .mini-header .center-search-container { anchor
 @keyframes bl-recommend-ready { from { outline-offset:0 } to { outline-offset:0 } }
 html[data-bl-video] #biliMainHeader[data-v-app],
 html[data-bl-video] .recommend-list-v1 > .rec-list { animation:bl-recommend-ready 1ms linear }
-html[data-bl-video] .recommend-list-v1 > .rec-list:not([data-bl-expanded]) > :nth-child(n+13 of .video-page-card-small:has(a[href*="/video/"]):not(:has(.game-card,a[href*="//cm.bilibili.com/"]))),
+html[data-bl-video] .recommend-list-v1 > .rec-list > .video-page-card-small[data-bl-filtered],
+html[data-bl-video] .recommend-list-v1 > .rec-list:not([data-bl-expanded]) > :nth-child(n+13 of .video-page-card-small:not([data-bl-filtered]):has(a[href*="/video/"]):not(:has(.game-card,a[href*="//cm.bilibili.com/"]))),
 html[data-bl-video] .recommend-list-v1 > .rec-list[data-bl-trim]:not([data-bl-expanded]) ~ .rec-footer { display:none !important }
 html[data-bl-video] .bl-more-videos {
   width:100%; border:1px solid var(--bl-edge); background:var(--bl-panel); color:var(--bl-signal);
   font:500 14px/34px var(--bl-font); border-radius:5px; cursor:pointer; margin:2px 0 10px;
 }
 html[data-bl-video] .bl-more-videos:hover { background:var(--bl-active) }
+html[data-bl-video] .bl-reveal-videos {
+  width:100%; border:0; background:none; color:var(--bl-soft); cursor:pointer;
+  font:13px/30px var(--bl-font); margin-bottom:6px;
+}
+html[data-bl-video] .bl-reveal-videos:is(:hover,:focus-visible) { color:var(--bl-signal); text-decoration:underline }
 /* Bilibili already recycles danmaku rows. Keep scroll measurements and native
    focus/menus intact, isolate the scrolling region rather than virtualizing twice. */
 html[data-bl-video] .danmaku-box .bui-collapse-wrap-folded > .bui-collapse-body { content-visibility:hidden }

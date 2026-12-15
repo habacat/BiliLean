@@ -44,29 +44,37 @@
     };
   }
 
-  function renderSearch(source) {
+  function renderSearch(source, prefs) {
     const keyword = params.get('keyword');
     const current = Math.max(1, Math.floor(Number(params.get('page'))) || 1);
     const order = params.get('order') || 'totalrank';
     let data;
-    try {
-      data = searchData(source);
-    } catch {
-      /* First-page cards can still be read directly. */
+    if (!prefs.fixed) {
+      try {
+        data = searchData(source);
+      } catch {
+        /* First-page cards can still be read directly. */
+      }
     }
-    const dom = videos(source);
-    const batch = dom.size ? dom : searchCards(data?.result);
+    const dom = prefs.fixed ? new Map() : videos(source);
+    let batch = dom.size ? dom : searchCards(data?.result);
     const original = new URL(location.href);
     original.searchParams.set('bl_original', '1');
     const { shell, head, input, status } = layout(original.href, '原版搜索');
     input.value = keyword;
-    function destination(page, sort) {
+    if (prefs.fixed) document.title = keyword + ' - 搜索';
+    function destination(page, sort, duration) {
       const url = new URL(location.href);
       url.searchParams.delete('o');
       url.searchParams.set('page', String(page));
       if (sort) {
         url.pathname = '/video';
         url.searchParams.set('order', sort);
+      }
+      if (duration !== undefined) {
+        url.pathname = '/video';
+        if (duration === '0') url.searchParams.delete('duration');
+        else url.searchParams.set('duration', duration);
       }
       return url.href;
     }
@@ -84,6 +92,14 @@
       toolbar.append(a);
     }
     const extras = node('div', 'extras');
+    const duration = node('select', 'duration-filter');
+    duration.setAttribute('aria-label', '视频时长');
+    ['全部时长', '10 分钟以内', '10 至 30 分钟', '30 至 60 分钟', '60 分钟以上'].forEach((label, i) =>
+      duration.add(new Option(label, String(i)))
+    );
+    if (/^[1-4]$/.test(params.get('duration'))) duration.value = params.get('duration');
+    duration.onchange = () => location.assign(destination(1, null, duration.value));
+    toolbar.append(duration);
     for (const [path, label] of [
       ['upuser', '找 UP 主'],
       ['bangumi', '番剧'],
@@ -105,17 +121,34 @@
       return bar;
     }
     const grid = node('main');
-    grid.append(...Array.from(batch.values(), (v) => card(v)));
     const summary = node('div', 'bar');
-    summary.append(node('h1', '', '视频结果'), node('span', 'status', batch.size + ' 条'), pager());
     shell.append(head, status, toolbar, summary, grid);
-    if (batch.size) shell.append(pager());
-    else {
-      const empty = node('p', 'empty', '当前页未取得视频，试试其他关键词，或');
-      empty.append(link(original.href, '打开原版搜索'));
-      shell.append(empty);
+    function paint() {
+      summary.replaceChildren(
+        node('h1', '', '视频结果'),
+        node('span', 'status', batch.size + ' 条'),
+        pager()
+      );
+      grid.replaceChildren(...Array.from(batch.values(), (v) => card(v)));
+      if (batch.size) shell.append(pager());
+      else status.textContent = '当前页没有视频，可更换关键词或打开原版搜索。';
     }
     mount(shell);
+    async function load() {
+      status.textContent = '正在搜索…';
+      try {
+        data = await blApi.search(keyword, current, order, duration.value);
+        batch = searchCards(data.result);
+        status.textContent = '';
+        paint();
+      } catch (error) {
+        const retry = node('button', 'category', '重试');
+        retry.onclick = load;
+        status.replaceChildren(blApi.explain(error), retry, link(original.href, '原版搜索'));
+      }
+    }
+    if (prefs.fixed || (!batch.size && !data)) load();
+    else paint();
   }
 
   blStatic('search', renderSearch);

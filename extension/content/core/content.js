@@ -16,6 +16,20 @@ const blPage = (() => {
     /^\/history\/?$/.test(location.pathname) &&
     (!location.search || /^\?spm_id_from=[a-zA-Z0-9._-]+$/.test(location.search));
   const feed = location.hostname === 't.bilibili.com' && location.pathname === '/';
+  // These additional routes arrive as inert text only while their fixed
+  // ruleset is enabled. Other paths keep the normal site, including sign-in.
+  function fixedRoute() {
+    if (document.contentType !== 'text/plain' || params.get('bl_original') === '1') return null;
+    if (www && /^\/video\/(?:BV[a-zA-Z0-9]{10}|av\d+)\/?$/.test(location.pathname)) return 'watch';
+    if (www && /^\/v\/popular\/all\/?$/.test(location.pathname)) return 'popular';
+    if (www && /^\/list\/watchlater\/?$/.test(location.pathname)) return 'later';
+    if (feed) return 'dynamic';
+    if (location.hostname === 'space.bilibili.com') {
+      if (/^\/\d+\/favlist\/?$/.test(location.pathname)) return 'favorites';
+      if (/^\/\d+(?:\/upload(?:\/video)?)?\/?$/.test(location.pathname)) return 'uploads';
+    }
+    return null;
+  }
   const root = new Promise((resolve) => {
     if (document.documentElement) return resolve(document.documentElement);
     const observer = new MutationObserver(() => {
@@ -78,8 +92,13 @@ const blPage = (() => {
   }
 
   const playback = www && /^\/(video|list|bangumi\/play)\//.test(location.pathname);
-  const kind = home ? 'home' : search ? 'search' : historyPage ? 'history' : null;
-  const settings = blReadSettings(playback ? { speed: null } : {}).then(Object.freeze);
+  const kind = home ? 'home' : search ? 'search' : historyPage ? 'history' : fixedRoute();
+  if (kind && document.contentType === 'text/plain')
+    root.then((html) => html.setAttribute('data-bl-static', ''));
+  const settings = blReadSettings(
+    playback ? { speed: null } : {},
+    home || (www && location.pathname.startsWith('/video/'))
+  ).then(Object.freeze);
   function headerItems(html, value) {
     const hidden = Object.keys(value).filter((key) => !value[key]);
     html.dataset.blHideNav = hidden.join(' ');
@@ -112,6 +131,11 @@ const blPage = (() => {
         delete html.dataset.blPalette;
         delete html.dataset.blHideNav;
         delete html.dataset.blVideo;
+        delete html.dataset.blAds;
+        delete html.dataset.blFocus;
+        delete html.dataset.blStill;
+        delete html.dataset.blFeed;
+        delete html.dataset.blSpace;
         html.removeAttribute('data-bl-hide-progress');
         html.removeAttribute('data-bl-hide-heatmap');
       } else if (html.dataset.blTheme) {
@@ -123,7 +147,8 @@ const blPage = (() => {
           html.toggleAttribute('data-bl-hide-heatmap', changes.fullscreenHeatmap.newValue === false);
       }
     });
-    if (feed && prefs.feed && !params.has('bl_original')) html.dataset.blFeed = '';
+    if (kind && prefs.fixed && document.contentType === 'text/plain') html.dataset.blFixed = '';
+    if (feed && prefs.feed && !params.has('bl_original') && !kind) html.dataset.blFeed = '';
     if (prefs.defer) {
       window.addEventListener('click', queueVideo, true);
       window.addEventListener('auxclick', queueVideo, true);

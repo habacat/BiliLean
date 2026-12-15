@@ -11,6 +11,7 @@
 <button data-view="routes" aria-current="page">播放线路</button>
 <button data-view="sound">播放与音效</button>
 <button data-view="header">顶栏入口</button>
+<button data-view="recommend">推荐筛选</button>
 <button data-view="filters">评论与动态</button>
 </nav>
 <div id="views">
@@ -43,6 +44,31 @@
 <h2>左侧导航</h2><div class="switches" id="left"></div>
 <h2>账号与投稿</h2><div class="switches" id="right"></div>
 </section>
+<section id="recommend" hidden>
+<h1>推荐筛选</h1>
+<p>适用于轻量首页。规则只保存在本机，不会向 B 站反馈。</p>
+<form id="feed-form">
+<div class="thresholds">
+<label>最短时长（秒）<input name="minSeconds" type="number" min="0" max="86400" step="1" placeholder="不限"></label>
+<label>最低播放量<input name="minViews" type="number" min="0" max="1000000000" step="1" placeholder="不限"></label>
+</div>
+<label>已关注的 UP 主不受以上两项限制<input type="checkbox" name="keepFollowed"></label>
+<p>仅在卡片标明已关注时生效。没有时长或播放量时，跳过对应条件。</p>
+<div class="feed-words">
+<div><label for="feed-titles">隐藏标题含以下词语的视频</label>
+<textarea id="feed-titles" name="titles" rows="5" maxlength="13000" spellcheck="false" placeholder="每行一个词，不区分英文字母大小写"></textarea></div>
+<div><label for="feed-authors">隐藏这些 UP 主的视频</label>
+<textarea id="feed-authors" name="authors" rows="5" maxlength="13000" spellcheck="false" placeholder="每行一个 UID 或完整昵称，纯数字昵称前加 @"></textarea></div>
+</div>
+<label>也筛选播放页右侧的相关推荐<input type="checkbox" name="related"></label>
+<div class="title actions"><span id="feed-validation" role="alert"></span><button type="button" id="clear-feed">清空条件</button><button class="primary">保存规则</button></div>
+</form>
+<div id="muted-group" hidden>
+<h2>从首页隐藏的 UP 主 <span id="muted-count"></span></h2>
+<p>按 UID 识别。移出后立即生效，其他筛选条件仍然适用。</p>
+<div id="muted-list"></div>
+</div>
+</section>
 <section id="filters" hidden>
 <h1>评论与动态</h1>
 <label>屏蔽带货评论<input type="checkbox" id="blockGoodsComments"></label>
@@ -57,6 +83,7 @@
 </main>
 <script src="../../shared/settings.js"></script>
 <script src="../../shared/filters.js"></script>
+<script src="../../shared/recommendations.js"></script>
 <script src="../../shared/sources.js"></script>
 <script src="settings.js"></script>
 </body></html>

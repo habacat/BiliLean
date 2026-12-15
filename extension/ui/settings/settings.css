@@ -50,3 +50,18 @@ textarea{width:100%;resize:vertical;line-height:1.8;margin-bottom:12px}
 .pre output{min-width:48px;text-align:right}
 @media(max-width:760px){body{padding-inline:18px}header{height:64px}main{display:block;padding-top:16px}nav{position:static;flex-direction:row;flex-wrap:wrap;margin-bottom:22px}nav button{padding:5px 8px;font-size:13px}.route-grid{grid-template-columns:minmax(120px,1fr) 103px 58px;gap:4px;padding-inline:4px;font-size:12px}.route-grid span:first-child{gap:6px}.switches{gap:0 20px}#bands{grid-template-columns:repeat(5,1fr);row-gap:20px}#bands input{height:105px}}
 .rate.best{font-weight:700;color:var(--signal)}
+#feed-form>label,#muted-list>div{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;border-bottom:1px solid var(--line)}
+.thresholds,.feed-words{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px}
+.thresholds input{min-width:0;max-width:48%;font:inherit;font-variant-numeric:tabular-nums;background:var(--field);color:var(--ink);border:1px solid var(--line);padding:7px 10px;border-radius:5px;cursor:text}
+.feed-words label{margin-bottom:9px;font-weight:600}
+.feed-words textarea{display:block;padding:10px 12px}
+#feed-form .actions{margin-top:22px;flex-wrap:wrap;justify-content:flex-end}
+#feed-validation{margin-right:auto;color:var(--dim)}
+#feed-validation:empty{display:none}
+#clear-feed,#muted-list button{background:none;border-color:transparent;color:var(--dim)}
+#clear-feed:hover,#muted-list button:hover{color:var(--signal);border-color:var(--line)}
+#muted-list{max-height:300px;overflow:auto;scrollbar-width:thin}
+#muted-list span{overflow-wrap:anywhere}
+#muted-count,#muted-list small{font-weight:400;font-size:13px;color:var(--dim);margin-left:8px}
+#muted-list button{flex:none;padding:4px 10px}
+@media(max-width:620px){.thresholds,.feed-words{grid-template-columns:1fr}.feed-words{gap:5px}#feed-validation{width:100%}}

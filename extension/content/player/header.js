@@ -1,5 +1,6 @@
 (() => {
   'use strict';
+  if (document.contentType === 'text/plain') return;
   // The server shell and the interactive header have different markup. Fill
   // the shell's empty search slot until the native form takes over.
   function earlyHeader() {

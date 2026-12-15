@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "轻映（B 站精简）",
-  "version": "1.7.2",
+  "version": "1.8.0",
   "options_page": "ui/settings/settings.html",
-  "description": "轻量首页、搜索和历史记录，精简动态、个人空间与播放页。支持日间、夜间、灰度和视频鼠标操作。",
+  "description": "自带固定界面，支持首页、搜索、历史、普通视频播放和推荐筛选。也可精简原站播放器、动态与个人空间。",
   "minimum_chrome_version": "121",
   "icons": {
     "16": "assets/icons/16.png",
@@ -72,6 +72,21 @@
         "id": "cleanLinks",
         "enabled": true,
         "path": "rules/clean-links.json"
+      },
+      {
+        "id": "fixed",
+        "enabled": false,
+        "path": "rules/fixed.json"
+      },
+      {
+        "id": "fixedSpace",
+        "enabled": false,
+        "path": "rules/fixedSpace.json"
+      },
+      {
+        "id": "fixedFeed",
+        "enabled": false,
+        "path": "rules/fixedFeed.json"
       }
     ]
   },
@@ -157,7 +172,8 @@
         "https://www.bilibili.com/video/*",
         "https://www.bilibili.com/list/*",
         "https://www.bilibili.com/bangumi/play/*",
-        "https://t.bilibili.com/*"
+        "https://t.bilibili.com/*",
+        "https://www.bilibili.com/v/popular/all*"
       ],
       "css": [
         "content/core/style.css",
@@ -178,6 +194,8 @@
         "content/light/cards.js",
         "content/light/navigation.js",
         "content/light/static.js",
+        "content/light/api.js",
+        "shared/recommendations.js",
         "content/light/home.js",
         "content/core/guest.js"
       ],
@@ -204,6 +222,7 @@
         "content/light/cards.js",
         "content/light/navigation.js",
         "content/light/static.js",
+        "content/light/api.js",
         "content/light/search.js",
         "content/core/guest.js"
       ],
@@ -229,6 +248,7 @@
         "content/light/cards.js",
         "content/light/navigation.js",
         "content/light/static.js",
+        "content/light/api.js",
         "content/light/history.js",
         "content/core/guest.js"
       ],
@@ -249,10 +269,14 @@
         "shared/links.js",
         "content/core/content.js",
         "content/light/cards.js",
+        "content/light/navigation.js",
+        "content/light/static.js",
+        "content/light/api.js",
         "shared/filters.js",
         "content/community/comments.js",
         "content/community/space.js",
-        "content/core/guest.js"
+        "content/core/guest.js",
+        "content/fixed/lists.js"
       ],
       "css": [
         "content/core/style.css",
@@ -260,7 +284,8 @@
         "content/core/theme.css",
         "content/core/pages.css",
         "content/community/space.css",
-        "content/community/feed.css"
+        "content/community/feed.css",
+        "content/fixed/fixed.css"
       ]
     },
     {
@@ -272,18 +297,25 @@
       "run_at": "document_start",
       "css": [
         "content/core/style.css",
+        "content/light/static.css",
         "content/core/theme.css",
         "content/core/pages.css",
         "content/player/video.css",
-        "content/player/danmaku.css"
+        "content/player/danmaku.css",
+        "content/fixed/fixed.css"
       ],
       "js": [
         "shared/settings.js",
         "shared/links.js",
         "content/core/content.js",
+        "content/light/cards.js",
+        "content/light/navigation.js",
+        "content/light/static.js",
+        "content/light/api.js",
         "shared/filters.js",
         "content/community/comments.js",
         "content/player/header.js",
+        "shared/recommendations.js",
         "content/player/sidebar.js",
         "content/player/mux.js",
         "content/player/media.js",
@@ -293,7 +325,10 @@
         "content/player/gestures.js",
         "content/player/player.js",
         "content/player/segments.js",
-        "content/core/guest.js"
+        "content/core/guest.js",
+        "content/fixed/lists.js",
+        "content/fixed/danmaku.js",
+        "content/fixed/watch.js"
       ]
     },
     {
@@ -305,22 +340,57 @@
         "shared/settings.js",
         "shared/links.js",
         "content/core/content.js",
+        "content/light/cards.js",
+        "content/light/navigation.js",
+        "content/light/static.js",
+        "content/light/api.js",
         "shared/filters.js",
         "content/community/comments.js",
+        "content/core/guest.js",
+        "content/fixed/lists.js"
+      ],
+      "css": [
+        "content/core/style.css",
+        "content/light/static.css",
+        "content/core/theme.css",
+        "content/core/pages.css",
+        "content/community/feed.css",
+        "content/fixed/fixed.css"
+      ]
+    },
+    {
+      "matches": [
+        "https://www.bilibili.com/v/popular/all*"
+      ],
+      "run_at": "document_start",
+      "js": [
+        "shared/settings.js",
+        "shared/links.js",
+        "content/core/content.js",
+        "content/light/cards.js",
+        "content/light/navigation.js",
+        "content/light/static.js",
+        "content/light/api.js",
+        "content/fixed/lists.js",
         "content/core/guest.js"
       ],
       "css": [
         "content/core/style.css",
+        "content/light/static.css",
         "content/core/theme.css",
         "content/core/pages.css",
-        "content/community/feed.css"
+        "content/fixed/fixed.css"
       ]
     }
   ],
   "web_accessible_resources": [
     {
-      "resources": ["assets/placeholders/reports.js"],
-      "matches": ["https://www.bilibili.com/*"]
+      "resources": [
+        "assets/placeholders/reports.js"
+      ],
+      "matches": [
+        "https://www.bilibili.com/*"
+      ]
     },
     {
       "resources": [

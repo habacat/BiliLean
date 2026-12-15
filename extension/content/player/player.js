@@ -266,6 +266,8 @@
   blPage.settings
     .then((prefs) => {
       if (!prefs?.enabled || !blConnected()) return;
+      if (blPage.kind === 'later') return;
+      const fixed = blPage.kind === 'watch';
       const options = { ...prefs };
       const runtime = { on, signal: lifetime.signal, mainVideo, prefs: options };
       const releaseSpace = blGestures({
@@ -278,8 +280,8 @@
         inRange
       });
       const refreshAudio = blEqualizer(runtime);
-      const showDownloads = blDownloads(runtime);
-      blSpeedTest(runtime.signal);
+      const showDownloads = fixed ? null : blDownloads(runtime);
+      if (!fixed) blSpeedTest(runtime.signal);
       chrome.storage.onChanged.addListener((changes, area) => {
         if (area !== 'local' || lifetime.signal.aborted) return;
         if (changes.enabled?.newValue === false) {
@@ -294,22 +296,49 @@
         if (changes.speed) setMemory(changes.speed.newValue);
         if (changes.cdn)
           document.dispatchEvent(new CustomEvent('bl-route-set', { detail: changes.cdn.newValue || 'auto' }));
-        if (changes.downloadTools) showDownloads(changes.downloadTools.newValue !== false);
+        if (changes.downloadTools) showDownloads?.(changes.downloadTools.newValue !== false);
         for (const key of ['holdRate', 'holdSpace', 'eqPreamp', 'eqBands', 'equalizer', 'leveling']) {
           if (changes[key]) options[key] = blPreference(key, changes[key].newValue);
         }
         if (changes.holdSpace || changes.holdRate) releaseSpace();
         if (changes.leveling || changes.equalizer || changes.eqPreamp || changes.eqBands) refreshAudio();
       });
-      if (prefs.reduceReports) document.dispatchEvent(new Event('bl-reports-start'));
-      document.dispatchEvent(new CustomEvent('bl-route-set', { detail: prefs.cdn }));
-      document.dispatchEvent(new Event('bl-compat-start'));
-      if (prefs.efficientCodec) {
+      if (!fixed) {
+        if (prefs.reduceReports) document.dispatchEvent(new Event('bl-reports-start'));
+        document.dispatchEvent(new CustomEvent('bl-route-set', { detail: prefs.cdn }));
+        document.dispatchEvent(new Event('bl-compat-start'));
+      }
+      if (!fixed && prefs.efficientCodec) {
         const rate = prefs.keys && inRange(prefs.speed?.current) ? prefs.speed.current : 1;
         document.dispatchEvent(new CustomEvent('bl-efficient-codec', { detail: rate }));
       }
       if (prefs.pauseWhenHidden) pauseInBackground();
-      configureStart(prefs.autoplay);
+      // The fixed player never starts by itself. With autoplay off there's
+      // no site script to suppress, and media keys must still start playback.
+      if (!fixed || prefs.autoplay) configureStart(prefs.autoplay);
+      if (fixed) {
+        on(window, 'keydown', (e) => {
+          if (
+            e.defaultPrevented ||
+            e.code !== 'Space' ||
+            e.isComposing ||
+            e.altKey ||
+            e.ctrlKey ||
+            e.metaKey ||
+            e.shiftKey ||
+            !e.isTrusted ||
+            editing(e) ||
+            e.target.closest?.('button,a,summary,[role=button],video')
+          )
+            return;
+          const v = mainVideo();
+          if (!v) return;
+          e.preventDefault();
+          if (e.repeat) return;
+          if (v.paused) v.play().catch(() => {});
+          else v.pause();
+        });
+      }
       if (!prefs.keys) return;
       setMemory(prefs.speed);
       // New videos inherit the saved value. Other running tabs keep their own playback rate.
