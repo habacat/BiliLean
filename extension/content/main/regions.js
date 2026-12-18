@@ -77,10 +77,27 @@
       const host = event.composedPath()[0];
       if (host?.localName !== 'bili-comment-action-buttons-renderer' || bound.has(host)) return;
       bound.add(host);
+      const showRegions = event.detail !== false;
       const update = () => {
         const tree = host.shadowRoot;
         const date = tree?.getElementById('pubdate');
         if (!date) return;
+        // Read the site's date as displayed. Only this year's unambiguous
+        // prefix can be shortened in the forum stylesheet. Keep the full
+        // source text accessible for copying, hovering and other layouts.
+        const text = date.textContent.trim();
+        const full = date.dataset.blFullDate;
+        if (text !== full) {
+          if (full && date.title === full) date.removeAttribute('title');
+          if (
+            /^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(text) &&
+            Number(text.slice(0, 4)) === new Date().getFullYear()
+          ) {
+            date.dataset.blFullDate = text;
+            if (!date.title) date.title = text;
+          } else if (full) delete date.dataset.blFullDate;
+        }
+        if (!showRegions) return;
         const duplicate = tree.getElementById('location') || /IP\s*属地/i.test(date.textContent);
         const label = region(host.data?.reply_control?.location);
         mark(date, duplicate ? '' : label);
@@ -92,24 +109,6 @@
     },
     true
   );
-
-  // Only a public video identity crosses worlds. Reject stale state on SPA
-  // transitions instead of falling through to the first part of another video.
-  document.addEventListener('bl-read-media-id', () => {
-    const state = document.getElementById('app')?.__vue__?.$store?.state || window.__INITIAL_STATE__;
-    const video = state?.videoData;
-    const id = location.pathname.match(/^\/video\/(BV\w+|av\d+)(?:\/|$)/)?.[1];
-    const bvid = video?.bvid || state?.bvid;
-    if (!/^BV[a-zA-Z0-9]{10}$/.test(bvid)) return;
-    if (id ? id !== bvid && id !== 'av' + video?.aid : !location.pathname.startsWith('/list/')) return;
-    if (state.bvid && state.bvid !== bvid) return;
-    const p = Number(new URLSearchParams(location.search).get('p') || 1);
-    if (!Number.isSafeInteger(p) || p < 1) return;
-    const part = Array.isArray(video?.pages) ? video.pages.find((item) => item?.page === p) : null;
-    const cid = String(state.cid || part?.cid || (p === 1 && video?.cid));
-    if (!/^[1-9]\d{0,18}$/.test(cid) || (part && String(part.cid) !== cid) || (p > 1 && !part)) return;
-    document.dispatchEvent(new CustomEvent('bl-media-id', { detail: bvid + ':' + cid }));
-  });
 
   function page() {
     const app = document.getElementById('app');

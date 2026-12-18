@@ -3,19 +3,49 @@ html[data-bl-theme] {
   --bl-mono:"Cascadia Mono",Consolas,var(--bl-font);
   --bl-signal:#007688; --bl-edge:#dce4e7; --bl-panel:#f4f7f8; --bl-soft:#536774;
   --bl-ink:#24343a; --bl-subtle:#edf2f4; --bl-active:#dceff1;
+  --bl-search-bg:#f4f6f8; --bl-search-icon:#59656d;
 }
 html[data-bl-theme][data-bl-palette="night"] {
   --bl-signal:#6cb9ba; --bl-edge:#292c30; --bl-panel:#111315; --bl-soft:#959da6;
   --bl-ink:#c3c6ca; --bl-subtle:#171a1d; --bl-active:#173032;
+  --bl-search-bg:#202327; --bl-search-icon:#b1b7bd;
   --brand_blue:var(--bl-signal) !important;
 }
 html[data-bl-theme] .bili-header__bar {
   box-shadow:none !important; border-bottom:1px solid var(--bl-edge) !important;
 }
-html[data-bl-theme] .bili-header__bar #nav-searchform {
-  border-radius:4px !important; box-shadow:none !important; border:1px solid var(--bl-edge) !important
+/* The complete control owns the background and focus ring. The site's
+   active input paints a second, shorter rectangle unless it is transparent. */
+html[data-bl-theme] :is(.bili-header__bar #nav-searchform, .bl-search, .link-navbar #nav-searchform .search-bar) {
+  height:40px !important; box-sizing:border-box !important; border:1px solid var(--bl-edge) !important;
+  background:var(--bl-search-bg) !important; color:var(--bl-ink) !important;
+  border-radius:4px !important; box-shadow:none !important; opacity:1 !important;
+  &:focus-within { border-color:var(--bl-signal) !important }
+  & :is(input,.nav-search-content) {
+    background:transparent !important; box-shadow:none !important; border:0 !important;
+    color:var(--bl-ink) !important; outline:0 !important; min-width:0 !important;
+    font-size:14px !important; caret-color:var(--bl-ink);
+  }
+  & input::placeholder { color:var(--bl-soft) !important; opacity:1 }
+  & :is(.nav-search-btn,.search-btn,.bl-submit) {
+    color:var(--bl-search-icon) !important; background:transparent !important;
+    border-radius:3px !important; border:0 !important; box-shadow:none !important;
+    cursor:pointer; display:grid !important; place-items:center; padding:0 !important;
+    width:32px !important; height:32px !important;
+    &:is(:hover,:focus-visible) { color:var(--bl-signal) !important; background:var(--bl-active) !important }
+    &:focus-visible { outline:2px solid var(--bl-signal) !important; outline-offset:-2px !important }
+    & > :is(svg,.search-icon) { display:none !important }
+    &::before, &::after { content:""; grid-area:1/1; pointer-events:none; box-sizing:border-box }
+    &::before { width:14px; height:14px; border:1.7px solid currentColor; border-radius:50%; transform:translate(-1.5px,-1.5px) }
+    &::after { width:7px; height:2px; background:currentColor; border-radius:1px; transform:translate(5.4px,5.4px) rotate(45deg) }
+  }
 }
-html[data-bl-theme] .bili-header__bar .nav-search-content { border:none !important; box-shadow:none !important }
+html[data-bl-theme] form.bl-search {
+  display:flex; align-items:center; gap:8px; padding:0 7px 0 12px; min-width:0;
+  & input { flex:1 1 0; padding:0; width:0; height:32px; font:14px/20px var(--bl-font) }
+  & .bl-submit { flex:none; margin:0; font-size:0 }
+}
+html[data-bl-theme] .bili-header__bar .center-search__bar { box-shadow:none !important }
 html[data-bl-theme] .bili-header__bar :is(.right-entry__item-trigger,.left-entry__item-trigger) { transition:none !important }
 /* Same compact typography and dividers for the native and static views. */
 html[data-bl-theme] .bili-header__bar .nav-search-input { font-size:14px !important }
@@ -23,14 +53,20 @@ html[data-bl-theme] .bili-header__bar .nav-search-input { font-size:14px !import
 html[data-bl-theme] .bili-header__bar .header-avatar-wrap .header-entry-mini img {
   border:0 !important; border-radius:50%;
 }
-html[data-bl-theme] .bili-header__bar .header-avatar-wrap .mini-avatar--large .header-entry-mini img {
-  visibility:hidden !important;
+/* The large avatar can outlive the menu when animations are disabled.
+   Keep one clickable account entry and never cover the adjacent links. */
+html[data-bl-theme] .bili-header__bar .header-avatar-wrap {
+  & .header-avatar-wrap--container:has(> .header-entry-mini) > .header-entry-avatar { display:none !important }
+  &:is(:hover,:focus-within):has(.v-popover:not([hidden],[style*="display: none"],[style*="display:none"]) > .avatar-popover)
+    .header-avatar-wrap--container.mini-avatar--large:has(> .header-entry-mini) {
+    & > .header-entry-mini img { visibility:hidden !important }
+    & > .header-entry-avatar { display:block !important; animation:none !important; transform:none !important }
+    & > .header-entry-avatar > .bili-avatar { transform:translate(-35px,12px) !important }
+  }
 }
 html[data-bl-theme] .bili-header__bar :is(.bili-avatar-icon,.b-avatar__layer:not(:first-child)) { display:none !important }
 html[data-bl-theme] #bl-home :is(.theme,button,input,.cover,.duration,.pages a) { border-radius:3px }
-html[data-bl-theme] #bl-home form input { border-radius:3px 0 0 3px }
-html[data-bl-theme] #bl-home form button { border-radius:0 3px 3px 0 }
-html[data-bl-theme] #bl-home header { padding:15px 0 }
+html[data-bl-theme] #bl-home header { padding:10px 0; min-height:64px }
 html[data-bl-theme] #bl-home .bar { margin:20px 0 16px }
 html[data-bl-theme] #bl-home h1 { font-size:19px; line-height:22px; padding-left:0 }
 html[data-bl-theme] #bl-home .duration { font:12px/1.5 var(--bl-mono); border-radius:2px }

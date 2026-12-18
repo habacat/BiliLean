@@ -1,4 +1,4 @@
-importScripts('../shared/settings.js', '../shared/links.js', 'segments-api.js');
+importScripts('../shared/settings.js', '../shared/links.js', '../shared/segments.js', 'segments-api.js');
 const dnr = chrome.declarativeNetRequest;
 chrome.runtime.onInstalled.addListener(async () => {
   const state = await blReadSettings();
@@ -128,16 +128,31 @@ chrome.runtime.onMessage.addListener((msg, sender, respond) => {
     return true;
   }
   if (
-    msg.type === 'sponsors' &&
+    (msg.type === 'sponsors' || msg.type === 'submitSegment') &&
     sender.frameId === 0 &&
     sender.tab?.id > 0 &&
-    /^https:\/\/www\.bilibili\.com\/(?:video|list)\//.test(sender.url) &&
-    /^BV[a-zA-Z0-9]{10}$/.test(msg.bvid)
+    sender.origin === 'https://www.bilibili.com' &&
+    /^https:\/\/www\.bilibili\.com\/(?:(?:video|list)\/|bangumi\/play\/(?:ep|ss)\d+\/?(?:[?#]|$))/.test(
+      sender.url
+    ) &&
+    typeof msg.bvid === 'string' &&
+    /^BV[a-zA-Z0-9]{10}$/.test(msg.bvid) &&
+    typeof msg.cid === 'string' &&
+    /^[1-9]\d{0,18}$/.test(msg.cid)
   ) {
+    const submit = msg.type === 'submitSegment';
+    const id = new URL(sender.url).pathname.match(/^\/video\/(BV[a-zA-Z0-9]{10})(?:\/|$)/)?.[1];
+    if (submit && id && msg.bvid !== id) return false;
     chrome.storage.local
-      .get({ enabled: true, skipSponsors: true })
-      .then((prefs) => (prefs.enabled && prefs.skipSponsors ? blSegments(msg.bvid) : []))
-      .then(respond, () => respond([]));
+      .get({ enabled: true, skipSponsors: true, segmentEditor: true, episodeCommunity: true })
+      .then((prefs) => {
+        const episode = new URL(sender.url).pathname.startsWith('/bangumi/play/');
+        if (!prefs.enabled || !prefs.skipSponsors || (episode && !prefs.episodeCommunity))
+          return submit ? 'disabled' : [];
+        if (submit) return prefs.segmentEditor ? blSegments.submit(msg) : 'disabled';
+        return blSegments(msg.bvid, msg.cid);
+      })
+      .then(respond, () => respond(null));
     return true;
   }
   if (msg.type === 'deviceFeed' && home && ['android', 'iphone', 'android_hd', 'ipad'].includes(msg.device)) {

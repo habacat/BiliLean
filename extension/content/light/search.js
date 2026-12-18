@@ -3,9 +3,14 @@
   const { layout, mount } = blNavigation;
   const { node, link, card, videos, searchCards } = blCards;
   const { params } = blPage;
+  function aggregate(all, page) {
+    if (all?.page !== page || !Array.isArray(all.result)) return null;
+    const videos = all.result.find((r) => r?.result_type === 'video')?.data;
+    return { numPages: all.numPages, aggregate: all, result: videos };
+  }
   // Bilibili serializes later pages as a literal with a table of repeated values.
   // Decode data tokens only. Never execute inline JavaScript from the response.
-  function searchData(source) {
+  function searchData(source, page, combined) {
     const code = [...source.querySelectorAll('script')].find((s) =>
       s.textContent.startsWith('window.__pinia=')
     )?.textContent;
@@ -33,25 +38,25 @@
     });
     const state = JSON.parse(literal);
     const byType = state.searchTypeResponse?.searchTypeResponse;
-    const all = state.searchResponse?.searchAllResponse;
-    const page = Number(params.get('page') || 1);
+    const all = aggregate(state.searchResponse?.searchAllResponse, page);
+    if (combined && all) return all;
     if (byType?.page === page && Array.isArray(byType.result)) return byType;
-    if (all?.page !== page) return null;
-    return {
-      numPages: all.numPages,
-      aggregate: true,
-      result: all.result?.find((r) => r.result_type === 'video')?.data
-    };
+    return all;
   }
 
   function renderSearch(source, prefs) {
     const keyword = params.get('keyword');
     const current = Math.max(1, Math.floor(Number(params.get('page'))) || 1);
     const order = params.get('order') || 'totalrank';
+    const combined =
+      /^\/all\/?$/.test(location.pathname) &&
+      current === 1 &&
+      order === 'totalrank' &&
+      !/^[1-4]$/.test(params.get('duration'));
     let data;
     if (!prefs.fixed) {
       try {
-        data = searchData(source);
+        data = searchData(source, current, combined);
       } catch {
         /* First-page cards can still be read directly. */
       }
@@ -100,9 +105,11 @@
     if (/^[1-4]$/.test(params.get('duration'))) duration.value = params.get('duration');
     duration.onchange = () => location.assign(destination(1, null, duration.value));
     toolbar.append(duration);
+    if (!combined) extras.append(link('/all?keyword=' + encodeURIComponent(keyword), '综合搜索'));
     for (const [path, label] of [
       ['upuser', '找 UP 主'],
       ['bangumi', '番剧'],
+      ['pgc', '影视'],
       ['live', '直播']
     ]) {
       extras.append(
@@ -121,9 +128,12 @@
       return bar;
     }
     const grid = node('main');
+    const shows = node('div');
     const summary = node('div', 'bar');
-    shell.append(head, status, toolbar, summary, grid);
+    shell.append(head, status, toolbar, shows, summary, grid);
     function paint() {
+      if (combined) shows.replaceChildren(blSearchMedia(data?.aggregate, keyword));
+      if (!batch.size && shows.childElementCount) return;
       summary.replaceChildren(
         node('h1', '', '视频结果'),
         node('span', 'status', batch.size + ' 条'),
@@ -134,10 +144,23 @@
       else status.textContent = '当前页没有视频，可更换关键词或打开原版搜索。';
     }
     mount(shell);
+    async function fetchAll() {
+      const all = await blApi.get('web-interface/search/all/v2', { keyword, page: current });
+      return aggregate(all, current);
+    }
     async function load() {
       status.textContent = '正在搜索…';
       try {
-        data = await blApi.search(keyword, current, order, duration.value);
+        // One combined request supplies both lists on a fixed search page.
+        // Keep the video-only endpoint available when combined search fails.
+        data = combined ? await fetchAll().catch(() => null) : null;
+        if (
+          !Array.isArray(data?.result) &&
+          !data?.aggregate.result.some(
+            (g) => ['media_ft', 'media_bangumi'].includes(g?.result_type) && g.data?.length
+          )
+        )
+          data = await blApi.search(keyword, current, order, duration.value);
         batch = searchCards(data.result);
         status.textContent = '';
         paint();
@@ -148,7 +171,15 @@
       }
     }
     if (prefs.fixed || (!batch.size && !data)) load();
-    else paint();
+    else {
+      paint();
+      // A changed bootstrap format must not delay the ordinary server cards.
+      if (combined && !data?.aggregate && source.querySelector('.media-card')) {
+        fetchAll()
+          .then((result) => shows.replaceChildren(blSearchMedia(result?.aggregate, keyword)))
+          .catch(() => {});
+      }
+    }
   }
 
   blStatic('search', renderSearch);

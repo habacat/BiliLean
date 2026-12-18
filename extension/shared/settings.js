@@ -16,10 +16,18 @@ const blDefaults = Object.freeze({
   mutedCreators: Object.freeze([]),
   home: true,
   fixed: false,
+  episodeLayout: true,
+  episodeRecommendations: false,
+  episodeShare: false,
+  episodeChannel: false,
+  commentTheme: 'standard',
+  doubleClickDelay: 500,
+  previewRange: true,
   live: true,
   livePlayer: true,
   liveChat: true,
   search: true,
+  searchSuggestions: true,
   history: true,
   feed: true,
   space: true,
@@ -30,7 +38,12 @@ const blDefaults = Object.freeze({
   autoplay: true,
   efficientCodec: true,
   skipSponsors: true,
-  avatars: false,
+  episodeCommunity: true,
+  segmentRules: Object.freeze({}),
+  segmentMarkers: true,
+  segmentEditor: true,
+  // Unset follows the video comment theme. A saved switch always wins.
+  avatars: null,
   regions: true,
   pauseWhenHidden: false,
   fullscreenProgress: true,
@@ -93,6 +106,7 @@ const blThemes = ['day', 'night', 'gray'];
 // bounds at startup and when another extension page changes a preference.
 function blPreference(key, value) {
   const fallback = blDefaults[key];
+  if (key === 'avatars') return typeof value === 'boolean' ? value : null;
   const gain = (n) => (Number.isFinite(n) ? Math.min(12, Math.max(-12, n)) : 0);
   if (key === 'feedRules') {
     const result = { ...fallback };
@@ -133,6 +147,9 @@ function blPreference(key, value) {
       ? value
       : fallback;
   if (key === 'leveling') return ['off', 'normal', 'night'].includes(value) ? value : fallback;
+  if (key === 'commentTheme')
+    return ['standard', 'forum', 'compact', 'reading'].includes(value) ? value : fallback;
+  if (key === 'doubleClickDelay') return [300, 400, 500, 650, 800].includes(value) ? value : fallback;
   if (key === 'theme') return blThemes.includes(value) ? value : fallback;
   return typeof value === typeof fallback ? value : fallback;
 }

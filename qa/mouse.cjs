@@ -27,10 +27,10 @@ const channel=process.argv[2]||'chrome',prefix='.work/'+channel+'-13-';
  await p.goto('https://www.bilibili.com/video/BV1J2CBzqEo8/',{waitUntil:'domcontentloaded',timeout:26000});
  await p.waitForSelector('.bpx-player-ctrl-full');await p.waitForFunction(()=>document.querySelector('video')?.readyState>=2);
  await p.waitForTimeout(1500);await require('./guest.cjs')(p);
- const vid=p.locator('.bpx-player-video-wrap video').first();
+ const vid=p.locator('.bpx-player-video-wrap video:not(.bpx-player-seamless-replacement)').first();
  await vid.evaluate(v=>{window.events=[];for(const n of ['play','pause'])v.addEventListener(n,()=>events.push(n))});
  const state=async tag=>{const x=await p.evaluate(()=>{
-  const v=document.querySelector('video'),wrap=document.querySelector('.bpx-player-control-wrap'),b=wrap.querySelector('.bpx-player-control-bottom');
+  const v=document.querySelector('.bpx-player-video-wrap video:not(.bpx-player-seamless-replacement)'),wrap=document.querySelector('.bpx-player-control-wrap'),b=wrap.querySelector('.bpx-player-control-bottom');
   return {paused:v.paused,full:!!document.fullscreenElement,bar:+getComputedStyle(wrap).opacity * +getComputedStyle(b).opacity,events:events.splice(0),theme:document.documentElement.dataset.blTheme,hover:wrap.matches(':hover')}});
   console.log(tag,x);return x};
  const box=()=>p.locator('.bpx-player-video-area').first().boundingBox();
@@ -43,7 +43,8 @@ const channel=process.argv[2]||'chrome',prefix='.work/'+channel+'-13-';
  await p.mouse.click(...await center());await p.waitForTimeout(660);
  const two=await state('single again');assert.equal(two.paused,init.paused);assert.equal(two.events.length,1);
  for(const full of [true,false]){
-  await p.mouse.dblclick(...await center(),{delay:52});await p.waitForTimeout(750);
+  await p.mouse.click(...await center());await p.waitForTimeout(full?350:450);
+  await p.mouse.down({clickCount:2});await p.mouse.up({clickCount:2});await p.waitForTimeout(750);
   const dbl=await state('double');assert.equal(dbl.full,full);assert.equal(dbl.paused,init.paused);assert.deepEqual(dbl.events,[]);
   if(full)await snap('grayFull');
   await bottom();assert.equal((await state('bottom')).bar,1);

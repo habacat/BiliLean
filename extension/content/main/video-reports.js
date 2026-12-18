@@ -55,15 +55,15 @@
         if (active && isLog(url)) return true;
         return Reflect.apply(beacon, this, arguments);
       });
-    const request = window.fetch;
-    replace(window, 'fetch', function fetch(input, init) {
-      if (active && isLog(input instanceof Request ? input.url : input)) {
-        const signal = init?.signal ?? input?.signal;
-        if (signal?.aborted) return Promise.reject(signal.reason);
-        return Promise.resolve(new Response(null, { status: 204 }));
-      }
-      return Reflect.apply(request, this, arguments);
-    });
+    restore.push(
+      blWatchFetch((url, input, init) => {
+        if (active && isLog(url)) {
+          const signal = init?.signal ?? input?.signal;
+          if (signal?.aborted) return Promise.reject(signal.reason);
+          return Promise.resolve(new Response(null, { status: 204 }));
+        }
+      })
+    );
     restore.push(
       blWatchXHR((_xhr, method, url) => {
         if (isLog(url) && /^(get|post)$/i.test(method)) return ['GET', 'data:application/json,%7B%7D'];

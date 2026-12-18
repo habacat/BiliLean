@@ -28,3 +28,41 @@ const blWatchXHR = (() => {
     };
   };
 })();
+
+// Playback adapters can start and stop in any order. A single fetch wrapper
+// avoids restoring a stale wrapper after the other feature has been disabled.
+// An adapter may supply a response or passively watch the original promise.
+const blWatchFetch = (() => {
+  const hooks = new Set();
+  let restore;
+  return (hook) => {
+    if (!hooks.size) {
+      const descriptor = Object.getOwnPropertyDescriptor(window, 'fetch');
+      if (!descriptor?.writable || typeof descriptor.value !== 'function') return () => {};
+      const original = descriptor.value;
+      function fetch(input, init) {
+        const url = input instanceof Request ? input.url : input instanceof URL ? input.href : input;
+        const observers = [];
+        if (typeof url === 'string') {
+          for (const adapter of hooks) {
+            const handler = adapter(url, input, init);
+            if (typeof handler === 'function') observers.push(handler);
+            else if (handler) return handler;
+          }
+        }
+        const result = Reflect.apply(original, this, arguments);
+        for (const read of observers) result.then(read).catch(() => {});
+        return result;
+      }
+      Object.defineProperty(window, 'fetch', { ...descriptor, value: fetch });
+      restore = () => {
+        if (window.fetch === fetch && Object.getOwnPropertyDescriptor(window, 'fetch')?.writable)
+          Object.defineProperty(window, 'fetch', descriptor);
+      };
+    }
+    hooks.add(hook);
+    return () => {
+      if (hooks.delete(hook) && !hooks.size) restore();
+    };
+  };
+})();

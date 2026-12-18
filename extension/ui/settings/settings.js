@@ -17,7 +17,23 @@
     creation: '创作中心',
     upload: '投稿'
   };
-  const flags = ['blockGoodsFeed', 'blockGoodsComments', 'holdSpace', 'equalizer', 'downloadTools'];
+  const flags = [
+    'searchSuggestions',
+    'blockGoodsFeed',
+    'blockGoodsComments',
+    'holdSpace',
+    'equalizer',
+    'downloadTools',
+    'episodeLayout',
+    'episodeRecommendations',
+    'episodeShare',
+    'episodeChannel',
+    'previewRange',
+    'skipSponsors',
+    'episodeCommunity',
+    'segmentMarkers',
+    'segmentEditor'
+  ];
   const presets = [
     blDefaults.eqBands,
     [-4, -3, -2, -1, 1, 3, 4, 2, 0, -1],
@@ -49,6 +65,46 @@
   }
   function header() {
     for (const [id, input] of entries) input.checked = prefs.headerItems[id];
+  }
+  function segmentOptions() {
+    const { rules, types, modes, supports } = blSegmentConfig;
+    const fields = new Map();
+    const paint = () => {
+      const values = rules(prefs.segmentRules);
+      for (const [key, { color, select }] of fields) {
+        color.value = values[key].color;
+        select.value = values[key].mode;
+      }
+    };
+    for (const [key, [name, , description]] of Object.entries(types)) {
+      const row = document.createElement('div');
+      const color = document.createElement('input');
+      color.type = 'color';
+      color.setAttribute('aria-label', name + '标记颜色');
+      const label = document.createElement('label');
+      const help = document.createElement('small');
+      help.textContent = description;
+      label.append(name, help);
+      const select = document.createElement('select');
+      label.htmlFor = select.id = 'segment-' + key;
+      select.setAttribute('aria-label', name + '处理方式');
+      for (const [mode, title] of Object.entries(modes))
+        if (supports(key, 'skip') || mode === 'mark' || mode === 'off') select.add(new Option(title, mode));
+      color.onchange = select.onchange = () => {
+        const segmentRules = rules(prefs.segmentRules);
+        segmentRules[key] = { color: color.value, mode: select.value };
+        save({ segmentRules });
+      };
+      fields.set(key, { select, color });
+      row.append(color, label, select);
+      $('segment-rules').append(row);
+    }
+    $('segment-reset').onclick = () => {
+      save({ segmentRules: {} });
+      paint();
+    };
+    paint();
+    return paint;
   }
   function loadRules(rules) {
     for (const [key, value] of Object.entries(rules)) {
@@ -242,7 +298,9 @@
         if (btn.dataset.view === 'routes') players();
       };
     recommendations();
+    const paintSegments = segmentOptions();
     if (location.hash === '#recommend') document.querySelector('[data-view="recommend"]').click();
+    if (location.hash === '#segments') document.querySelector('[data-view="segments"]').click();
     Object.keys(blDefaults.headerItems).forEach((key, i) => {
       const label = document.createElement('label'),
         input = document.createElement('input');
@@ -262,6 +320,13 @@
       $(key).checked = prefs[key];
       $(key).onchange = () => save({ [key]: $(key).checked });
     }
+    const themes = document.querySelectorAll('input[name="commentTheme"]');
+    for (const radio of themes) {
+      radio.checked = radio.value === prefs.commentTheme;
+      radio.onchange = () => save({ commentTheme: radio.value });
+    }
+    $('doubleClickDelay').value = prefs.doubleClickDelay;
+    $('doubleClickDelay').onchange = () => save({ doubleClickDelay: Number($('doubleClickDelay').value) });
     $('commentFilters').value = prefs.commentFilters;
     $('save').onclick = () => {
       const commentFilters = $('commentFilters').value.trim();
@@ -319,6 +384,7 @@
         if (Object.hasOwn(blDefaults, k)) prefs[k] = blPreference(k, v.newValue);
       if (changes.theme) document.documentElement.dataset.theme = prefs.theme;
       if (changes.headerItems) header();
+      if (changes.segmentRules) paintSegments();
       if (changes.cdn) for (const [key, line] of lines) line.radio.checked = key === prefs.cdn;
       if (changes.eqBands || changes.eqPreamp) eq();
       if (changes.commentFilters) $('commentFilters').value = prefs.commentFilters;
@@ -326,6 +392,9 @@
       if (changes.mutedCreators) creators();
       if (changes.leveling) $('leveling').value = prefs.leveling;
       if (changes.holdRate) $('holdRate').value = prefs.holdRate;
+      if (changes.doubleClickDelay) $('doubleClickDelay').value = prefs.doubleClickDelay;
+      if (changes.commentTheme)
+        for (const radio of themes) radio.checked = radio.value === prefs.commentTheme;
       for (const key of flags) if (changes[key]) $(key).checked = prefs[key];
     });
   }

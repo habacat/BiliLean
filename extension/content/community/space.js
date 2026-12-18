@@ -32,15 +32,7 @@
       if (!bar && !fallback) {
         fallback = node('nav', 'bl-space-nav');
         fallback.setAttribute('aria-label', '站点导航');
-        const form = node('form');
-        form.action = 'https://search.bilibili.com/all';
-        const input = node('input');
-        input.type = 'search';
-        input.name = 'keyword';
-        input.required = true;
-        input.placeholder = '搜索视频或 UP 主';
-        input.setAttribute('aria-label', '搜索哔哩哔哩');
-        form.append(input, node('button', '', '搜索'));
+        const { form } = blNavigation.searchForm();
         fallback.append(
           link('https://www.bilibili.com/', '首页'),
           form,

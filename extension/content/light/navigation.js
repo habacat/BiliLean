@@ -3,7 +3,7 @@ const blNavigation = (() => {
   const { node, link, safeURL, videoTarget, historyItem, clock } = blCards;
   // One transient panel outside the horizontally scrolling nav. No data or
   // images are requested until the pointer settles on a trigger.
-  function previews(head, nav, entries) {
+  function previews(head, nav, entries, closeSuggestions) {
     const panel = node('section', 'bl-preview');
     panel.id = 'bl-preview';
     panel.hidden = true;
@@ -212,6 +212,7 @@ const blNavigation = (() => {
       clearTimeout(opening);
       clearTimeout(closing);
       if (active === el) return;
+      closeSuggestions();
       close();
       active = el;
       el.setAttribute('aria-expanded', 'true');
@@ -250,6 +251,9 @@ const blNavigation = (() => {
     };
     panel.onpointerleave = leave;
     panel.onfocusin = () => clearTimeout(closing);
+    head.addEventListener('input', (e) => {
+      if (e.target.matches('input[type=search]')) close();
+    });
     head.addEventListener('focusout', (e) => {
       if (active && e.relatedTarget && !panel.contains(e.relatedTarget) && e.relatedTarget !== active)
         close();
@@ -282,6 +286,52 @@ const blNavigation = (() => {
     return collection;
   }
 
+  function searchForm(history = false) {
+    const form = node('form', 'bl-search');
+    form.setAttribute('role', 'search');
+    const input = node('input');
+    input.type = 'search';
+    input.placeholder = history ? '搜索观看记录' : '搜索视频、UP 主或番剧';
+    input.setAttribute('aria-label', history ? input.placeholder : '搜索哔哩哔哩');
+    if (!history) {
+      form.action = 'https://search.bilibili.com/all';
+      input.name = 'keyword';
+      input.required = true;
+    }
+    const button = node('button', 'bl-submit');
+    button.type = 'submit';
+    button.title = history ? '查找' : '搜索';
+    button.setAttribute('aria-label', button.title);
+    form.append(input, button);
+    return { form, input };
+  }
+  const icons = {
+    dynamic: 'M12 12C5 13 4 7 7 4s6-1 5 8c-1-7 5-8 8-5s1 6-8 5c7-1 8 5 5 8s-6 1-5-8c1 7-5 8-8 5s-1-6 8-5Z',
+    popular: 'M12 2c2 6-6 7-4 12-2-1-3-3-3-5-5 9 4 15 11 12 7-3 6-10 1-15 0 3-1 4-2 5 1-4-1-7-3-9Z',
+    history: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 6v6l4 2',
+    later: 'M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4ZM10 8l6 4-6 4Z',
+    fav: 'M12 2.8l3.1 6.1 6.7 1-4.9 4.8 1.2 6.7-6.1-3.2-6.1 3.2 1.2-6.7-4.9-4.8 6.7-1Z',
+    live: 'M8 2l4 4 4-4M5 6h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2ZM8 11v3m8-3v3',
+    layout: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+    batches: 'M12 3 2 8l10 5 10-5zM2 12l10 5 10-5M2 16l10 5 10-5',
+    filter:
+      'M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0ZM17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z',
+    refresh: 'M20.5 10a8.5 8.5 0 0 0-14.8-4L3 9m0-5v5h5M3.5 14a8.5 8.5 0 0 0 14.8 4l2.7-3m0 5v-5h-5',
+    back: 'M9 5 3 11l6 6M3 11h12a6 6 0 0 1 6 6v2'
+  };
+  function icon(key) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const path = document.createElementNS(svg.namespaceURI, 'path');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    path.setAttribute('d', icons[key]);
+    svg.append(path);
+    return svg;
+  }
+  function decorateEntry(el, key) {
+    el.dataset.blNav = key;
+    el.prepend(icon(key));
+  }
   function layout(original, label) {
     const shell = node('div');
     shell.id = 'bl-home';
@@ -290,30 +340,27 @@ const blNavigation = (() => {
     brand.className = 'brand';
     brand.title = '哔哩哔哩首页';
     brand.setAttribute('aria-label', brand.title);
-    const form = node('form');
-    form.action = 'https://search.bilibili.com/all';
-    const input = node('input');
-    input.type = 'search';
-    input.name = 'keyword';
-    input.required = true;
-    input.placeholder = '搜索视频、UP 主或番剧';
-    input.setAttribute('aria-label', '搜索哔哩哔哩');
-    form.append(input, node('button', '', '搜索'));
+    const { form, input } = searchForm();
     const nav = node('nav');
     const status = node('span', 'status');
     status.setAttribute('role', 'status');
     const compact = blPage.kind === 'liveRoom' || blPage.kind === 'liveDirectory';
     if (!compact) {
-      for (const [name, url] of Object.entries({
-        动态: 'https://t.bilibili.com/',
-        热门: '/v/popular/all',
-        历史: '/history',
-        稍后再看: '/list/watchlater'
-      }))
-        nav.append(link(new URL(url, 'https://www.bilibili.com/').href, name));
+      for (const [name, url, icon] of [
+        ['动态', 'https://t.bilibili.com/', 'dynamic'],
+        ['热门', '/v/popular/all', 'popular'],
+        ['历史', '/history', 'history'],
+        ['稍后再看', '/list/watchlater', 'later']
+      ]) {
+        const entry = link(new URL(url, 'https://www.bilibili.com/').href, name);
+        decorateEntry(entry, icon);
+        nav.append(entry);
+      }
       const favorites = node('button', 'favorites', '收藏');
+      decorateEntry(favorites, 'fav');
       nav.append(favorites);
-      const collection = previews(head, nav, [...nav.children]);
+      const closeSuggestions = blSearchSuggestions(form, input);
+      const collection = previews(head, nav, [...nav.children], closeSuggestions);
       favorites.addEventListener('click', async () => {
         favorites.disabled = true;
         try {
@@ -347,6 +394,7 @@ const blNavigation = (() => {
     head.append(brand, form, nav, toggle);
     const live = link('https://live.bilibili.com/', '直播');
     live.className = 'bl-live-link';
+    if (!compact) decorateEntry(live, 'live');
     nav.prepend(live);
     return { shell, head, input, status };
   }
@@ -428,5 +476,5 @@ const blNavigation = (() => {
     if (!['watch', 'liveRoom'].includes(blPage.kind))
       blPage.settings.then((prefs) => gridKeys(shell, prefs)).catch(blReport);
   }
-  return Object.freeze({ layout, mount });
+  return Object.freeze({ layout, mount, searchForm, icon });
 })();

@@ -49,6 +49,11 @@ const start = require('./start.cjs');
       '.video-custom-interactive-layer-entry:has(.video-custom-interactive-layer-toy-badge):visible'
     );
     assert.equal(await toy.count(), 0);
+    const ads = '.left-container > .strip-ad.ad-report,.right-container .video-card-ad-small:has(.ad-report)';
+    console.log('Native strip and sidebar ads', await p.locator(ads).count());
+    assert.ok(
+      await p.locator(ads).evaluateAll((els) => els.every((el) => getComputedStyle(el).display === 'none'))
+    );
     console.log('TOY', { redirected, remote, badges });
     assert.ok(redirected > 0);
     assert.equal(remote, 0);
@@ -83,6 +88,8 @@ const start = require('./start.cjs');
       r.fulfill({
         contentType: 'text/html; charset=utf-8',
         body: `<!doctype html>
+          <div class="left-container"><div class="strip-ad ad-report"><a class="ad-report-inner">promotion</a></div><div id="commentapp">comments</div></div>
+          <div class="right-container"><div class="video-card-ad-small"><div class="ad-report">promotion</div></div><div class="video-pod">episodes</div></div>
           <div class="video-toolbar-container">
             <div class="video-toolbar-left"><button>share</button></div>
             <div class="video-toolbar-right">
@@ -101,6 +108,10 @@ const start = require('./start.cjs');
     );
     await p.goto('https://www.bilibili.com/video/BV0000000000/');
     await p.waitForSelector('html[data-bl-ads]', { state: 'attached' });
+    assert.equal(await p.locator(ads).count(), 2);
+    assert.ok(
+      await p.locator(ads).evaluateAll((els) => els.every((el) => getComputedStyle(el).display === 'none'))
+    );
     const slot = p.locator('.video-toolbar-right > :first-child');
     assert.equal(await slot.isVisible(), false);
     for (const className of [
@@ -119,6 +130,8 @@ const start = require('./start.cjs');
     }
     for (const selector of [
       '.video-toolbar-left button',
+      '.video-pod',
+      '#commentapp',
       '.toolbar-right-ai',
       '.video-complaint',
       '.video-note',
@@ -136,6 +149,7 @@ const start = require('./start.cjs');
     });
     await p.reload();
     await p.waitForSelector('html[data-bl-ready]', { state: 'attached' });
+    assert.ok(await p.locator(ads).evaluateAll((els) => els.every((el) => el.offsetWidth > 0)));
     assert.equal(await p.locator('.video-custom-interactive-layer-entry:visible').count(), 2);
     console.log('Rotating campaigns, opt-out, regular controls, notes editor and focus passed');
   } finally {

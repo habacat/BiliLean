@@ -38,6 +38,17 @@ const start = require('./start.cjs');
     assert.equal(pausedAtCanPlay, false, 'play requested before first canplay');
     await p.waitForFunction(() => document.querySelector('video').currentTime > 0);
     const video = p.locator('video');
+    const pair = async (gap, hold, full) => {
+      const b = await video.boundingBox();
+      const x = b.x + b.width / 2,
+        y = b.y + b.height / 2;
+      await p.mouse.click(x, y);
+      await p.waitForTimeout(gap);
+      await p.mouse.down({ clickCount: 2 });
+      if (hold) await p.waitForTimeout(hold);
+      await p.mouse.up({ clickCount: 2 });
+      await p.waitForFunction((expected) => !!document.fullscreenElement === expected, full);
+    };
     for (const paused of [false, true]) {
       await video.evaluate(async (v, paused) => {
         if (paused) v.pause();
@@ -53,11 +64,14 @@ const start = require('./start.cjs');
           gesture.push([e.type, Math.round(e.timeStamp), v.paused]);
         };
       });
-      for (const full of [true, false]) {
-        // Exercise presses on either side of the former 240 ms single-click timer.
-        await video.dblclick({ delay: full ? 160 : 255 });
-        await p.waitForFunction((expected) => !!document.fullscreenElement === expected, full);
-        await p.waitForTimeout(350);
+      for (const [gap, hold, full] of [
+        [160, 0, true],
+        [255, 0, false],
+        [350, 0, true],
+        [450, 150, false]
+      ]) {
+        await pair(gap, hold, full);
+        await p.waitForTimeout(550);
         assert.equal(await video.evaluate((v) => v.paused), paused);
         console.log('mouse sequence', await p.evaluate(() => gesture.splice(0)));
         assert.deepEqual(await p.evaluate(() => events.splice(0)), []);
@@ -74,6 +88,42 @@ const start = require('./start.cjs');
       }
       console.log('Double-click preserved', paused ? 'pause' : 'play', 'on entry and exit');
     }
+    const settings = ctx.serviceWorkers()[0];
+    const delay = async (doubleClickDelay) => {
+      await settings.evaluate(
+        (doubleClickDelay) => chrome.storage.local.set({ doubleClickDelay }),
+        doubleClickDelay
+      );
+      await p.waitForTimeout(80);
+    };
+    await delay(800);
+    await p.evaluate(() => (events.length = 0));
+    await pair(640, 0, true);
+    await p.waitForTimeout(840);
+    assert.deepEqual(await p.evaluate(() => events.splice(0)), []);
+    await p.keyboard.press('f');
+    await p.waitForFunction(() => !document.fullscreenElement);
+    await delay(300);
+    await video.click();
+    await p.waitForFunction(() => !document.querySelector('video').paused);
+    await p.waitForTimeout(60);
+    assert.deepEqual(await p.evaluate(() => events.splice(0)), ['play']);
+    await video.click();
+    await p.keyboard.press('f');
+    await p.waitForFunction(() => !!document.fullscreenElement);
+    await p.waitForTimeout(380);
+    assert.deepEqual(await p.evaluate(() => events.splice(0)), []);
+    await p.keyboard.press('f');
+    await p.waitForFunction(() => !document.fullscreenElement);
+    await video.click();
+    await p.evaluate(() => history.pushState({}, '', '?p=2'));
+    await p.waitForTimeout(380);
+    assert.deepEqual(await p.evaluate(() => events.splice(0)), []);
+    await video.click();
+    await settings.evaluate(() => chrome.storage.local.set({ enabled: false }));
+    await p.waitForTimeout(380);
+    assert.deepEqual(await p.evaluate(() => events.splice(0)), []);
+    console.log('Custom interval, single click, keyboard, route change and disabling passed');
   } finally {
     await ctx.close();
   }

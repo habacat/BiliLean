@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const { layout, mount } = blNavigation;
+  const { layout, mount, icon } = blNavigation;
   const { node, link, card, videos, archives, clock, safeURL } = blCards;
   const devices = new Map([
     ['web', '电脑端'],
@@ -76,9 +76,13 @@
     controls.setAttribute('role', 'group');
     controls.setAttribute('aria-label', '推荐来源');
     const next = node('button', 'refresh', '换一批');
-    const previousPage = node('button', 'feed-back', '上一批');
+    next.prepend(icon('refresh'));
+    const previousPage = node('button', 'feed-back');
+    const previousLabel = node('span', '', '上一批');
+    previousPage.append(icon('back'), previousLabel);
     previousPage.hidden = true;
     const settings = node('button', 'feed-settings', '筛选');
+    settings.prepend(icon('filter'));
     settings.title = '设置推荐筛选';
     const summary = node('div', 'feed-summary');
     const reveal = node('button', 'feed-reveal');
@@ -89,22 +93,24 @@
     notice.setAttribute('role', 'status');
     notice.hidden = true;
     const tools = node('div', 'feed-tools');
+    tools.setAttribute('role', 'group');
+    tools.setAttribute('aria-label', '推荐设置和换批');
     const layoutLabel = node('label', 'feed-layout');
-    layoutLabel.append(node('span', '', '版式'));
+    layoutLabel.title = '推荐版式';
     const view = node('select');
     view.id = 'bl-layout';
     view.setAttribute('aria-label', '推荐版式');
     for (const [key, label] of homeLayouts) view.add(new Option(label, key));
     view.value = mode;
-    layoutLabel.append(view);
+    layoutLabel.append(icon('layout'), view);
     const count = node('label', 'feed-count');
-    count.append(node('span', '', '批数'));
+    count.title = '推荐批数';
     const input = node('select');
     input.id = 'bl-batches';
     input.setAttribute('aria-label', '推荐批数');
     for (const n of [1, 2, 3]) input.add(new Option(n + ' 批', String(n)));
     input.value = String(batches);
-    count.append(input);
+    count.append(icon('batches'), input);
     const grid = node('main');
     grid.dataset.layout = mode;
     view.onchange = () => {
@@ -241,7 +247,9 @@
       indicate(key);
       grid.dataset.device = key;
       previousPage.hidden = !history.has(key);
-      previousPage.textContent = history.get(key)?.older ? '上一批' : '回到新一批';
+      previousLabel.textContent = history.get(key)?.older ? '上一批' : '回到新一批';
+      previousPage.title = previousLabel.textContent;
+      previousPage.toggleAttribute('data-forward', history.get(key)?.older === false);
       paint(batch);
     }
     async function select(key, refresh = false) {

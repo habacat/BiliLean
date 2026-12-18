@@ -32,7 +32,7 @@ html[data-bl-palette="night"]:not([data-bl-home]) :is(body,body > #app,.space-ma
 html[data-bl-palette="night"] :is(.bili-header--mini .bili-header__bar,.bili-header__bar.is-fixed,.bili-header__bar.slide-down,.bili-header--fixed .bili-header__bar,.space-navbar,.nav-bar__main,.bili-dyn-item,.bili-dyn-login-register,.bili-dyn-my-info,.bili-dyn-up-list,.bili-dyn-publishing,.bili-dyn-list-tabs,.bili-dyn-list-loading,.bili-dyn-list-empty,.bili-dyn-list__item,.history-record .main-breadcrumbs,.v-popover-content,.search-panel) {
   background-color:var(--bl-surface) !important; color:var(--bl-primary); border-color:var(--bl-border) !important;
 }
-html[data-bl-palette="night"] :is(.bili-dyn-card-video,.bili-dyn-card-pgc,.bili-dyn-content__forward,.nav-search-content,.bili-header__bar #nav-searchform,.bili-dyn-content__forw,.bili-dyn-sidebar__btn,.bili-dyn-list__item .bili-rich-text-module) {
+html[data-bl-palette="night"] :is(.bili-dyn-card-video,.bili-dyn-card-pgc,.bili-dyn-content__forward,.bili-dyn-content__forw,.bili-dyn-sidebar__btn,.bili-dyn-list__item .bili-rich-text-module) {
   background-color:var(--bl-hover) !important; border-color:var(--bl-border) !important
 }
 html[data-bl-palette="night"] :is(.bili-dyn-content__orig .bili-rich-text,.bili-dyn-content__orig .bili-rich-text__content,.bili-dyn-card-video__title,.bili-dyn-login-register__title,.bili-dyn-login-register__desc,.bili-header--mini .left-entry__title,.bili-header--mini .right-entry__item-trigger,.nav-search-input,.bili-header--mini .right-entry-text,.bili-header--mini .entry-title,.video-info-title,.video-page-card-small .title,.video-title,.bili-video-card__title,.history-record .main-title,.video-header__top .title,.bili-dyn-list__item .bili-dyn-title__text:not(.normal-vip-color)) {
@@ -45,10 +45,7 @@ html[data-bl-palette="night"] .bl-space-results .bl-note a { color:#69b3c4 }
 html[data-bl-palette="night"] .bili-dyn-item .bili-rich-text-module { background-color:transparent !important }
 html[data-bl-feed][data-bl-theme="day"] :is(body,#app) { background-color:#f1f5f8 !important }
 html[data-bl-palette="night"] .bili-dyn-item :is(.opus-text-rich-hl,.bili-rich-text__action,.bili-rich-text__content a) { color:#70b7c9 !important }
-html[data-bl-palette="night"] #bl-home input::placeholder { color:#888f96; opacity:1 }
 html[data-bl-feed] .bili-dyn-item, html[data-bl-feed] .bili-dyn-list__item { border-radius:9px }
-html[data-bl-palette="night"] #bl-home form button { color:#ccd5d8; background:#22515c }
-html[data-bl-palette="night"] #bl-home form button:hover { background:#2a626f }
 html[data-bl-palette="night"] :is(#bl-rate,#bl-home .duration) { color:#c9ccd0; background:#090a0cdd }
 html[data-bl-palette="night"][data-bl-space] .space-header { background:#121518 !important }
 html[data-bl-palette="night"][data-bl-space] .space-header :is(.nickname,.signature,.sign) { color:#c3c6ca !important }

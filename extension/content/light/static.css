@@ -27,20 +27,49 @@ html[data-bl-home] body { margin:0; background:var(--bl-bg); }
   content:''; width:100%; height:100%; background:currentColor;
   mask:var(--bl-wordmark) center / contain no-repeat;
 }
-#bl-home nav { gap:clamp(12px,1.6vw,30px); margin-left:auto; white-space:nowrap }
-#bl-home nav a:last-child { font-size:14px; color:var(--bl-mute); border-left:1px solid var(--bl-line); padding-left:20px }
+#bl-home nav { gap:0; white-space:nowrap }
+#bl-home nav [data-bl-nav] {
+  flex:none; display:flex; align-items:center; justify-content:center; flex-direction:column;
+  min-width:50px; height:43px; gap:3px; padding:0 5px; font:13px/18px var(--bl-font);
+  color:var(--bl-ink); background:none; border:0;
+}
+#bl-home nav [data-bl-nav] svg {
+  width:21px; height:21px; fill:none; stroke:currentColor; stroke-width:1.9;
+  stroke-linecap:round; stroke-linejoin:round; pointer-events:none;
+}
+#bl-home nav [data-bl-nav]:is(:hover,:focus-visible,[aria-expanded=true]) { color:var(--bl-signal) }
+#bl-home nav [data-bl-nav]:focus-visible { outline:2px solid currentColor; outline-offset:-2px }
+#bl-home nav [data-bl-nav] + a:last-child { margin-left:12px }
+@media(max-width:389px) {
+  #bl-home nav [data-bl-nav] { min-width:40px; padding-inline:3px; font-size:12px }
+  #bl-home nav [data-bl-nav] + a:last-child { margin-left:6px; padding-left:8px; font-size:12px }
+}
+html[data-bl-hide-nav~="dynamic"] #bl-home nav [data-bl-nav=dynamic],
+html[data-bl-hide-nav~="history"] #bl-home nav [data-bl-nav=history],
+html[data-bl-hide-nav~="fav"] #bl-home nav [data-bl-nav=fav] { display:none }
+#bl-home nav a:last-child { font-size:14px; color:var(--bl-mute); padding-left:8px }
 html[data-bl-hide-nav~="live"] #bl-home:not(.bl-live) .bl-live-link { display:none }
-#bl-home form { flex:1; max-width:520px; min-width:190px }
-#bl-home input, #bl-home button {
+#bl-home form { flex:1; max-width:500px; min-width:190px }
+#bl-home header > form { margin-inline:auto; position:relative }
+#bl-home .bl-suggestions {
+  position:absolute; inset:calc(100% + 6px) -1px auto; z-index:9; margin:0;
+  max-height:min(390px,calc(100dvh - 146px)); padding:5px; overflow-y:auto; overscroll-behavior:contain;
+  background:var(--bl-paper); color:var(--bl-ink); border:1px solid var(--bl-line);
+  border-radius:5px; box-shadow:0 8px 22px #0002; scrollbar-width:thin;
+}
+#bl-home .bl-suggestions [role=option] {
+  font:14px/36px var(--bl-font); padding:0 9px; cursor:pointer; border-radius:3px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:left;
+}
+#bl-home .bl-suggestions [role=option]:hover { background:var(--bl-subtle) }
+#bl-home .bl-suggestions [role=option][aria-selected=true] { background:var(--bl-active); color:var(--bl-ink) }
+#bl-home .bl-suggestions mark { background:none; color:var(--bl-signal); font-weight:600 }
+#bl-home input:where(:not(.bl-search input)), #bl-home button:where(:not(.bl-submit)) {
   font:inherit; background:var(--bl-paper); color:var(--bl-ink); border:1px solid var(--bl-line);
   padding:0 16px; height:40px; border-radius:8px;
 }
-#bl-home input { border-radius:9px 0 0 9px; min-width:0; flex:1; border-right:0 }
+#bl-home input { min-width:0; flex:1 }
 #bl-home button { cursor:pointer; white-space:nowrap }
-#bl-home form button { border:0; border-radius:0 9px 9px 0; background:#007a92; color:white; padding:0 22px }
-#bl-home nav .favorites { border:0; padding:0; height:auto; background:none }
-#bl-home nav .favorites:hover { color:var(--bl-accent) }
-#bl-home form button:hover { background:#006779 }
 #bl-home .bar { gap:12px; margin:25px 0 19px }
 #bl-home h1 { font-size:21px; margin:0 auto 0 0; white-space:nowrap }
 #bl-home .status { font-size:14px; color:var(--bl-mute) }
@@ -76,7 +105,6 @@ html[data-bl-hide-nav~="live"] #bl-home:not(.bl-live) .bl-live-link { display:no
   #bl-home .status { order:3; width:100% }
   #bl-home .status:empty { display:none }
   #bl-home .bar { flex-wrap:wrap }
-  #bl-home form button { padding:0 12px }
 }
 #bl-home .sorts, #bl-home .pages, #bl-home .extras {
   display:flex; flex-wrap:wrap; gap:10px 22px; align-items:center;
@@ -120,7 +148,7 @@ html[data-bl-hide-nav~="live"] #bl-home:not(.bl-live) .bl-live-link { display:no
 #bl-home.history-view .pages:has(button[hidden]) { display:none }
 @media (max-width:1060px) {
   #bl-home header { flex-wrap:wrap; gap:14px }
-  #bl-home nav { width:100%; order:4; overflow-x:auto; padding-bottom:4px; gap:20px }
+  #bl-home nav { width:100%; order:4; overflow-x:auto; padding-bottom:4px; gap:0 }
   #bl-home form { margin-left:auto }
 }
 @media (max-width:540px) {
@@ -194,27 +222,48 @@ html[data-bl-hide-nav~="live"] #bl-home:not(.bl-live) .bl-live-link { display:no
 #bl-home .recommend-bar h1 { margin:0 }
 #bl-home .device-switch { display:flex; flex-wrap:wrap; gap:3px; align-items:center }
 #bl-home .device-switch button {
-  background:transparent; border:1px solid transparent; padding:0 10px; height:30px;
+  background:transparent; border:0; padding:0 10px; height:32px;
   border-radius:4px; font-size:14px; color:var(--bl-mute);
 }
 #bl-home .device-switch button:hover { color:var(--bl-accent); background:var(--bl-paper) }
 #bl-home .device-switch button[aria-pressed=true] {
-  background:var(--bl-active); color:var(--bl-signal); border-color:var(--bl-edge); font-weight:600
+  background:var(--bl-active); color:var(--bl-signal); font-weight:600
 }
-#bl-home .feed-tools, #bl-home .feed-tools label {
-  display:flex; align-items:center; gap:7px; white-space:nowrap; font-size:13px; color:var(--bl-mute)
-}
-#bl-home .feed-tools { margin-left:auto; gap:15px }
-#bl-home .feed-tools select, #bl-home .duration-filter {
+#bl-home .duration-filter {
   cursor:pointer; color:var(--bl-ink); background:var(--bl-paper); border:1px solid var(--bl-line);
   font-size:14px; height:32px; padding-inline:8px 4px; border-radius:4px;
 }
-#bl-home .feed-tools select:hover,#bl-home .duration-filter:hover { border-color:var(--bl-accent) }
+#bl-home .duration-filter:hover { border-color:var(--bl-accent) }
 #bl-home .duration-filter:not(:has(option:first-child:checked)) { color:var(--bl-signal); border-color:var(--bl-signal) }
-#bl-home .feed-tools { flex-wrap:wrap; justify-content:flex-end; gap:8px 12px }
-#bl-home .feed-tools button { flex:none; height:32px; padding:0 11px; font-size:14px }
-#bl-home .feed-tools :is(.feed-back,.feed-settings) { border-color:transparent; background:none; color:var(--bl-mute); padding-inline:3px }
-#bl-home .feed-tools button:hover,#bl-home .feed-tools button[aria-pressed=true] { color:var(--bl-signal) }
+#bl-home .feed-tools {
+  --tool-pad:9px; --tool-icon:17px; --tool-gap:6px;
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end;
+  margin-left:auto; gap:4px; font:14px/20px var(--bl-font);
+}
+#bl-home .feed-tools :is(label,button):not([hidden]) {
+  position:relative; display:inline-flex; align-items:center; gap:var(--tool-gap);
+  height:34px; border:0; background:none; color:var(--bl-ink);
+  padding:0 var(--tool-pad); font:inherit; white-space:nowrap; cursor:pointer;
+}
+#bl-home .feed-tools svg {
+  width:var(--tool-icon); height:var(--tool-icon); flex:none; fill:none; stroke:currentColor;
+  stroke-width:1.85; stroke-linecap:round; stroke-linejoin:round; pointer-events:none;
+}
+#bl-home .feed-tools label:not([hidden]) { padding:0; border-radius:3px }
+#bl-home .feed-tools label svg { position:absolute; left:var(--tool-pad) }
+#bl-home .feed-tools label::after {
+  content:""; position:absolute; right:calc(var(--tool-pad) + 2px); width:6px; height:6px;
+  border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:translateY(-2px) rotate(45deg);
+  pointer-events:none;
+}
+#bl-home .feed-tools select {
+  appearance:none; cursor:pointer; font:inherit; color:inherit; background:none; border:0; height:100%;
+  padding:0 calc(var(--tool-pad) + 17px) 0 calc(var(--tool-pad) + var(--tool-icon) + var(--tool-gap));
+}
+#bl-home .feed-tools option { color:var(--bl-ink); background:var(--bl-paper) }
+#bl-home .feed-tools :is(label,button:enabled):hover { color:var(--bl-signal); background:var(--bl-paper) }
+#bl-home .feed-tools button[aria-pressed=true] { color:var(--bl-signal); background:var(--bl-active) }
+#bl-home .feed-tools .refresh:disabled { cursor:wait }
 #bl-home .feed-summary:not([hidden]) {
   display:flex; align-items:center; flex-wrap:wrap; gap:4px 14px; color:var(--bl-mute); font-size:13px;
   margin:-5px 0 15px; font-variant-numeric:tabular-nums;
@@ -231,22 +280,31 @@ html[data-bl-hide-nav~="live"] #bl-home:not(.bl-live) .bl-live-link { display:no
 #bl-home main > article > a:focus-visible { outline:none }
 #bl-home .recommend-bar .status { flex-basis:100%; font-size:13px }
 #bl-home .recommend-bar .status:empty { display:none }
-@media(max-width:960px) {
+@media(max-width:1020px) {
   #bl-home .recommend-bar { gap:10px }
   #bl-home .recommend-bar .device-switch { order:3; width:100% }
   #bl-home .device-switch button { padding:0 6px; font-size:13px }
   #bl-home .recommend-bar .status { order:4 }
 }
-@media(max-width:540px) {
-  #bl-home .feed-tools { gap:6px }
-  #bl-home .feed-tools label span { display:none }
-  #bl-home .feed-tools select,#bl-home .feed-tools .refresh { font-size:13px; padding-inline:6px }
+@media(max-width:640px) {
+  #bl-home .feed-tools { --tool-pad:5px; --tool-gap:4px; --tool-icon:15px; gap:2px; font-size:13px }
   html[data-bl-theme] #bl-home .recommend-bar h1 { font-size:16px }
 }
-@media(max-width:460px) {
-  #bl-home .recommend-bar .feed-tools { margin-left:0; width:100%; justify-content:flex-start }
-  #bl-home .feed-tools button { font-size:13px }
-  #bl-home .feed-tools .refresh { margin-left:auto }
+@media(max-width:520px) {
+  #bl-home .recommend-bar .device-switch { order:0; width:auto; flex:1; justify-content:space-between; gap:1px }
+  #bl-home .recommend-bar .feed-tools { width:100%; justify-content:space-between }
+  #bl-home .feed-tools .feed-back span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+  #bl-home .feed-tools .feed-back:not([hidden]) { justify-content:center; width:30px }
+  #bl-home .feed-tools .feed-back[data-forward] svg { transform:scaleX(-1) }
+}
+@media(max-width:420px) {
+  #bl-home .recommend-bar h1 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+  #bl-home .device-switch button { padding-inline:4px }
+  #bl-home .feed-tools { --tool-pad:4px }
+}
+@media(max-width:360px) {
+  #bl-home .feed-tools label svg { display:none }
+  #bl-home .feed-tools select { padding-left:var(--tool-pad) }
 }
 
 /* Bilibili's native .big-logo__logo wordmark. Keep the vector local to static

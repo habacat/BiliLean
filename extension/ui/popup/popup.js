@@ -13,6 +13,7 @@ function paint(state) {
   document.documentElement.dataset.theme = theme;
   for (const radio of document.querySelectorAll('input[name=theme]')) radio.checked = radio.value === theme;
   for (const box of boxes) box.checked = Boolean(current[box.id]);
+  document.querySelector('#avatars').checked = current.avatars ?? current.commentTheme === 'forum';
   const livePlayer = document.querySelector('#livePlayer');
   livePlayer.checked = current.live && (current.livePlayer || current.fixed);
   livePlayer.disabled = !current.live || current.fixed;
@@ -62,9 +63,13 @@ async function save(patch, restore = false) {
           : '已关闭固定界面，请刷新页面'
         : patch.theme
           ? '外观已切换'
-          : 'fullscreenProgress' in patch || 'fullscreenHeatmap' in patch
-            ? '全屏设置已生效'
-            : '已保存，请刷新 B 站页面';
+          : 'skipSponsors' in patch
+            ? '片段设置已生效'
+            : 'avatars' in patch
+              ? '评论头像设置已生效'
+              : 'fullscreenProgress' in patch || 'fullscreenHeatmap' in patch
+                ? '全屏设置已生效'
+                : '已保存，请刷新 B 站页面';
   } catch {
     if (synced) await blSyncRules(before).catch(() => {});
     paint(before || current);
@@ -85,6 +90,8 @@ chrome.storage.onChanged.addListener((changes, area) => {
     if (changes[key]) patch[key] = changes[key].newValue ?? blDefaults[key];
   if (Object.keys(patch).length) paint({ ...current, ...patch });
 });
+document.querySelector('#segment-options').onclick = () =>
+  chrome.tabs.create({ url: chrome.runtime.getURL(chrome.runtime.getManifest().options_page) + '#segments' });
 document.querySelector('#more').onclick = async () => {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   const url = chrome.runtime.getURL(chrome.runtime.getManifest().options_page);

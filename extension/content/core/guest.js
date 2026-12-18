@@ -1,7 +1,35 @@
-// The native MiniLogin panel is mounted directly below body. Watch only this
-// boundary, never comment trees, player frames or form contents.
+// Observe the native MiniLogin mount and the player's notice container only.
 (() => {
   'use strict';
+  // Some player versions have no dedicated trial CTA. Require both the HD
+  // offer and a login/trial action. Re-evaluate recycled rows on text changes.
+  function watchOffers(signal) {
+    let wrap;
+    function mark() {
+      for (const row of wrap.querySelectorAll('.bpx-player-toast-row')) {
+        const item = row.querySelector(':scope > .bpx-player-toast-item');
+        const text = item?.querySelector('.bpx-player-toast-text')?.textContent.replace(/\s/g, '') || '';
+        const action = item?.querySelector(':scope > .bpx-player-toast-confirm')?.textContent || '';
+        row.toggleAttribute(
+          'data-bl-hd-offer',
+          /登录/.test(text) && /高清|高画质|更高[清画]/.test(text) && /登录|试看|体验/.test(action)
+        );
+      }
+    }
+    const observer = new MutationObserver(mark);
+    function bind() {
+      const next = document.querySelector('.bpx-player-video-area .bpx-player-toast-wrap');
+      if (!next || next === wrap) return;
+      observer.disconnect();
+      wrap = next;
+      mark();
+      observer.observe(wrap, { childList: true, subtree: true, characterData: true });
+    }
+    for (const event of ['loadedmetadata', 'playing'])
+      document.addEventListener(event, bind, { capture: true, signal });
+    signal.addEventListener('abort', () => observer.disconnect(), { once: true });
+    bind();
+  }
   blPage.startup
     .then(async () => {
       const html = document.documentElement;
@@ -26,6 +54,11 @@
       });
       await blPage.ready;
       if (signal.aborted || !document.body) return;
+      if (
+        html.hasAttribute('data-bl-video') &&
+        (html.hasAttribute('data-bl-ads') || html.hasAttribute('data-bl-episode'))
+      )
+        watchOffers(signal);
       const pending = new Map();
       function handle(panel) {
         if (!panel.matches(mask) || !panel.isConnected || pending.has(panel)) return;

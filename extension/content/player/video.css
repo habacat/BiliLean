@@ -5,7 +5,18 @@
   font-variant-numeric:tabular-nums;
 }
 
-/* Keep Bilibili's responsive video sizing and native controls. */
+/* These two rotating slots can link directly to an advertiser instead of cm. */
+html[data-bl-video][data-bl-ads] :is(
+  .left-container > .strip-ad.ad-report,
+  .right-container .video-card-ad-small:has(.ad-report)
+) { display:none !important }
+
+/* Only the optional HD trial invitation. Sibling playback notices,
+   quality selection, guest playback and the login flow stay native. */
+html[data-bl-video][data-bl-ads] .bpx-player-toast-wrap .bpx-player-toast-row:is([data-bl-hd-offer],:has(> .bpx-player-toast-item > .bpx-player-toast-confirm > .bpx-player-toast-confirm-login)) {
+  display:none !important;
+}
+
 html[data-bl-video] .video-info-container {
   padding:10px 0 !important; min-height:max(72px,var(--bl-head-size,0px)); height:auto !important;
   box-sizing:border-box; display:flex; flex-direction:column; justify-content:center;
@@ -132,10 +143,59 @@ html[data-bl-no-faces] :is(#commentapp,#comment) .reply-item .user-face { displa
 html[data-bl-video] #commentapp { scroll-margin-top:78px; container-type:inline-size; container-name:bl-comments }
 html[data-bl-video] bili-comments {
   --bl-rail:110px; --bl-inset:13px;
-  --bili-comments-font-size-content:15px; --bili-comments-line-height-content:1.5;
+  --bl-comment-size:15px; --bili-comments-font-size-content:var(--bl-comment-size); --bili-comments-line-height-content:1.5;
 }
 @container bl-comments (max-width:650px) {
   html[data-bl-video] bili-comments { --bl-rail:0px; --bl-inset:10px }
+}
+/* Local fallback for Windows machines without a bilingual monospace face.
+   JetBrains Mono advances 0.6em. Fit each ASCII glyph into half a Han cell. */
+@font-face {
+  font-family:"BiliLean Forum Mono"; src:local("JetBrains Mono NL Regular"),local("JetBrains Mono Regular");
+  unicode-range:U+0020-007E; size-adjust:83.333333%;
+}
+@font-face {
+  font-family:"BiliLean Forum Mono"; src:local("JetBrains Mono NL Bold"),local("JetBrains Mono Bold");
+  unicode-range:U+0020-007E; size-adjust:83.333333%; font-weight:700;
+}
+@font-face {
+  font-family:"BiliLean Forum Mono"; src:local("Noto Sans SC"); font-weight:100 900;
+  unicode-range:U+2E80-9FFF,U+F900-FAFF,U+FF01-FF60,U+FFE0-FFE6;
+}
+html[data-bl-comment-theme=forum] :is(bili-comments,.fixed-comments) {
+  --bl-forum-ink:#202425; --bl-forum-dim:var(--bl-soft); --bl-forum-link:var(--bl-signal);
+  --bl-font:"Sarasa Mono SC","Maple Mono CN","Noto Sans Mono CJK SC","BiliLean Forum Mono",SimHei,NSimSun,"MS Gothic",monospace;
+  --bl-mono:var(--bl-font);
+  font-kerning:none; font-variant-ligatures:none; letter-spacing:0; word-spacing:0;
+  text-autospace:no-autospace; text-spacing-trim:space-all;
+  --bl-forum-size:var(--bl-comment-size); --bl-forum-line:23px;
+  --bl-forum-gap:16px; --bl-forum-top:18px; --bl-forum-scale:1;
+  --bl-inset:10px; --bl-post-indent:94px; --bl-reply-indent:50px; --bl-quote-inset:24px;
+  --bili-comments-line-height-content:var(--bl-forum-line);
+}
+html[data-bl-comment-theme=forum][data-bl-palette=night] :is(bili-comments,.fixed-comments) {
+  --bl-forum-ink:var(--bl-ink);
+}
+html[data-bl-comment-theme=forum] :is(.fixed-primary,.fixed-watch) { container:bl-comments / inline-size }
+@container bl-comments (max-width:490px) {
+  html[data-bl-comment-theme=forum] :is(bili-comments,.fixed-comments) {
+    --bl-forum-gap:12px; --bl-forum-top:14px; --bl-forum-scale:.8;
+    --bl-post-indent:62px; --bl-reply-indent:38px; --bl-quote-inset:17px;
+  }
+}
+@container bl-comments (max-width:360px) {
+  html[data-bl-comment-theme=forum] :is(bili-comments,.fixed-comments) {
+    --bl-forum-gap:10px; --bl-forum-scale:.7; --bl-post-indent:52px;
+  }
+}
+html[data-bl-comment-theme=compact] bili-comments {
+  --bl-post-indent:calc(var(--bl-inset) + 34px); --bili-comments-font-size-content:14px;
+}
+html[data-bl-comment-theme=reading] bili-comments {
+  --bl-author-indent:44px; --bili-comments-font-size-content:17px; --bili-comments-line-height-content:1.9;
+}
+html[data-bl-video][data-bl-no-faces] bili-comments {
+  --bl-post-indent:var(--bl-inset); --bl-author-indent:0px; --bl-reply-indent:0px;
 }
 @media(max-width:1250px) { html[data-bl-video] .bl-jump code { display:none } }
 @media(max-width:1100px) { html[data-bl-video] .bl-jump { display:none } }
@@ -279,9 +339,7 @@ html[data-bl-video] .mini-header .right-entry { min-width:clamp(190px,20vw,300px
 html:not([data-bl-hide-nav~="upload"]) .bl-early-nav { padding-right:106px }
 @media(max-width:1000px){.bl-early-nav{display:none}}
 html[data-bl-video] .fixed-header .mini-header .center-search-container { anchor-name:--bl-search; height:40px }
-.bl-early-search { position:fixed; z-index:2002; position-anchor:--bl-search; position-visibility:anchors-visible; left:anchor(left); width:anchor-size(width); top:anchor(top); display:flex; background:var(--bl-hover,#f5f6f7); border:1px solid var(--bl-edge); border-radius:4px; height:38px; align-items:center; }
-.bl-early-search input { min-width:0; flex:1; padding:0 12px; color:var(--bl-ink); background:none; border:0; font-size:14px }
-.bl-early-search button { font-size:13px; padding:0 14px; border:none; color:var(--bl-signal); background:none; cursor:pointer }
+.bl-early-search { position:fixed; z-index:2002; position-anchor:--bl-search; position-visibility:anchors-visible; left:anchor(center); transform:translateX(-50%); width:anchor-size(width); max-width:500px; top:anchor(top) }
 @media(max-width:1000px) {
   html[data-bl-video] .mini-header .right-entry { min-width:0 }
   html[data-bl-video] .mini-header .left-entry > li:not(:first-child) { display:none !important }

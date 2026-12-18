@@ -188,17 +188,25 @@ const blCards = (() => {
     };
   }
 
+  function searchText(value) {
+    if (typeof value !== 'string') return '';
+    return value
+      .replace(/<\/?em\b[^>]*>/gi, '')
+      .replace(/&amp;/g, '&')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .trim();
+  }
+
   function searchCards(rows) {
     const cards = new Map();
     if (!Array.isArray(rows)) return cards;
     for (const v of rows) {
       if (v?.type !== 'video' || v.is_ad || v.ad_info || v.business_info || !/^BV[\w]+$/.test(v.bvid))
         continue;
-      const title = String(v.title || '')
-        .replace(/<\/?em\b[^>]*>/gi, '')
-        .replace(/&amp;/g, '&')
-        .replace(/&lt;/g, '<')
-        .replace(/&gt;/g, '>');
+      const title = searchText(v.title);
       if (!title) continue;
       const path = '/video/' + v.bvid;
       const time = /^(\d{1,5}):([0-5]?\d)$/.exec(v.duration);
@@ -262,6 +270,7 @@ const blCards = (() => {
     card,
     clock,
     historyItem,
+    searchText,
     searchCards,
     archives
   });

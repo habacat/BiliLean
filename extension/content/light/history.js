@@ -6,13 +6,9 @@
     const original = '/history?bl_original=1';
     const { shell, head, status } = layout(original, '原版历史');
     const bar = node('div', 'bar history-bar');
-    const filter = node('form', 'history-filter');
-    const field = node('input');
-    field.type = 'search';
-    field.placeholder = '搜索观看记录';
+    const { form: filter, input: field } = blNavigation.searchForm(true);
+    filter.classList.add('history-filter');
     field.maxLength = 100;
-    field.setAttribute('aria-label', '搜索观看记录');
-    filter.append(field, node('button', '', '查找'));
     bar.append(node('h1', '', '历史记录'), filter);
     const tools = node('div', 'sorts');
     const grid = node('main');

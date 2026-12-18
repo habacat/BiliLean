@@ -36,6 +36,15 @@ class PackageTests(unittest.TestCase):
         self.assertIn("rules/clean-links.json", files)
         self.assertNotIn("_metadata", files)
 
+    def test_no_decorative_left_bars(self):
+        for name, content in self.files().items():
+            if name.endswith((".css", ".js", ".html")):
+                with self.subTest(name=name):
+                    self.assertNotRegex(content.decode("utf8"), (
+                        r"(?i)(?:border-(?:left|inline-start)(?:-width)?\s*:\s*[1-9]"
+                        r"|inset\s+[1-9][\d.]*px\s+0(?:px)?\s+(?:[a-z#]|0\s))"
+                    ))
+
     def test_fixed_routes(self):
         rules = []
         for group in self.manifest["declarative_net_request"]["rule_resources"]:
@@ -169,6 +178,10 @@ class PackageTests(unittest.TestCase):
 
     def test_media_dependencies(self):
         for module, before in (("content/main/cdn.js", "content/main/xhr.js"),
+                               ("content/light/navigation.js", "content/light/suggestions.js"),
+                               ("content/light/search.js", "content/light/search-media.js"),
+                               ("content/player/segment-editor.js", "shared/segments.js"),
+                               ("content/player/segments.js", "content/player/segment-timeline.js"),
                                ("content/player/player.js", "content/player/download.js")):
             scripts = next(g["js"] for g in self.manifest["content_scripts"] if module in g.get("js", []))
             index = scripts.index(before)

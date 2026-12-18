@@ -10,6 +10,7 @@
 <nav aria-label="设置分类">
 <button data-view="routes" aria-current="page">播放线路</button>
 <button data-view="sound">播放与音效</button>
+<button data-view="segments">片段标记与跳过</button>
 <button data-view="header">顶栏入口</button>
 <button data-view="recommend">推荐筛选</button>
 <button data-view="filters">评论与动态</button>
@@ -24,6 +25,21 @@
 </section>
 <section id="sound" hidden>
 <h1>播放与音效</h1>
+<label>番剧和影视使用普通视频布局<input type="checkbox" id="episodeLayout"></label>
+<p>左侧播放，右侧选集。仍可用播放器的宽屏按钮切换布局。</p>
+<fieldset class="episode-options">
+<legend>番剧和影视页显示</legend>
+<label><input type="checkbox" id="episodeRecommendations">相关推荐</label>
+<label><input type="checkbox" id="episodeShare">分享按钮</label>
+<label><input type="checkbox" id="episodeChannel">频道入口</label>
+</fieldset>
+<label>在进度条上标出试看范围<input type="checkbox" id="previewRange"></label>
+<p>锁形图标标出试看终点，斜纹表示当前无法播放的部分。</p>
+<label>双击全屏识别间隔<select id="doubleClickDelay">
+<option value="300">300 毫秒</option><option value="400">400 毫秒</option><option value="500">500 毫秒</option>
+<option value="650">650 毫秒</option><option value="800">800 毫秒</option>
+</select></label>
+<p>双击较慢时可以调长。单击画面会等这段时间，点击播放按钮仍立即响应。</p>
 <div class="row"><label>长按空格加速<input type="checkbox" id="holdSpace"></label>
 <select aria-label="长按空格目标倍速" id="holdRate"></select></div>
 <p>播放中按住 0.3 秒加速，松开恢复原速。轻按仍可暂停。</p>
@@ -38,9 +54,22 @@
 <div id="bands"></div>
 <div class="pre"><span>前级增益</span><input id="eqPreamp" type="range" min="-12" max="12" step="1" aria-label="前级增益"><output id="gain"></output><button id="flat">重置音效</button></div>
 </section>
+<section id="segments" hidden>
+<div class="title"><h1>片段标记与跳过</h1><button id="segment-reset">恢复分类默认值</button></div>
+<label>启用片段标记与跳过<input type="checkbox" id="skipSponsors"></label>
+<label>在进度条上显示彩色标记<input type="checkbox" id="segmentMarkers"></label>
+<label>番剧和影视也使用社区片段<input type="checkbox" id="episodeCommunity"></label>
+<label>允许在播放器里标记片段并投稿<input type="checkbox" id="segmentEditor"></label>
+<p>使用 BV 号的哈希前缀查询 ReBSB。番剧和影视还会显示 B 站提供的片头片尾。试看时只处理可播放范围内的片段，不能投稿。</p>
+<div id="segment-rules"></div>
+<p>点击色块可换颜色。“自动跳过一次”允许拖回去重看。社区的静音建议和精彩时刻只作标记，不改变音量或播放位置。</p>
+<p>在播放器的“片段”中可查看时间、标记和预览。只有确认投稿后才会向 bsb.prts.cc 发送完整 BV 号、CID、视频时长、分类、时间范围、扩展版本和本机随机生成的贡献者 ID。</p>
+</section>
 <section id="header" hidden>
 <div class="title"><h1>顶栏入口</h1><button id="defaults">恢复精简布局</button></div>
 <p>选择原站顶栏显示的入口。首页、搜索和账号始终保留，窄窗口下自动收起部分入口。</p>
+<label>搜索联想<input type="checkbox" id="searchSuggestions"></label>
+<p>在轻映首页等页面输入搜索词时，向 B 站查询建议。查询不带账号 Cookie，轻映不保存输入内容。</p>
 <h2>左侧导航</h2><div class="switches" id="left"></div>
 <h2>账号与投稿</h2><div class="switches" id="right"></div>
 </section>
@@ -71,6 +100,14 @@
 </section>
 <section id="filters" hidden>
 <h1>评论与动态</h1>
+<fieldset class="comment-themes">
+<legend>视频评论样式</legend>
+<label><span class="sample standard" aria-hidden="true"></span><input type="radio" name="commentTheme" value="standard">标准分栏</label>
+<label><span class="sample forum" aria-hidden="true"></span><input type="radio" name="commentTheme" value="forum">怀旧论坛</label>
+<label><span class="sample compact" aria-hidden="true"></span><input type="radio" name="commentTheme" value="compact">紧凑列表</label>
+<label><span class="sample reading" aria-hidden="true"></span><input type="radio" name="commentTheme" value="reading">舒展阅读</label>
+</fieldset>
+<p>普通视频和番剧、影视页立即生效。怀旧论坛默认显示方头像。在扩展面板手动设置“加载评论头像”后，所有样式都沿用你的选择。</p>
 <label>屏蔽带货评论<input type="checkbox" id="blockGoodsComments"></label>
 <label>屏蔽带货动态和相关转发<input type="checkbox" id="blockGoodsFeed"></label>
 <p>根据商品卡片、商品标记和推广链接判断。关闭开关可恢复显示。</p>
@@ -82,6 +119,7 @@
 </div>
 </main>
 <script src="../../shared/settings.js"></script>
+<script src="../../shared/segments.js"></script>
 <script src="../../shared/filters.js"></script>
 <script src="../../shared/recommendations.js"></script>
 <script src="../../shared/sources.js"></script>

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>轻映页面对照</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--mint:#7ce0d7;--muted:#a5afb6;--edge:#30383e}
+body{margin:0;background:#101417;color:#edf1f2;font:14px/1.55 "Microsoft YaHei UI",system-ui,sans-serif}
+header,footer,.line,.tools,figcaption,.swap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--edge);padding:17px 2.5vw;gap:16px;background:#151a1e}
+header b{display:flex;gap:9px;align-items:center;font-size:18px}svg{width:26px;height:26px;fill:var(--mint)}
+small,footer,.meta,output{font-size:13px;color:var(--muted)}
+header small,footer a,.tools{margin-left:auto}
+main{margin:23px 2.5vw}h1{font-size:clamp(18px,1.65vw,26px);margin:0;font-weight:600}
+a{color:var(--mint);text-decoration:none}a:hover{text-decoration:underline}
+button,select{font:inherit;padding:7px 12px;color:#eaf0f2;border:1px solid #3d484f;background:#1b2227;border-radius:6px;cursor:pointer;max-width:100%}
+button:hover,select:hover{border-color:var(--mint)}
+:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+button[aria-pressed="true"]{color:var(--mint);background:#1c3536;border-color:#39635e}
+button:disabled,select:disabled{opacity:.45;cursor:default}
+.line{margin:0 0 16px;gap:10px}
+#picker{min-width:min(310px,100%);max-width:100%}#counter{margin:0 5px;font-variant-numeric:tabular-nums}
+.tools{gap:6px}.meta{margin:6px 0 18px}
+#pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+#pair.single{grid-template-columns:minmax(0,1fr)}
+figure{margin:0;min-width:0}figcaption{margin:0 0 9px;color:#cbd4d8}figcaption b{color:white;font-size:15px}figcaption a{margin-left:auto}
+.frame{background:#0b0e10;border:1px solid var(--edge);border-radius:6px;overflow:hidden;position:relative;display:block}
+img{display:block;max-width:100%;height:auto;margin:auto}
+.frame img{max-height:76vh;object-fit:contain}.frame:hover{border-color:#5da9a8}
+#overlay{max-width:100%;margin:auto}#overlay .frame{user-select:none;cursor:ew-resize;touch-action:pan-y}
+#overlay .frame img{width:100%;max-height:none}
+#overlay img:first-child{position:absolute;inset:0;height:100%;clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#bar{position:absolute;left:var(--split);top:0;bottom:0;width:2px;background:var(--mint);box-shadow:0 0 5px #0009;transform:translateX(-1px)}
+#bar:before{content:"‹  ›";position:absolute;top:48%;left:50%;transform:translate(-50%,-50%);background:var(--mint);padding:5px 8px;color:#0b2927;white-space:pre;border-radius:5px;font:bold 16px/1.3 system-ui}
+.swap{margin:14px auto;justify-content:center}.swap input{flex:1;min-width:75px;max-width:570px;accent-color:var(--mint);cursor:ew-resize}
+footer{border-top:1px solid var(--edge);margin-top:22px;padding:16px 0;gap:5px 12px}
+[hidden]{display:none!important}
+@media(max-width:920px){.tools{margin-left:0}#pair{grid-template-columns:minmax(0,1fr)}header small,footer a{margin-left:0}main{margin:15px 3vw}header{padding:12px 3vw}}
+</style>
+</head>
+<body>
+<header><b><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 4h9v20H2zm12 0 13 10-13 10z"/></svg>轻映</b><span>页面对照</span><small id="summary"></small></header>
+<main>
+<div class="line">
+  <select id="picker" aria-label="选择页面"></select><output id="counter"></output>
+  <button id="prev" title="上一页（←）">←</button><button id="next" title="下一页（→）">→</button>
+  <div class="tools"><select id="baseline" aria-label="选择对照版本"></select>
+  <button id="both">并排</button><button id="wipe">滑动对比</button><button id="single">只看新版</button></div>
+</div>
+<h1 id="title"></h1>
+<p class="meta" id="meta"></p>
+<div id="pair"></div>
+<section id="overlay" hidden>
+  <div class="frame" id="scene"><img id="old" draggable="false"><img id="new" draggable="false"><span id="bar"></span></div>
+  <div class="swap"><a id="left" target="_blank" rel="noopener"></a><input id="range" type="range" min="0" max="100" value="50" aria-label="左右对照分界"><a id="right" target="_blank" rel="noopener"></a></div>
+</section>
+<footer>用左右方向键切换页面，点击截图查看原图。访客推荐、弹幕和直播画面会随采集时间变化。<a href="manifest.json" target="_blank" rel="noopener">查看采集清单与校验值 ↗</a></footer>
+</main>
+<script type="application/json" id="data">__SCREENSHOTS__</script>
+<script>
+const $=id=>document.getElementById(id);
+const {views,counts,packages}=JSON.parse($('data').textContent);
+const names={native:'B 站原版',before:'轻映 '+packages.before.version,after:'轻映 '+packages.after.version};
+const keys=Object.keys(views);
+let mode='both',baseline='before';
+const valid=row=>row?.state==='ok';
+const count=Object.values(counts).reduce((a,b)=>a+b,0);
+$('summary').textContent=`${keys.length} 个页面与状态　${count} 张原图　Chrome 访客模式`;
+for(const key of keys)$('picker').add(new Option(views[key].title,key));
+function picture(name,row){
+  const fig=document.createElement('figure'),cap=document.createElement('figcaption');
+  const title=document.createElement('b'),info=document.createElement('small'),link=document.createElement('a');
+  title.textContent=names[name];
+  info.textContent=row.pixels.join(' × ')+'　'+new Date(row.time).toLocaleString('zh-CN',{hour12:false});
+  link.textContent='原图 ↗';link.href=row.file;link.rel='noopener';link.target='_blank';
+  cap.append(title,info,link);
+  const a=link.cloneNode(false),img=new Image();
+  a.className='frame';img.src=row.file;img.alt=names[name]+' '+row.title;a.append(img);
+  fig.append(cap,a);$('pair').append(fig);
+}
+function split(){
+  $('scene').style.setProperty('--split',$('range').value+'%');
+}
+function render(){
+  const key=$('picker').value,view=views[key],index=keys.indexOf(key);
+  const options=['before','native'].filter(name=>valid(view[name]));
+  const other=options.includes(baseline)?baseline:options[0];
+  const a=view[other],b=view.after;
+  $('counter').textContent=`${index+1} / ${keys.length}`;
+  $('title').textContent=view.title;
+  $('baseline').replaceChildren(...options.map(name=>new Option('对照　'+names[name],name)));
+  $('baseline').hidden=!a;
+  if(a)$('baseline').value=other;
+  $('baseline').disabled=options.length<2;
+  const comparable=!!a&&valid(b),same=comparable&&String(a.pixels)===String(b.pixels);
+  const current=!comparable?'single':mode==='wipe'&&!same?'both':mode;
+  $('both').disabled=!comparable;$('wipe').disabled=!same;
+  for(const id of ['both','wipe','single'])$(id).setAttribute('aria-pressed',String(id===current));
+  const note=!valid(b)?'新版未能采集':!a?'旧版无此界面':!same?'原图尺寸不同，可并排查看':'';
+  const details=a?.player&&b?.player?`加载初期播放器宽度 ${a.player[2]} → ${b.player[2]} 像素`:a?.commentTheme==='standard'&&a.commentTheme!==b?.commentTheme?'对照版为标准分栏':key.startsWith('avatar-')?'使用本地模拟账号数据，未登录真实账号':'';
+  $('meta').textContent=[note,details,(b||a)?.url||'扩展界面'].filter(Boolean).join('　');
+  $('pair').replaceChildren();
+  $('pair').hidden=current==='wipe';$('overlay').hidden=current!=='wipe';
+  $('pair').className=current==='single'?'single':'';
+  if(current==='wipe'){
+    $('overlay').style.width=`min(100%,${b.pixels[0]}px,${75*b.pixels[0]/b.pixels[1]}vh)`;
+    for(const [img,link,name,row] of [['old','left',other,a],['new','right','after',b]]){
+      $(img).src=row.file;$(img).alt=names[name]+' '+view.title;
+      $(link).href=row.file;$(link).textContent=names[name]+' ↗';
+    }
+    split();
+  }else{
+    if(a&&(current==='both'||!valid(b)))picture(other,a);
+    if(valid(b))picture('after',b);
+  }
+  if(location.hash!=='#'+key)history.replaceState(null,'','#'+key);
+}
+function step(n){$('picker').selectedIndex=($('picker').selectedIndex+keys.length+n)%keys.length;render()}
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('picker').onchange=render;$('baseline').onchange=e=>{baseline=e.target.value;render()};
+for(const id of ['both','wipe','single'])$(id).onclick=()=>{mode=id;render()};
+$('range').oninput=split;
+function drag(e){
+  const b=$('scene').getBoundingClientRect();
+  $('range').value=(e.clientX-b.x)/b.width*100;split();
+}
+$('scene').onpointerdown=e=>{$('scene').setPointerCapture(e.pointerId);drag(e)};
+$('scene').onpointermove=e=>{if($('scene').hasPointerCapture(e.pointerId))drag(e)};
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('select,input')||e.metaKey||e.altKey||e.ctrlKey)return;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight')step(e.key==='ArrowLeft'?-1:1);
+});
+const requested=location.hash.slice(1);
+$('picker').value=[requested,'comments-episode','episode-preview'].find(key=>keys.includes(key))||keys[0];
+render();
+</script>
+</body>
+</html>

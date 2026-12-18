@@ -297,7 +297,15 @@
         if (changes.cdn)
           document.dispatchEvent(new CustomEvent('bl-route-set', { detail: changes.cdn.newValue || 'auto' }));
         if (changes.downloadTools) showDownloads?.(changes.downloadTools.newValue !== false);
-        for (const key of ['holdRate', 'holdSpace', 'eqPreamp', 'eqBands', 'equalizer', 'leveling']) {
+        for (const key of [
+          'holdRate',
+          'holdSpace',
+          'doubleClickDelay',
+          'eqPreamp',
+          'eqBands',
+          'equalizer',
+          'leveling'
+        ]) {
           if (changes[key]) options[key] = blPreference(key, changes[key].newValue);
         }
         if (changes.holdSpace || changes.holdRate) releaseSpace();

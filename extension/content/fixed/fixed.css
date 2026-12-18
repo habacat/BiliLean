@@ -34,10 +34,43 @@ html[data-bl-fixed] #bl-home .fixed-watch h1 {
 #bl-home .fixed-desc { padding:12px 0; color:var(--bl-mute); border-bottom:1px solid var(--bl-line); font-size:14px }
 #bl-home .fixed-desc summary { cursor:pointer; width:fit-content }
 #bl-home .fixed-desc p, #bl-home .fixed-comments p { margin:6px 0 0; line-height:1.75; white-space:pre-wrap; overflow-wrap:anywhere }
-#bl-home .fixed-comment { border-top:1px solid var(--bl-line); padding:15px 0; font-size:14px; content-visibility:auto; contain-intrinsic-block-size:auto 105px }
-#bl-home .fixed-reply { margin:11px 0 0 6px; border-left:2px solid var(--bl-line); padding-left:15px }
+#bl-home .fixed-comments { --bl-comment-size:14px }
+#bl-home .fixed-comment { border-top:1px solid var(--bl-line); padding:15px 0; font-size:var(--bl-comment-size); content-visibility:auto; contain-intrinsic-block-size:auto 105px }
+#bl-home .fixed-reply { margin:11px 0 0 6px; padding-left:17px }
 #bl-home .comment-author { color:var(--bl-mute); font-size:13px }
 #bl-home .comment-author small { margin-left:12px; font-size:12px }
+#bl-home .comment-author :is(time,img) { display:none }
+html[data-bl-comment-theme=forum] #bl-home .fixed-comments {
+  background:transparent; color:var(--bl-forum-ink); font-family:var(--bl-font);
+  & .fixed-comment { position:relative; padding:var(--bl-forum-top) var(--bl-inset) 18px;
+    border:0; font-size:var(--bl-forum-size); line-height:var(--bl-forum-line) }
+  & .fixed-comment:has(> .comment-author img) { padding-left:var(--bl-post-indent); min-height:84px }
+  & .comment-author { display:flex; align-items:baseline; flex-wrap:wrap; column-gap:var(--bl-forum-gap);
+    color:inherit; font:inherit; font-weight:700; overflow-wrap:anywhere }
+  & .comment-author a { color:inherit; font-weight:inherit }
+  & .comment-author time { display:block }
+  & .comment-author small { margin:0; color:var(--bl-forum-dim); font:400 13px/1.5 var(--bl-font) }
+  & .comment-author img { display:block; position:absolute; top:var(--bl-forum-top); left:var(--bl-inset);
+    width:calc(48px * var(--bl-forum-scale)); height:calc(48px * var(--bl-forum-scale)); border-radius:0 }
+  & p { margin:0; line-height:inherit; letter-spacing:0 }
+  & .fixed-reply { position:relative; padding:0 0 0 var(--bl-quote-inset); margin:18px 0 0;
+    font-size:var(--bl-forum-size); line-height:22px }
+  & .fixed-reply::before { content:""; position:absolute; left:5px; inset-block:0; width:7px; box-sizing:border-box;
+    border:1px solid var(--bl-forum-ink); border-right:0; pointer-events:none }
+  & .fixed-reply:has(> .comment-author img) { padding-left:calc(var(--bl-quote-inset) + var(--bl-reply-indent)) }
+  & .fixed-reply .comment-author img { left:var(--bl-quote-inset); top:0; width:32px; height:32px }
+}
+html[data-bl-comment-theme=compact] #bl-home .fixed-comments {
+  & .fixed-comment { padding:6px 0 }
+  & .fixed-reply { padding-left:8px; margin-top:4px }
+  & p { margin-top:2px; line-height:1.45 }
+}
+html[data-bl-comment-theme=reading] #bl-home .fixed-comments {
+  & .fixed-comment { padding:20px 12px; font-size:17px }
+  & .comment-author { font-size:15px }
+  & p { margin-top:10px; line-height:1.9; letter-spacing:.025em }
+  & .fixed-reply { padding:12px; background:var(--bl-panel); margin:13px 0 0; border:0; font-size:15px }
+}
 #bl-home .fixed-primary > .status { margin-left:12px }
 #bl-home .fixed-parts {
   position:relative; max-height:292px; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin;

@@ -26,6 +26,8 @@ const start = require('./start.cjs'),
         viewport: l.parentElement.clientHeight
       }));
     const before = await check();
+    const segmentButton = p.locator('.bl-segment-open');
+    const firstButton = await segmentButton.elementHandle();
     console.log('initial', before);
     assert.ok(before.count > 50 && before.visible < before.count);
     await list.evaluate((l) => {
@@ -59,6 +61,9 @@ const start = require('./start.cjs'),
         document.querySelector('.video-pod__item:nth-child(2).active') &&
         document.querySelector('video')?.currentTime > 0.2
     );
+    await segmentButton.waitFor({ state: 'attached' });
+    assert.ok(!(await firstButton.evaluate((el) => el.isConnected)));
+    assert.equal(await segmentButton.count(), 1);
     console.log('Native part 2 selection and playback passed');
   } finally {
     await ctx.close();

@@ -1,0 +1,108 @@
+/* Match the site's schedule box. No overlay participates in hit-testing. */
+.bl-segment-track, .bl-segment-track > i, .bl-segment-hover, .bl-segment-rail, .bl-segment-cursor {
+  position:absolute; pointer-events:none !important; box-sizing:border-box;
+}
+.bl-segment-track { display:block; inset:0; overflow:hidden; z-index:1 }
+.bl-segment-track > i { display:block; top:0; bottom:0; min-width:2px; max-width:100%; box-shadow:inset 0 0 0 .5px #0004 }
+.bl-segment-track .bl-segment-point { min-width:4px; transform:translateX(-50%); z-index:2 }
+.bl-segment-track .bl-segment-draft { background-image:repeating-linear-gradient(120deg,#fff9 0 2px,transparent 2px 5px); z-index:3 }
+/* The preview indicator never intercepts a seek. Use shape as well as color
+   so the boundary and restricted range remain legible in grayscale. */
+.bl-trial-locked {
+  position:absolute; inset:0 0 0 auto; pointer-events:none; box-sizing:border-box;
+  background:repeating-linear-gradient(115deg,#473a2e 0 4px,#bfa47b 4px 6px);
+}
+.bpx-player-shadow-progress-area .bl-trial-locked {
+  background:repeating-linear-gradient(115deg,#44392c 0 5px,#a78b62 5px 7px);
+}
+.bl-trial-boundary, .bl-trial-label, .bl-trial-label::before { pointer-events:none !important }
+.bl-trial-boundary {
+  position:absolute; top:50%; width:8px; height:8px; z-index:4; transform:translate(-50%,-50%);
+  background:#ffda91; box-shadow:0 0 0 1px #37270e; border-radius:50%;
+}
+.bl-trial-label {
+  position:absolute; bottom:calc(100% + 7px); z-index:4; left:clamp(0px,var(--bl-trial-end),100% - 134px);
+  display:flex; align-items:center; gap:5px;
+  font:500 12px/19px var(--bl-font); color:#ffdda0; font-variant-numeric:tabular-nums;
+  padding:1px 7px; background:#201b16f5; border:1px solid #efd19a70; border-radius:4px;
+  white-space:nowrap; text-shadow:none;
+}
+.bl-trial-label::before {
+  content:""; width:10px; height:8px; background:currentColor; border-radius:2px;
+  margin-top:3px; flex:none;
+}
+.bl-trial-label::after {
+  content:""; position:absolute; left:9px; top:4px; width:6px; height:6px; box-sizing:border-box;
+  border:1.5px solid currentColor; border-bottom:0; border-radius:6px 6px 0 0;
+}
+.bpx-player-progress:has(.bl-segment-hover) .bl-trial-label { visibility:hidden }
+html[data-bl-episode] .bpx-player-video-area:has(.bl-trial-label) .bl-skip { bottom:110px }
+.bl-segment-hover {
+  z-index:8; bottom:calc(100% + 10px); white-space:nowrap; padding:1px 7px;
+  display:inline-flex; align-items:center; gap:6px; color:white; border-radius:3px; background:#101419f5;
+  font:12px/19px var(--bl-font); font-variant-numeric:tabular-nums;
+}
+.bl-segment-hover::before {
+  content:""; flex:none; width:7px; height:7px; border-radius:50%; background:var(--bl-segment-color);
+}
+.bl-segment-rail { left:16px; bottom:1px; right:16px; height:4px; background:#ffffff47; overflow:hidden; z-index:5 }
+html[data-bl-hide-progress] .fixed-stage:fullscreen .bl-segment-rail { display:none }
+.bl-segment-cursor { top:0; bottom:0; width:3px; background:white; z-index:4; box-shadow:0 0 2px black }
+html[data-bl-video] .bl-skip:not(.bl-skip-prompt) ~ .bl-skip-prompt { bottom:126px }
+:is(#bl-home,html[data-bl-video]) .bl-segment-open {
+  position:relative; z-index:3; flex:none; display:flex; align-items:center; gap:5px; text-align:center;
+  font:500 13px/24px var(--bl-font); font-variant-numeric:tabular-nums; white-space:nowrap;
+  color:white; cursor:pointer; height:28px; padding:0 7px; background:none; border:0; border-radius:4px; order:50;
+}
+.bl-segment-open::before {
+  content:""; width:10px; height:13px; display:block; background:currentColor;
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 74%,0 100%);
+}
+html[data-bl-video] .bpx-player-control-bottom-left .bl-segment-open { height:22px }
+:is(#bl-home,html[data-bl-video]) .bl-segment-open:is(:hover,[aria-expanded=true]) { color:#88e4eb; background:#19272faa }
+:is(#bl-home,html[data-bl-video]) .bl-segment-open.bl-segment-floating {
+  position:absolute; left:12px; top:12px; background:#101419cf; z-index:80; padding-inline:10px;
+}
+:is(#bl-home,html[data-bl-video]) .bl-segment-open[hidden],
+html[data-bl-video] .bpx-player-container[data-screen="mini"] :is(.bl-segment-open,.bl-segment-panel),
+html[data-bl-video] [data-bl-cursor-idle] .bl-segment-floating:not(:focus-visible,[aria-expanded=true]) { display:none }
+:is(#bl-home,html[data-bl-video]) :not(:hover) > .bl-segment-floating:not(:focus-visible,[aria-expanded=true]) { opacity:0; pointer-events:none }
+html[data-bl-video] .bl-segment-panel {
+  position:absolute; bottom:76px; left:14px; width:min(316px,calc(100% - 28px)); max-height:calc(100% - 90px);
+  z-index:2147483601; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; box-sizing:border-box;
+  text-align:left; border-radius:7px; padding:10px 14px 12px; cursor:default; color-scheme:dark;
+  background:rgba(15,20,26,.97); color:#f2f6f7; border:1px solid #ffffff26; box-shadow:0 3px 16px #0003;
+  font:13px/1.5 var(--bl-font); font-variant-numeric:tabular-nums; text-shadow:none; user-select:text;
+}
+.bl-segment-panel * { box-sizing:border-box }
+.bl-segment-heading, .bl-segment-actions, .bl-segment-fields > div {
+  display:flex; align-items:center; justify-content:space-between; gap:6px;
+}
+.bl-segment-heading { margin-bottom:6px }
+.bl-segment-heading strong { font:600 15px/26px var(--bl-font); color:white }
+:is(#bl-home,html[data-bl-video]) .bl-segment-panel :is(button,input,select) {
+  font:inherit; font-variant-numeric:tabular-nums; padding:4px 8px; margin:0; height:30px;
+  border:1px solid #475360; border-radius:4px; color:inherit; background:#222b34; min-width:0;
+}
+:is(#bl-home,html[data-bl-video]) .bl-segment-panel button { color:#9de3e7; cursor:pointer; white-space:nowrap; border:0; background:none }
+:is(#bl-home,html[data-bl-video]) .bl-segment-panel .bl-segment-heading button { color:#c4cbd3; font:20px/23px system-ui; padding:0; width:26px; height:26px }
+:is(#bl-home,html[data-bl-video]) .bl-segment-list button {
+  display:grid; grid-template-columns:5px 1fr auto; gap:8px; align-items:center; width:100%;
+  height:auto; min-height:33px; text-align:left; border-top:1px solid #ffffff14;
+  border-radius:0; color:#f2f6f7; padding:6px 4px; white-space:normal;
+}
+.bl-segment-list i { height:15px; border-radius:1px }
+.bl-segment-list span:last-child { font-size:12px; color:#c4cbd3; white-space:nowrap }
+:is(#bl-home,html[data-bl-video]) .bl-segment-panel .bl-segment-add { margin-top:8px; width:100%; background:#223942 }
+:is(#bl-home,html[data-bl-video]) .bl-segment-panel select { width:100%; cursor:pointer }
+.bl-segment-help, .bl-segment-status { color:#b2bfca; margin:7px 0 10px; font-size:12px; line-height:1.5 }
+.bl-segment-status { color:#a2dee0; margin:5px 0 }
+.bl-segment-status:empty { display:none }
+.bl-segment-fields label { display:flex; align-items:center; flex:1; gap:10px; min-width:0; white-space:nowrap }
+.bl-segment-fields > div + div { margin-top:7px }
+:is(#bl-home,html[data-bl-video]) .bl-segment-panel input { flex:1; width:0; text-align:center; cursor:text }
+.bl-segment-actions { margin-top:12px; flex-wrap:wrap }
+:is(#bl-home,html[data-bl-video]) .bl-segment-panel .bl-segment-primary { background:#007485; color:white; padding-inline:12px }
+:is(#bl-home,html[data-bl-video]) .bl-segment-panel button:hover { background:#31515c; color:white }
+:is(#bl-home,html[data-bl-video]) .bl-segment-panel :disabled { opacity:.6; cursor:wait }
+html[data-bl-video] :is(.bl-segment-open,.bl-segment-panel *, .bl-skip button):focus-visible { outline:2px solid #88e4eb; outline-offset:1px }

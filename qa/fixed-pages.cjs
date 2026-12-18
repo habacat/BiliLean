@@ -86,6 +86,8 @@ const responseHeaders = (url) => ({
         });
       }
       if (u.href.includes('unrelated.example')) coverRequests++;
+      if (u.href === 'https://i0.hdslb.com/bfs/face/example.png')
+        return r.fulfill({ path: path.resolve('extension/assets/icons/48.png') });
       if (u.hostname !== 'api.bilibili.com') return r.abort();
       const headers = responseHeaders(p.url());
       const ok = (data) => r.fulfill({ headers, json: { code: 0, data } });
@@ -200,9 +202,18 @@ const responseHeaders = (url) => ({
               {
                 rpid: 1,
                 mid: 123,
-                member: { uname: '测试' },
+                member: { uname: '测试', avatar: 'https://i0.hdslb.com/bfs/face/example.png' },
+                ctime: 1704093300,
                 content: { message: '正常评论' },
-                reply_control: { location: 'IP属地：测试' }
+                reply_control: { location: 'IP属地：测试' },
+                replies: [
+                  {
+                    rpid: 4,
+                    mid: 126,
+                    member: { uname: '跟帖', avatar: 'https://unrelated.example/bfs/face/example.png' },
+                    content: { message: '保留回复' }
+                  }
+                ]
               },
               { rpid: 2, mid: 124, content: { message: '隐藏词' } },
               {
@@ -303,13 +314,113 @@ const responseHeaders = (url) => ({
     assert.equal(await p.locator('.fixed-parts [aria-current]').innerText(), 'P2　中篇');
     assert.equal(await p.locator('h1 svg').count(), 0);
     assert.equal(await p.locator('.fixed-related article').count(), 12);
+    // The browser owns the MP4 control bar. Check the companion strip with
+    // verified part data, including cleanup and recreation on quality change.
+    await ctx.serviceWorkers()[0].evaluate(async (videoID) => {
+      const native = globalThis.fetch;
+      globalThis.fetch = (url, init) =>
+        String(url).startsWith('https://bsb.prts.cc/')
+          ? Response.json([
+              {
+                videoID,
+                segments: [
+                  {
+                    cid: '1001',
+                    category: 'sponsor',
+                    actionType: 'skip',
+                    segment: [3, 13],
+                    videoDuration: 20
+                  },
+                  { cid: '1002', category: 'intro', actionType: 'skip', segment: [1, 3], videoDuration: 20 }
+                ]
+              }
+            ])
+          : native(url, init);
+      await chrome.storage.local.set({ skipSponsors: true });
+    }, bvid);
+    const marks = p.locator('.fixed-stage .bl-segment-rail .bl-segment-track i');
+    await marks.first().waitFor();
+    assert.equal(await marks.count(), 1);
+    assert.equal(await marks.first().getAttribute('data-category'), 'intro');
+    await p.locator('.fixed-stage').hover();
+    await p.locator('.bl-segment-open').click();
+    await p.locator('.bl-segment-add').click();
+    await p.locator('.fixed-stage').screenshot({ path: path.join(out, 'segments-fixed.png') });
+    assert.equal(await p.getByLabel('起点', { exact: true }).inputValue(), '00:07.000');
+    await p.keyboard.press('Escape');
+    await p.waitForSelector('.bl-segment-panel', { state: 'detached' });
     await p.locator('.fixed-comments').scrollIntoViewIfNeeded();
     await p.waitForSelector('.fixed-comment');
     assert.equal(await p.locator('.fixed-comment').count(), 1);
     assert.match(await p.innerText('.fixed-comments'), /正常评论/);
+    const content = await p.textContent('.fixed-comments');
+    const fixedUser = p.locator('.fixed-comment > .comment-author');
+    const fixedDate = fixedUser.locator('time');
+    assert.match(await fixedDate.getAttribute('datetime'), /^2024-/);
+    assert.ok(await fixedDate.isHidden());
+    const fixedSizes = [];
+    for (const commentTheme of ['forum', 'reading', 'compact', 'standard']) {
+      await panel.evaluate((commentTheme) => chrome.storage.local.set({ commentTheme }), commentTheme);
+      await p.waitForSelector(`html[data-bl-comment-theme=${commentTheme}]`, { state: 'attached' });
+      assert.equal(await p.textContent('.fixed-comments'), content);
+      assert.equal(await fixedDate.isVisible(), commentTheme === 'forum');
+      assert.equal(await p.locator('.fixed-reply img').count(), 0);
+      if (commentTheme === 'forum') {
+        const img = fixedUser.locator('img');
+        await img.waitFor();
+        assert.equal((await img.boundingBox()).width, 48);
+        assert.equal(
+          (await p.locator('.fixed-comment > p').boundingBox()).x - (await img.boundingBox()).x,
+          84
+        );
+        const fixedLayout = await p.locator('.fixed-reply').evaluate((e) => {
+          const bracket = getComputedStyle(e, '::before');
+          const list = getComputedStyle(e.closest('.fixed-comments'));
+          const sample = document.createElement('span');
+          e.querySelector('p').append(sample);
+          const widths = ['iiiW', 'WWWW', '1234', '中文', '，。'].map((text) => {
+            sample.textContent = text;
+            return sample.getBoundingClientRect().width;
+          });
+          sample.remove();
+          return {
+            paper: list.backgroundColor,
+            colors: [list.color, getComputedStyle(e.querySelector('p')).color, bracket.borderLeftColor],
+            frame: [
+              bracket.borderTopWidth,
+              bracket.borderRightWidth,
+              bracket.borderBottomWidth,
+              bracket.borderLeftWidth
+            ],
+            widths
+          };
+        });
+        assert.equal(fixedLayout.paper, 'rgba(0, 0, 0, 0)');
+        assert.deepEqual(fixedLayout.colors, Array(3).fill('rgb(195, 198, 202)'));
+        assert.deepEqual(fixedLayout.frame, ['1px', '0px', '1px', '1px']);
+        assert.equal(new Set(fixedLayout.widths.slice(0, 3)).size, 1);
+        // Blink rounds the adjusted half-width face to a layout unit at 14px.
+        for (const width of fixedLayout.widths) assert.ok(Math.abs(width - 28) <= 1 / 64, String(width));
+        await panel.evaluate(() => chrome.storage.local.set({ avatars: false }));
+        await img.waitFor({ state: 'detached' });
+        await panel.evaluate(() => chrome.storage.local.remove('avatars'));
+        await img.waitFor();
+      } else assert.equal(await fixedUser.locator('img').count(), 0);
+      fixedSizes.push(
+        await p
+          .locator('.fixed-comment')
+          .first()
+          .evaluate((e) => getComputedStyle(e).fontSize)
+      );
+    }
+    assert.deepEqual(fixedSizes, ['14px', '17px', '14px', '14px']);
     await p.selectOption('.fixed-tools select', '16');
     await p.waitForFunction(() => document.querySelector('video').currentSrc.endsWith('16.mp4'));
     await loaded();
+    await marks.first().waitFor();
+    assert.equal(await p.locator('.bl-segment-open').count(), 1);
+    await panel.evaluate(() => chrome.storage.local.set({ skipSponsors: false }));
+    await p.waitForSelector('.bl-segment-rail', { state: 'detached' });
     assert.deepEqual(await state(), [7, true, 640]);
     assert.ok(!requests.some(([s]) => s.includes('list.so')));
     await p.getByRole('button', { name: '开启弹幕' }).click();

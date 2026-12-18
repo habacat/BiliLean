@@ -99,13 +99,20 @@ def assets(manifest):
         names.add(target.split("#")[0])
     routes, exclusions = set(), set()
     core = ["shared/settings.js", "shared/links.js", "content/core/content.js"]
-    light = ["content/light/" + name for name in ("cards.js", "navigation.js", "static.js")]
+    light = ["content/light/" + name for name in ("cards.js", "suggestions.js", "navigation.js", "static.js")]
     dependencies = {
         "content/main/cdn.js": ("content/main/xhr.js", "shared/sources.js"),
         "content/main/video-reports.js": ("content/main/xhr.js",),
+        "content/main/segment-media.js": ("content/main/xhr.js",),
+        "content/main/guest-comments.js": ("content/main/xhr.js",),
         "content/community/comments.js": ("shared/filters.js",),
+        "content/community/space.js": ("content/light/navigation.js",),
+        "content/light/navigation.js": ("content/light/suggestions.js",),
+        "content/light/history.js": ("content/light/navigation.js",),
+        "content/player/header.js": ("content/light/navigation.js",),
         "content/light/home.js": ("shared/recommendations.js", "content/light/api.js"),
-        "content/light/search.js": ("content/light/api.js",),
+        "content/light/search-media.js": ("content/light/cards.js",),
+        "content/light/search.js": ("content/light/api.js", "content/light/search-media.js"),
         "content/light/api.js": ("content/light/static.js",),
         "content/live/common.js": ("content/light/api.js",),
         "content/live/directory.js": ("content/live/common.js",),
@@ -117,6 +124,10 @@ def assets(manifest):
         "content/player/sidebar.js": ("shared/recommendations.js",),
         "content/player/download.js": ("content/player/mux.js", "content/player/media.js"),
         "content/player/speed-test.js": ("content/player/media.js",),
+        "content/player/segment-editor.js": ("shared/segments.js", "content/light/cards.js"),
+        "content/player/episodes.js": ("content/light/cards.js",),
+        "content/player/segment-timeline.js": ("shared/segments.js", "content/light/cards.js"),
+        "content/player/segments.js": ("content/player/segment-editor.js", "content/player/segment-timeline.js"),
         "content/player/player.js": ("content/player/gestures.js", "content/player/audio.js",
                                      "content/player/download.js", "content/player/speed-test.js"),
     }
@@ -144,7 +155,7 @@ def assets(manifest):
             require(routes.isdisjoint(entry["matches"]), "Overlapping injection groups")
             routes.update(entry["matches"])
         if light[-1] in scripts:
-            require(scripts[3:6] == light, "Bad static dependencies")
+            require(scripts[len(core):len(core) + len(light)] == light, "Bad static dependencies")
     # The live host has no generic fallback injection to exclude.
     require({url for url in routes if not url.startswith("https://live.bilibili.com/")} == exclusions,
             "Route exclusions are stale")

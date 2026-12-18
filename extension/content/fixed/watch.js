@@ -83,6 +83,36 @@
     container.append(heading, list, more, note);
     let page = 1;
     const seen = new Set();
+    const portraits = new WeakMap();
+    let theme = prefs.commentTheme;
+    let faces = prefs.avatars;
+    function updatePortrait(info) {
+      const src = portraits.get(info);
+      if (!src) return;
+      const previous = info.querySelector('img');
+      if (theme !== 'forum' || faces === false) {
+        previous?.remove();
+        return;
+      }
+      if (previous) return;
+      const img = node('img');
+      img.alt = '';
+      img.loading = 'lazy';
+      img.referrerPolicy = 'no-referrer';
+      img.onerror = () => img.remove();
+      img.src = src;
+      info.prepend(img);
+    }
+    function changeTheme(changes, area) {
+      if (area !== 'local' || (!changes.commentTheme && !changes.avatars)) return;
+      if (changes.commentTheme) theme = blPreference('commentTheme', changes.commentTheme.newValue);
+      if (changes.avatars) faces = blPreference('avatars', changes.avatars.newValue);
+      list.querySelectorAll('.comment-author').forEach(updatePortrait);
+    }
+    chrome.storage.onChanged.addListener(changeTheme);
+    signal.addEventListener('abort', () => chrome.storage.onChanged.removeListener(changeTheme), {
+      once: true
+    });
     let filter;
     try {
       filter = blFilters(prefs.commentFilters);
@@ -112,6 +142,28 @@
       const region = row.reply_control?.location;
       const info = node('div', 'comment-author');
       info.append(label);
+      const avatar = safeURL(
+        String(row.member?.avatar || '').replace(/^http:/, 'https:'),
+        /^i[012]\.hdslb\.com$/,
+        /^\/bfs\/face\/[\w.-]+\.(?:jpg|jpeg|png|webp)$/i
+      );
+      if (avatar && !/[?#]/.test(avatar)) {
+        portraits.set(info, avatar);
+        updatePortrait(info);
+      }
+      if (Number.isSafeInteger(row.ctime) && row.ctime > 0 && row.ctime < 1e10) {
+        const date = new Date(row.ctime * 1000);
+        const pad = (n) => String(n).padStart(2, '0');
+        const stamp = `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+        const time = node(
+          'time',
+          '',
+          date.getFullYear() === new Date().getFullYear() ? stamp.slice(5) : stamp
+        );
+        time.dateTime = date.toISOString();
+        time.title = stamp;
+        info.append(time);
+      }
       if (prefs.regions && typeof region === 'string') info.append(node('small', '', region));
       item.append(info, node('p', '', text));
       if (!nested && Array.isArray(row.replies)) {

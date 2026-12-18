@@ -1,5 +1,6 @@
 const start = require('./start.cjs');
 const assert = require('node:assert/strict');
+const path = require('node:path');
 (async () => {
   const ctx = await start();
   try {
@@ -54,6 +55,72 @@ const assert = require('node:assert/strict');
       }
     ]);
     const v = p.locator('.bpx-player-video-wrap video').first();
+    const marker = '.bl-segment-track [data-category="sponsor"]';
+    const track = p.locator('.bpx-player-progress-area .bpx-player-progress-schedule').first();
+    const edge = p.locator('.bpx-player-shadow-progress-area .bpx-player-progress-schedule').first();
+    const area = p.locator('.bpx-player-video-area').first();
+    const b = await area.boundingBox();
+    const out = path.dirname(process.env.REPORT || '.work/report.json');
+    const move = async (fraction) => {
+      await p.mouse.move(b.x + b.width * 0.56, b.y + b.height * fraction);
+      await p.waitForTimeout(260);
+    };
+    const checkBar = async (bar) => {
+      const strip = bar.locator(marker).first();
+      await strip.waitFor({ state: 'attached' });
+      const box = await bar.boundingBox(),
+        fill = await strip.boundingBox();
+      const duration = await v.evaluate((v) => v.duration);
+      assert.ok(Math.abs(fill.x - box.x - (132.757 * box.width) / duration) < 1);
+      assert.ok(Math.abs(fill.width - (45.14 * box.width) / duration) < 1);
+      assert.equal(await strip.evaluate((el) => getComputedStyle(el).pointerEvents), 'none');
+      assert.ok(fill.height >= 2);
+      console.log('segment position and size', fill);
+    };
+    await move(0.5);
+    await checkBar(edge);
+    await move(0.98);
+    await checkBar(track);
+    const trial = p.locator('.bpx-player-toast-row:has(.bpx-player-toast-confirm-login)');
+    console.log('native HD invitation rows present', await trial.count());
+    assert.equal(await trial.locator('.bpx-player-toast-confirm-login:visible').count(), 0);
+    assert.ok(await area.locator('.bpx-player-ctrl-quality').first().isVisible());
+    await area.screenshot({ path: path.join(out, 'segments-live.png') });
+    const box = await track.boundingBox();
+    await p.mouse.move(box.x + box.width * 0.22, box.y + 1);
+    await p.waitForSelector('.bl-segment-hover');
+    assert.match(await p.locator('.bl-segment-hover').textContent(), /口播广告/);
+    assert.ok(
+      await p.locator('.bl-segment-hover').evaluate((el) => {
+        const dot = getComputedStyle(el, '::before');
+        return (
+          getComputedStyle(el).borderLeftWidth === '0px' &&
+          dot.width === dot.height &&
+          dot.borderRadius === '50%' &&
+          dot.backgroundColor !== 'rgba(0, 0, 0, 0)'
+        );
+      })
+    );
+    await area.screenshot({ path: path.join(out, 'segments-hover.png') });
+    await move(0.98);
+    await area.locator('.bl-segment-open').click();
+    await area.locator('.bl-segment-add').click();
+    await area.locator('.bl-segment-fields input').last().fill('01:00.000');
+    await area.screenshot({ path: path.join(out, 'segments-editor.png') });
+    await area.locator('.bl-segment-heading button').click();
+    assert.equal((await requests()).length, 1);
+    await p.evaluate(() => document.activeElement.blur());
+    await p.keyboard.press('f');
+    await p.waitForFunction(() => !!document.fullscreenElement);
+    await p.waitForTimeout(420);
+    await p.mouse.move(620, 460);
+    await checkBar(edge);
+    await p.mouse.move(630, 886);
+    await p.waitForTimeout(250);
+    await checkBar(track);
+    await p.keyboard.press('f');
+    await p.waitForFunction(() => !document.fullscreenElement);
+    await p.waitForTimeout(420);
     const playFrom = async (t) =>
       v.evaluate(async (v, t) => {
         v.muted = true;
@@ -77,6 +144,7 @@ const assert = require('node:assert/strict');
     await visit();
     assert.equal((await requests()).length, 1);
     await worker.evaluate(() => chrome.storage.local.set({ skipSponsors: false }));
+    await p.waitForSelector('.bl-segment-open', { state: 'detached' });
     await playFrom(135);
     await p.waitForTimeout(1100);
     assert.ok((await time()) < 145);

@@ -34,13 +34,13 @@
 </div>
 <div class="block">
 <div class="pairs">
-<label title="默认只显示作者名与 UP 主标记，刷新视频页生效">加载评论头像<input type="checkbox" role="switch" id="avatars"></label>
+<label title="怀旧论坛默认显示方头像。手动设置后，所有评论样式都沿用你的选择">加载评论头像<input type="checkbox" role="switch" id="avatars"></label>
 <label title="仅在 B 站提供时显示，刷新页面生效">显示 IP 属地<input type="checkbox" role="switch" id="regions"></label>
 </div>
 <label>关闭悬停预览<input type="checkbox" role="switch" id="preview"></label>
 <label title="Ctrl 点击或中键开视频，切过去再加载">后台标签延迟加载<input type="checkbox" role="switch" id="defer"></label>
 <label title="打开新视频时尝试播放，浏览器可能要求先静音">打开视频自动播放<input type="checkbox" role="switch" id="autoplay"></label>
-<label title="向 bsb.prts.cc 查询 BV 号哈希前缀，跳过后可撤销">自动跳过视频内广告<input type="checkbox" role="switch" id="skipSponsors"></label>
+<div class="segment-row"><label title="按 BV 号哈希前缀向 bsb.prts.cc 查询片段，跳过后可撤销">片段标记与跳过<input type="checkbox" role="switch" id="skipSponsors"></label><button type="button" id="segment-options">分类设置</button></div>
 <label title="优先使用浏览器报告流畅且省电的编码，尊重播放器手动选择">智能选择视频编码<input type="checkbox" role="switch" id="efficientCodec"></label>
 <label title="开启后切换标签或最小化会暂停，返回时自动续播">后台自动暂停<input type="checkbox" role="switch" id="pauseWhenHidden"></label>
 <label title="收起评论与相关推荐，保留分集和弹幕">专注看视频<input type="checkbox" role="switch" id="focus"></label>

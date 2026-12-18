@@ -34,8 +34,12 @@ const start = require('./start.cjs');
             {
               videoID: prefix === '7740' ? a : b,
               segments: [
-                { ...seg, category: 'intro' },
+                // Earlier parts cannot exhaust this part's 128-row cap.
+                ...Array.from({ length: 140 }, (_, i) => ({ ...seg, cid: String(300 + i) })),
+                { ...seg, category: 'unknown' },
                 { ...seg, actionType: 'full' },
+                { ...seg, category: 'intro', actionType: 'mute' },
+                { ...seg, category: 'jumpscare', actionType: 'skip' },
                 { ...seg, category: 'selfpromo' },
                 { ...seg, cid: '101' },
                 { ...seg, videoDuration: 30 },

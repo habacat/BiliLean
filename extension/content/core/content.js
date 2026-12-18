@@ -109,6 +109,12 @@ const blPage = (() => {
     const hidden = Object.keys(value).filter((key) => !value[key]);
     html.dataset.blHideNav = hidden.join(' ');
   }
+  const episodeOptions = {
+    episodeLayout: 'data-bl-episode-layout',
+    episodeRecommendations: 'data-bl-episode-recommendations',
+    episodeShare: 'data-bl-episode-share',
+    episodeChannel: 'data-bl-episode-channel'
+  };
   function original() {
     const url = new URL(location.href);
     if (url.searchParams.get('bl_original') === '1') return;
@@ -122,6 +128,11 @@ const blPage = (() => {
     headerItems(html, prefs.headerItems);
     if (playback) {
       html.dataset.blVideo = '';
+      html.dataset.blCommentTheme = prefs.commentTheme;
+      if (location.pathname.startsWith('/bangumi/play/')) {
+        html.dataset.blEpisode = '';
+        for (const [key, flag] of Object.entries(episodeOptions)) html.toggleAttribute(flag, prefs[key]);
+      }
       html.toggleAttribute('data-bl-hide-progress', !prefs.fullscreenProgress);
       html.toggleAttribute('data-bl-hide-heatmap', !prefs.fullscreenHeatmap);
     }
@@ -138,6 +149,9 @@ const blPage = (() => {
         delete html.dataset.blPalette;
         delete html.dataset.blHideNav;
         delete html.dataset.blVideo;
+        delete html.dataset.blCommentTheme;
+        delete html.dataset.blEpisode;
+        for (const flag of Object.values(episodeOptions)) html.removeAttribute(flag);
         delete html.dataset.blAds;
         delete html.dataset.blFocus;
         delete html.dataset.blStill;
@@ -146,6 +160,14 @@ const blPage = (() => {
         html.removeAttribute('data-bl-hide-progress');
         html.removeAttribute('data-bl-hide-heatmap');
       } else if (html.dataset.blTheme) {
+        if (playback && changes.commentTheme)
+          html.dataset.blCommentTheme = blPreference('commentTheme', changes.commentTheme.newValue);
+        if (html.hasAttribute('data-bl-episode')) {
+          for (const [key, flag] of Object.entries(episodeOptions))
+            if (changes[key]) html.toggleAttribute(flag, blPreference(key, changes[key].newValue));
+          if (changes.focus) html.toggleAttribute('data-bl-focus', changes.focus.newValue === true);
+          if (changes.ads) html.toggleAttribute('data-bl-ads', changes.ads.newValue !== false);
+        }
         if (changes.theme) applyTheme(html, changes.theme.newValue);
         if (changes.headerItems) headerItems(html, blPreference('headerItems', changes.headerItems.newValue));
         if (playback && changes.fullscreenProgress)

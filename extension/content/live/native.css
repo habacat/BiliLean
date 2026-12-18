@@ -93,15 +93,20 @@ html[data-bl-live-room] .link-navbar #left-part { min-width:0; width:auto !impor
 html[data-bl-live-room] .link-navbar #left-part .flex-block { justify-content:flex-start !important }
 html[data-bl-live-room] .link-navbar #right-part { flex:1 1 0 !important; justify-content:flex-end; width:auto !important; padding:0 !important }
 html[data-bl-live-room] .link-navbar .entry-title,html[data-bl-live-room] .link-navbar .entry-title * { color:var(--room-ink) !important }
-html[data-bl-live-room] .link-navbar :is(#nav-searchform,#nav-searchform .search-bar) { background:var(--room-bg) !important; border-color:var(--room-rule) !important }
-html[data-bl-live-room] .link-navbar #nav-searchform input { color:var(--room-ink) !important }
+html[data-bl-live-room] .link-navbar #nav-searchform { border:none !important; background:none !important }
+html[data-bl-live-room] .link-navbar #nav-searchform .search-bar { padding-inline:3px 48px !important }
+html[data-bl-live-room] .link-navbar #nav-searchform input { padding-right:32px !important; box-sizing:border-box }
+html[data-bl-live-room] .link-navbar #nav-searchform .search-pannel {
+  color:var(--bl-ink) !important; background:var(--bl-surface,#fff) !important;
+  border:1px solid var(--bl-edge) !important; border-radius:0 0 4px 4px !important;
+  & .suggest-item { color:var(--bl-ink) !important }
+  & .suggest-item:hover { background:var(--bl-subtle) !important }
+  & .suggest_high_light { color:var(--bl-signal) !important; font-style:normal }
+}
 html[data-bl-live-room] .link-navbar .search-block {
-  flex:0 1 min(40vw,460px) !important; width:auto !important; box-sizing:border-box; padding:0 !important;
+  flex:0 1 min(40vw,500px) !important; width:auto !important; box-sizing:border-box; padding:0 !important;
   min-width:0 !important; top:auto !important; margin:0 !important; align-self:center
 }
-html[data-bl-live-room] .link-navbar .nav-search-content { border:0 !important; box-shadow:none !important }
-html[data-bl-live-room] .link-navbar .nav-search-content::placeholder { color:var(--room-note) !important }
-html[data-bl-live-room][data-bl-palette=night] .link-navbar .search-icon { filter:invert(1) }
 html[data-bl-live-room] #chat-control-panel-vm .visitor-hint { box-sizing:border-box; padding-block:0 !important; display:flex; align-items:center }
 html[data-bl-live-room] .link-navbar .search-bar-ctnr { width:100% !important }
 @media(max-width:1100px) {

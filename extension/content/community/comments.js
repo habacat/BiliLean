@@ -48,7 +48,8 @@
       #header { position:absolute; left:5px; top:37px; width:calc(var(--bl-rail) - 10px); text-align:center; margin:0 }
       #main { min-width:0 }
       #content { box-sizing:border-box; line-height:1.5; padding-right:38px; color:var(--bl-ink); overflow-wrap:anywhere }
-      #content #top { color:var(--bl-signal); border-color:var(--bl-signal); border-radius:2px; margin-right:6px }
+      #content #top { color:var(--bl-signal); border-color:var(--bl-signal); border-radius:2px; margin-right:6px;
+        white-space:nowrap; writing-mode:horizontal-tb; min-width:max-content }
       #footer { padding-top:1px }
       #pictures img { border-radius:3px }
       @container bl-comments (max-width:650px) {
@@ -95,7 +96,7 @@
       #expander { padding:0 var(--bl-inset) 0 calc(var(--bl-rail) + var(--bl-inset)); margin-top:0 }
       #expander:has(bili-comment-reply-renderer,#view-more,#pagination) { padding-bottom:6px }
       #expander:not(:has(bili-comment-reply-renderer,#view-more,#pagination,#spinner)) { padding:0; margin:0 }
-      #expander-contents { border-left:2px solid var(--bl-edge); padding:0 0 0 12px }
+      #expander-contents { border:0; padding:0 0 0 14px }
       #view-more { font-size:12px; padding-top:4px }
       #view-more bili-text-button { --_label-text-color:var(--bl-signal) }
 
@@ -106,7 +107,192 @@
   };
   const fontRule =
     ':host, :where(div,span,p,a,h2,button,input,textarea,time,li,label,strong,em) { font-family:var(--bl-font) !important }';
+  // The open bracket belongs to the quoted material, never the entire post.
+  const forumBracket = `
+    content:""; position:absolute; left:5px; inset-block:0; width:7px; box-sizing:border-box;
+    border:1px solid var(--bl-forum-ink); border-right:0; pointer-events:none;
+  `;
+  // Keep the site's nodes and handlers. In forum mode the post and reply
+  // footers share the author's flex line so the real date can move up.
+  const layouts = {
+    forum: {
+      'bili-comments': `
+        #contents { background:transparent; margin-top:16px; padding:0 }
+        bili-comment-thread-renderer { background:none; border:0; padding-bottom:12px }
+        #feed > bili-comment-thread-renderer::before { content:none }
+      `,
+      'bili-comments-header-renderer': `
+        #navbar { background:none; border:0; padding:0 10px; margin-bottom:8px }
+        #sort-actions .sort-div { display:none }
+        #sort-actions.hot bili-text-button:first-child,#sort-actions.time bili-text-button:last-child {
+          --_label-text-color:var(--bl-forum-link);
+        }
+        #user-avatar img { border-radius:0 }
+      `,
+      'bili-comment-renderer': `
+        #body { padding:var(--bl-forum-top) var(--bl-inset) 0 var(--bl-post-indent); min-height:0 }
+        #user-avatar { top:var(--bl-forum-top); left:var(--bl-inset); width:48px; height:48px;
+          transform:scale(var(--bl-forum-scale)); transform-origin:top left; overflow:hidden; border-radius:0 }
+        #main { display:flex; flex-wrap:wrap; align-items:center; position:relative }
+        #header { position:static; width:auto; min-width:0; max-width:100%; margin:0 var(--bl-forum-gap) 0 0;
+          display:flex; align-items:center; text-align:left; order:-2; line-height:var(--bl-forum-line) }
+        #footer, #footer > bili-comment-action-buttons-renderer { display:contents }
+        #content { flex:0 0 100%; min-width:0; padding:0 0 6px; font-size:var(--bl-forum-size);
+          line-height:var(--bl-forum-line); color:var(--bl-forum-ink) }
+        #content #top { display:inline-block; width:max-content; height:auto; color:var(--bl-forum-link);
+          border:none; padding:0; top:0; letter-spacing:0; font:600 13px/1 var(--bl-font); vertical-align:1px }
+        #pictures { max-width:100%; margin-top:12px }
+        #tags { flex-basis:100% }
+      `,
+      'bili-comment-action-buttons-renderer': `
+        #pubdate { order:-1; max-width:100%; color:var(--bl-forum-ink); white-space:normal;
+          font:700 var(--bl-forum-size)/var(--bl-forum-line) var(--bl-font) !important }
+        #pubdate[data-bl-full-date] { text-indent:-5ch; overflow:hidden }
+        #pubdate[data-bl-region]::after { color:var(--bl-forum-dim); font-weight:400; display:inline-block;
+          text-indent:0; margin-left:var(--bl-forum-gap); font-size:13px; vertical-align:middle }
+        #like { margin-left:0 }
+        :host { color:var(--bl-forum-dim) }
+        button { color:var(--bl-forum-dim) }
+        button:is(:hover,:focus-visible) { color:var(--bl-forum-link) }
+      `,
+      'bili-rich-text': `
+        :host, #contents { font-size:var(--bl-forum-size) !important; line-height:var(--bl-forum-line) !important;
+          color:var(--bl-forum-ink); overflow-wrap:anywhere }
+        :host, #contents, #contents :is(a,span,blockquote) {
+          letter-spacing:0; word-spacing:0; font-kerning:none; font-variant-ligatures:none;
+          text-autospace:no-autospace; text-spacing-trim:space-all }
+        #contents a { color:inherit; font-size:1em }
+        #contents a:is(:hover,:focus-visible) { color:var(--bl-forum-link); text-decoration:underline }
+        #contents > :is(blockquote,a[data-type="link"]:last-child) {
+          position:relative; display:block; width:fit-content; max-width:100%; box-sizing:border-box;
+          padding:0 0 0 var(--bl-quote-inset); border:0; margin:0; color:inherit; overflow-wrap:anywhere }
+        #contents > blockquote { margin-bottom:var(--bl-forum-line) }
+        #contents > a[data-type="link"]:last-child { margin-top:.35em; word-break:break-all }
+        #contents > :is(blockquote,a[data-type="link"]:last-child)::before { ${forumBracket} }
+      `,
+      'bili-comment-user-info': `
+        #info { display:flex; justify-content:flex-start; vertical-align:top }
+        #user-name { white-space:normal; overflow-wrap:anywhere; line-height:var(--bl-forum-line) }
+        #user-name a { display:block; color:var(--bl-forum-ink) !important; font-size:var(--bl-forum-size);
+          line-height:var(--bl-forum-line); font-weight:700 }
+        #user-name a:hover { text-decoration:underline }
+      `,
+      'bili-avatar': `
+        #canvas .layer, .layer-res, picture, img { border-radius:0 !important; clip-path:none !important }
+        #canvas .layers > .layer:first-child, #canvas .layer-res { width:48px !important; height:48px !important }
+      `,
+      'bili-comment-replies-renderer': `
+        #expander { padding:0 var(--bl-inset) 0 var(--bl-post-indent) }
+        #expander:has(bili-comment-reply-renderer,#view-more,#pagination) { padding-block:4px 6px }
+        #expander-contents { padding:0; border:0; background:none }
+        #view-more { color:var(--bl-forum-dim); font-size:13px }
+        #view-more bili-text-button { --_label-text-color:var(--bl-forum-link) }
+      `,
+      'bili-comment-reply-renderer': `
+        #body { position:relative; display:flex; align-items:center; flex-wrap:wrap; border:0;
+          padding:14px 0 6px calc(var(--bl-quote-inset) + var(--bl-reply-indent));
+          --bl-forum-size:14px; --bl-forum-line:22px }
+        #body::before { ${forumBracket} inset-block:14px 6px }
+        #user-avatar { top:14px; left:var(--bl-quote-inset) }
+        #user-avatar, #user-avatar img { width:32px; height:32px; border-radius:0 !important }
+        #main, #footer, #footer > bili-comment-action-buttons-renderer { display:contents }
+        #main > bili-comment-user-info { order:-2; min-width:0; margin-right:var(--bl-forum-gap) }
+        #main > bili-rich-text { flex:0 0 100%; min-width:0; padding:0 0 6px; overflow-wrap:anywhere }
+      `
+    },
+    compact: {
+      'bili-comments': `
+        #contents { padding-top:8px }
+        bili-comment-thread-renderer { background:none }
+        #feed > bili-comment-thread-renderer::before { top:4px }
+      `,
+      'bili-comment-renderer': `
+        #body { padding:4px var(--bl-inset) 3px var(--bl-post-indent); min-height:0 }
+        #user-avatar { left:var(--bl-inset); top:4px; transform:scale(.58); transform-origin:top left }
+        #main { display:grid; grid-template-columns:fit-content(24%) minmax(0,1fr); column-gap:10px }
+        #header { position:static; width:auto; margin:0; min-width:0; text-align:left }
+        #content { padding:2px 36px 1px 0; line-height:1.45; min-width:0 }
+        #footer, #tags { grid-column:1/-1; padding-top:0 }
+        @container bl-comments (max-width:500px) {
+          #main { display:block }
+          #header { margin-right:36px }
+          #content { padding-right:0 }
+        }
+      `,
+      'bili-comment-user-info': '#user-name { white-space:normal; overflow-wrap:anywhere }',
+      'bili-comment-replies-renderer': `
+        #expander { padding-left:var(--bl-post-indent) }
+        #expander-contents { padding-left:9px }
+      `,
+      'bili-comment-reply-renderer': `
+        #body { padding-block:2px }
+        #user-avatar { top:2px }
+      `
+    },
+    reading: {
+      'bili-comments': `
+        bili-comment-thread-renderer { background:none }
+        #feed > bili-comment-thread-renderer::before { top:21px }
+      `,
+      'bili-comment-renderer': `
+        #body { padding:18px var(--bl-inset) 12px }
+        #user-avatar { left:var(--bl-inset); top:15px; transform:scale(.75); transform-origin:top left }
+        #header { position:static; text-align:left; margin:0 40px 13px var(--bl-author-indent); width:auto }
+        #content { padding:0; line-height:1.9; letter-spacing:.025em }
+        #footer { padding-top:8px }
+      `,
+      'bili-comment-user-info': '#user-name a { font-size:15px; font-weight:600 }',
+      'bili-comment-replies-renderer': `
+        #expander { padding-inline:var(--bl-inset) }
+        #expander:has(bili-comment-reply-renderer,#view-more,#pagination) { padding-bottom:18px }
+        #expander-contents { background:var(--bl-panel); padding:4px 14px; border:0 }
+      `,
+      'bili-comment-reply-renderer': `
+        #body { padding-block:9px; border-bottom-style:solid }
+        #user-avatar { top:9px }
+        #main { line-height:1.8 }
+      `
+    }
+  };
+  const withoutFaces = {
+    'bili-comment-renderer': `
+      #user-avatar { display:none !important }
+      #header { top:7px; width:calc(var(--bl-rail) - 16px); left:8px; text-align:left }
+      #body { min-height:0 }
+      @container bl-comments (max-width:650px) {
+        #header { width:auto; margin:0 38px 5px 0 }
+      }
+    `,
+    'bili-comment-reply-renderer': '#user-avatar { display:none !important } #body { padding-left:0 }',
+    'bili-comments-header-renderer': '#user-avatar { display:none !important }',
+    'bili-comment-box': '#user-avatar { display:none !important }',
+    'bili-comment-user-info':
+      '#info { justify-content:flex-start } #user-name { white-space:normal; overflow-wrap:anywhere }'
+  };
   const sheets = new Map();
+  let layout;
+  function paint(name, sheet) {
+    sheet.replaceSync(
+      fontRule +
+        (rules[name] || '') +
+        (!showAvatars ? withoutFaces[name] || '' : '') +
+        (layout?.[name] || '') +
+        (name === 'bili-comments' && guestReading
+          ? `
+          #contents > #limit-mask:has(> #limit-mask-tip) { display:none !important }
+          #contents:has(> #limit-mask > #limit-mask-tip) + #end { display:none !important }
+        `
+          : '') +
+        ':host([data-bl-filtered]){display:none !important}'
+    );
+  }
+  function setLayout(key, faces = showAvatars) {
+    const next = layouts[key];
+    if (next === layout && faces === showAvatars) return;
+    layout = next;
+    showAvatars = faces;
+    for (const [name, sheet] of sheets) paint(name, sheet);
+  }
   const branches = new Set([
     'bili-comments',
     'bili-comment-thread-renderer',
@@ -126,6 +312,7 @@
     ])
   ].join(',');
   const visited = new WeakSet();
+  let guestReading = false;
   let showRegions = false;
   let showAvatars = false;
   // Only expand nested shadow trees when a thread approaches the viewport.
@@ -213,13 +400,31 @@
       prefs.enabled && prefs.blockGoodsFeed !== false
     );
   }
-  function revisit(root) {
+  // The tab's image rule can leave a cached one-pixel placeholder. Once
+  // disabled, reselect only that avatar, leaving real images and text alone.
+  function restoreAvatar(tree) {
+    const face = tree.querySelector('#user-avatar bili-avatar');
+    if (face) decorate(face);
+    const img = face?.shadowRoot?.querySelector('picture img') || tree.querySelector('#user-avatar img');
+    if (!img || img.naturalWidth !== 1) return;
+    const url = blPage.safeURL(img.currentSrc, /^i[012]\.hdslb\.com$/, /^\/bfs\/face\//);
+    if (!url || /[?#]/.test(url)) return;
+    const source = [...img.parentElement.querySelectorAll('source')].find(
+      (s) => s.srcset === url || s.srcset === url.replace(/^https:/, '')
+    );
+    // An empty query separates this request from the cached redirect.
+    if (source) source.srcset = url + '?';
+    else if (img.src === url) img.src = url + '?';
+  }
+  function revisit(root, facesOnly = false) {
     for (const el of root.querySelectorAll(
       'bili-comments,bili-comment-thread-renderer,bili-comment-renderer,bili-comment-replies-renderer,bili-comment-reply-renderer'
     )) {
       if (!el.shadowRoot || !visited.has(el.shadowRoot)) continue;
-      boundComments.get(el)?.();
-      revisit(el.shadowRoot);
+      if (facesOnly) {
+        if (boundComments.has(el)) restoreAvatar(el.shadowRoot);
+      } else boundComments.get(el)?.();
+      revisit(el.shadowRoot, facesOnly);
     }
   }
   function styleTree(host) {
@@ -228,21 +433,22 @@
     visited.add(tree);
     const name = host.localName;
     if (name === 'bili-comment-renderer' || name === 'bili-comment-reply-renderer') filterReply(host);
-    if (showRegions && name === 'bili-comment-action-buttons-renderer') {
-      host.dispatchEvent(new Event('bl-region-comment', { composed: true, bubbles: true }));
+    if ((showRegions || playback) && name === 'bili-comment-action-buttons-renderer') {
+      host.dispatchEvent(
+        new CustomEvent('bl-region-comment', { composed: true, bubbles: true, detail: showRegions })
+      );
     }
     if (
       name === 'bili-comment-thread-renderer' ||
       rules[name] ||
+      withoutFaces[name] ||
       name === 'bili-rich-text' ||
       name === 'bili-comment-rich-textarea' ||
       name === 'bili-text-button'
     ) {
       if (!sheets.has(name)) {
         const sheet = new CSSStyleSheet();
-        sheet.replaceSync(
-          fontRule + (rules[name] || '') + ':host([data-bl-filtered]){display:none !important}'
-        );
+        paint(name, sheet);
         sheets.set(name, sheet);
       }
       tree.adoptedStyleSheets.push(sheets.get(name));
@@ -274,16 +480,45 @@
   blPage.settings
     .then(async (prefs) => {
       if (!prefs || !blConnected()) return;
-      const { enabled, avatars, regions } = prefs;
-      blMessage({ type: 'videoImages', enabled, avatars }).catch(() => {});
+      const { enabled, regions } = prefs;
+      let choice = prefs.avatars;
+      let theme = playback ? prefs.commentTheme : 'standard';
+      showAvatars = choice ?? theme === 'forum';
+      blMessage({ type: 'videoImages', enabled, avatars: showAvatars }).catch(() => {});
       if (!enabled) return;
       await blPage.root;
       updateFilters(prefs);
+      guestReading = true;
+      if (playback) setLayout(prefs.commentTheme);
       chrome.storage.onChanged.addListener(async (changes, area) => {
-        if (
-          area !== 'local' ||
-          !(changes.enabled || changes.blockGoodsComments || changes.commentFilters || changes.blockGoodsFeed)
-        )
+        if (area !== 'local') return;
+        if (changes.enabled) {
+          guestReading = changes.enabled.newValue !== false;
+          const sheet = sheets.get('bili-comments');
+          if (sheet) paint('bili-comments', sheet);
+          if (!guestReading) setLayout('standard');
+        }
+        if (changes.avatars || (playback && changes.commentTheme) || changes.enabled) {
+          if (changes.avatars) choice = blPreference('avatars', changes.avatars.newValue);
+          if (playback && changes.commentTheme)
+            theme = blPreference('commentTheme', changes.commentTheme.newValue);
+          const faces = !guestReading || (choice ?? theme === 'forum');
+          const changed = faces !== showAvatars;
+          setLayout(guestReading ? theme : 'standard', faces);
+          document.documentElement.toggleAttribute('data-bl-no-faces', !faces);
+          if (changed)
+            blMessage({ type: 'videoImages', enabled: guestReading, avatars: faces })
+              .then((ok) => {
+                if (ok && faces && showAvatars) revisit(document, true);
+              })
+              .catch(() => {});
+        }
+        if (!(
+          changes.enabled ||
+          changes.blockGoodsComments ||
+          changes.commentFilters ||
+          changes.blockGoodsFeed
+        ))
           return;
         try {
           updateFilters(await blReadSettings({}, false));
@@ -304,7 +539,6 @@
         document.querySelectorAll('.bili-dyn-list__item,.bili-dyn-item').forEach(post);
       }
       showRegions = !!regions;
-      showAvatars = !!avatars;
       if (playback && !prefs.focus) document.dispatchEvent(new Event('bl-prepare-comments'));
       if (showRegions && (playback || location.hostname === 'space.bilibili.com')) {
         if (playback) {
@@ -341,22 +575,6 @@
         }
         document.dispatchEvent(new Event('bl-region-page'));
       }
-      if (!avatars) {
-        rules['bili-comment-renderer'] += `
-        #user-avatar { display:none !important }
-        #header { top:7px; width:calc(var(--bl-rail) - 16px); left:8px; text-align:left }
-        #body { min-height:0 }
-        @container bl-comments (max-width:650px) {
-          #header { width:auto; margin:0 38px 5px 0 }
-        }
-      `;
-        rules['bili-comment-reply-renderer'] +=
-          '#user-avatar { display:none !important } #body { padding-left:0 }';
-        rules['bili-comments-header-renderer'] += '#user-avatar { display:none !important }';
-        rules['bili-comment-box'] = '#user-avatar { display:none !important }';
-        rules['bili-comment-user-info'] +=
-          '#info { justify-content:flex-start } #user-name { white-space:normal; overflow-wrap:anywhere }';
-      }
       // Keep compact in-feed replies inside dynamic cards. Apply only the decoration cleanup.
       if (community) {
         rules['bili-comments'] =
@@ -366,12 +584,10 @@
         rules['bili-comment-renderer'] = '#ornament,bili-comment-user-sailing-card{display:none!important}';
         rules['bili-comment-reply-renderer'] = '';
         rules['bili-comment-replies-renderer'] = '';
-        if (!avatars) {
-          for (const key of ['bili-comment-renderer', 'bili-comment-reply-renderer']) {
-            rules[key] += '#user-avatar{display:none!important} #body{padding-left:0!important}';
-          }
-          rules['bili-comment-replies-renderer'] = '#expander{padding-left:18px!important}';
-        }
+        for (const key of ['bili-comment-renderer', 'bili-comment-reply-renderer'])
+          withoutFaces[key] = '#user-avatar{display:none!important} #body{padding-left:0!important}';
+        withoutFaces['bili-comment-replies-renderer'] = '#expander{padding-left:18px!important}';
+        delete withoutFaces['bili-comments-header-renderer'];
       }
       rules['bili-comment-renderer'] += `
       /* The site can keep #body.light in night mode. Override only populated
@@ -407,7 +623,7 @@
         window.navigation?.addEventListener('currententrychange', () => requestAnimationFrame(connect));
       }
       const init = () => {
-        if (!avatars) document.documentElement.dataset.blNoFaces = '';
+        document.documentElement.toggleAttribute('data-bl-no-faces', !showAvatars);
         connect();
       };
       if (document.documentElement) init();

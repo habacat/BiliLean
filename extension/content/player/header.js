@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  if (document.contentType === 'text/plain') return;
+  if (document.contentType === 'text/plain' || location.pathname.startsWith('/bangumi/play/')) return;
   // The server shell and the interactive header have different markup. Fill
   // the shell's empty search slot until the native form takes over.
   function earlyHeader() {
@@ -28,16 +28,9 @@
       }
       const slot = mount.querySelector('.fixed-header .center-search-container:empty');
       if (!slot || draft || !document.body || !CSS.supports('anchor-name:--bl-search')) return;
-      const form = document.createElement('form');
-      form.className = 'bl-early-search';
-      form.action = 'https://search.bilibili.com/all';
-      draft = document.createElement('input');
-      draft.name = 'keyword';
-      draft.placeholder = '搜索视频';
-      draft.setAttribute('aria-label', '搜索视频');
-      const button = document.createElement('button');
-      button.textContent = '搜索';
-      form.append(draft, button);
+      const { form, input } = blNavigation.searchForm();
+      form.classList.add('bl-early-search');
+      draft = input;
 
       shortcuts = document.createElement('nav');
       shortcuts.className = 'bl-early-nav';

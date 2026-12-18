@@ -207,9 +207,44 @@ const sidebar = Array.from(
     assert.equal(calls, 2);
     await set({ feedRules: rules });
     await count(7);
-    for (const width of [1440, 980, 540, 390, 320]) {
+    await p.locator('#bl-layout').focus();
+    for (const selector of ['#bl-layout', '#bl-batches', '.feed-settings', '.feed-back', '.refresh']) {
+      const tool = p.locator('.feed-tools ' + selector);
+      assert.ok(
+        await tool.evaluate(
+          (e) => e.matches(':focus-visible') && parseFloat(getComputedStyle(e).outlineWidth) >= 2
+        ),
+        `Missing keyboard focus on ${selector}`
+      );
+      await p.keyboard.press('Tab');
+    }
+    for (const width of [1440, 1024, 980, 641, 540, 521, 460, 421, 390, 386, 361, 320]) {
       await p.setViewportSize({ width, height: 800 });
       assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      const geometry = await p.locator('.recommend-bar').evaluate((bar) => {
+        const tools = [...bar.querySelector('.feed-tools').children].filter((e) => !e.hidden);
+        const devices = [...bar.querySelectorAll('.device-switch button')];
+        const aligned = (items) => {
+          const boxes = items.map((el) => el.getBoundingClientRect());
+          return boxes.every(
+            (b, i) =>
+              b.height === boxes[0].height && b.top === boxes[0].top && (!i || b.left >= boxes[i - 1].right)
+          );
+        };
+        return {
+          aligned: aligned(tools) && aligned(devices),
+          count: tools.length,
+          flat: tools.every((el) => {
+            const style = getComputedStyle(el.querySelector('select') || el);
+            return style.borderWidth === '0px' && style.boxShadow === 'none';
+          })
+        };
+      });
+      assert.deepEqual(
+        geometry,
+        { aligned: true, count: 5, flat: true },
+        `Inconsistent home controls at ${width}`
+      );
     }
     await worker.evaluate(() => {
       globalThis.fetch = async () =>

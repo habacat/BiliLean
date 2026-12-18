@@ -78,8 +78,6 @@ function blGestures({
       '.bpx-player-dm-mask-wrap',
       '.bpx-player-row-dm-wrap'
     ].join(',');
-    // The single click must never fire inside our double-click window.
-    const pairWindow = 310;
     let first, down, switching;
     function cancel() {
       if (first) clearTimeout(first.timer);
@@ -100,7 +98,13 @@ function blGestures({
         return null;
       const area = e.target.closest('.bpx-player-video-area');
       if (!area) return null;
-      const video = area.querySelector('.bpx-player-video-wrap video') || area.querySelector('video');
+      // During a quality switch the player preloads another video in the
+      // same wrapper. Prefer the clicked picture over that hidden buffer.
+      const video =
+        e.target instanceof HTMLVideoElement
+          ? e.target
+          : area.querySelector('.bpx-player-video-wrap video:not(.bpx-player-seamless-replacement)') ||
+            area.querySelector('video');
       return video?.matches(selector) ? video : null;
     }
     function setPaused(video, paused) {
@@ -113,13 +117,6 @@ function blGestures({
         !entry.video.ended &&
         entry.src === entry.video.currentSrc &&
         entry.page === route()
-      );
-    }
-    function nearby(e, entry) {
-      return (
-        e.timeStamp - entry.time <= pairWindow &&
-        Math.abs(e.clientX - entry.x) <= 5 &&
-        Math.abs(e.clientY - entry.y) <= 5
       );
     }
     function preservePlayback(entry) {
@@ -137,24 +134,24 @@ function blGestures({
         if (performance.now() - entry.switchedAt < 1000) preservePlayback(entry);
       });
     });
-    on(
-      window,
-      'keydown',
-      () => {
-        switching = null;
-      },
-      true
-    );
+    on(window, 'keydown', cancel, true);
+    on(document, 'visibilitychange', () => {
+      if (document.hidden) cancel();
+    });
     on(
       window,
       'pointerdown',
       (e) => {
         if (!e.isTrusted) return;
-        switching = null;
         const video = target(e);
-        down = video && { video, paused: video.paused, x: e.clientX, y: e.clientY, time: e.timeStamp };
-        // Don't let the first click fire while the second button press is held.
-        if (video && first?.video === video && nearby(e, first)) clearTimeout(first.timer);
+        // Resolve the pending click on button down. The second press can
+        // start inside the interval and finish well after the timer expires.
+        const previous = first;
+        cancel();
+        if (!video) return;
+        down = { video, paused: video.paused, x: e.clientX, y: e.clientY, time: e.timeStamp };
+        if (previous?.video === video && e.timeStamp - previous.time <= previous.delay)
+          down.previous = previous;
       },
       { capture: true, passive: true }
     );
@@ -179,15 +176,15 @@ function blGestures({
           return;
         e.stopImmediatePropagation();
         e.preventDefault();
-        const previous = first;
+        const previous = press?.previous;
         const pair =
-          previous?.video === video &&
+          previous &&
+          previous.video === video &&
           sameMedia(previous) &&
-          e.timeStamp - previous.time <= 900 &&
-          (e.detail % 2 === 0 || nearby(press?.video === video ? press : e, previous));
+          (e.detail % 2 === 0 ||
+            (Math.abs(press.x - previous.x) <= 5 && Math.abs(press.y - previous.y) <= 5));
         cancel();
         if (pair) {
-          // Windows may recognize a double-click later than the single-click delay.
           preservePlayback(previous);
           switching = previous;
           previous.switchedAt = performance.now();
@@ -201,12 +198,15 @@ function blGestures({
           paused: press?.video === video ? press.paused : video.paused,
           x: e.clientX,
           y: e.clientY,
+          delay: prefs.doubleClickDelay,
           time: e.timeStamp
         });
         entry.timer = setTimeout(() => {
-          if (!sameMedia(entry) || video.paused !== entry.paused) return;
+          if (entry !== first) return;
+          first = null;
+          if (!sameMedia(entry) || document.hidden || video.paused !== entry.paused) return;
           setPaused(video, !entry.paused);
-        }, pairWindow);
+        }, entry.delay);
       },
       true
     );

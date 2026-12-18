@@ -1,0 +1,227 @@
+/* The membership sales toast is separate from the actual access dialog,
+   checkout, episode badges, and the prompt that appears after a trial. */
+html[data-bl-episode][data-bl-ads] .bpx-player-toast-fixed .bpx-player-toast-row:has(
+  .bpx-player-toast-text [data-testid="tryPromptBar-btn-vip"]
+) { display:none !important }
+html[data-bl-episode][data-bl-focus] :is(#comment-module,.plp-r > [class*="recommend_wrap__"],.bl-episode-meta button) {
+  display:none !important;
+}
+html[data-bl-episode]:not([data-bl-episode-recommendations]) .plp-r > [class*="recommend_wrap__"],
+html[data-bl-episode]:not([data-bl-episode-share]) .player-left-components .toolbar-left > #share-container-id,
+html[data-bl-episode]:not([data-bl-episode-channel]) [class*="mediainfo_mediaToolbar__"] > a[class*="mediainfo_btnHome__"] {
+  display:none !important;
+}
+/* Preserve the original label and hue, tinting it with the page surface.
+   The background is inline and can change on virtual row reuse. */
+html[data-bl-episode] .plp-r :is([class*="EpisodeVirtualList_numberBadge__"],[class*="EpisodeVirtualList_listBadge__"]) {
+  inset:0 0 auto auto !important; font:400 10px/13px var(--bl-font) !important;
+  padding:0 2px !important; height:13px !important; min-width:0 !important;
+  border-radius:0 3px 0 3px !important; pointer-events:none;
+  background-image:linear-gradient(#fffd,#fffd) !important; color:#586170 !important;
+}
+html[data-bl-episode][data-bl-palette="night"] .plp-r :is([class*="EpisodeVirtualList_numberBadge__"],[class*="EpisodeVirtualList_listBadge__"]) {
+  background-image:linear-gradient(#191d23dd,#191d23dd) !important; color:#c0c1ca !important;
+}
+@keyframes bl-episode-ready { from { outline-offset:0 } to { outline-offset:0 } }
+html[data-bl-episode-layout] :is(
+ .plp-layout, .plp-r > [class*="recommend_wrap__"], [class*="mediainfo_mediaTitle__"],
+ .bpx-player-top-title, .bpx-player-ctrl-wide
+) { animation:bl-episode-ready 1ms linear }
+
+/* Preserve React's wrappers and the player's own aspect ratio. The normal
+   site overlays the description on the player row with a JS-sized spacer. */
+html[data-bl-episode-layout] {
+  --bl-rail-width:clamp(350px,21.4vw,425px);
+  --bl-episode-gap:30px;
+  & body, & #biliMainHeader > .bili-header { min-width:0 !important }
+  & .home-container > .special-cover { display:none !important }
+  & .home-container > .main-container:has(> .plp-layout) {
+    box-sizing:border-box; min-width:0 !important; max-width:2100px !important;
+    width:min(calc(100% - clamp(40px,5.6vw,108px)),max(1000px,calc(177.778vh - 518px + var(--bl-rail-width)))) !important;
+    padding:0 !important; margin:0 auto !important; left:0 !important; transform:none !important;
+    background:transparent !important;
+  }
+  & .bili-header--transparent .bili-header__bar {
+    background:var(--bl-surface,#fff) !important; color:var(--bl-ink) !important; text-shadow:none !important;
+  }
+  & .bili-header--transparent .bili-header__bar :is(.left-entry__item-trigger,.right-entry__item-trigger,.right-entry-text,.entry-title) {
+    color:var(--bl-ink) !important; text-shadow:none !important;
+  }
+  & .bili-header--transparent .bili-header__bar .big-logo { color:var(--bl-signal) !important }
+  /* SSR already has these grid children. Reserve the heading and both
+     columns before the first paint, without mutating React's server DOM. */
+  & .main-container > .plp-layout {
+    position:relative; display:grid !important; width:100% !important; min-width:0;
+    grid-template-columns:minmax(0,1fr) var(--bl-rail-width) !important;
+    grid-template-areas:"intro publisher" "player right" "left right" !important;
+    grid-template-rows:minmax(78px,auto) max-content 1fr !important; gap:0 var(--bl-episode-gap) !important;
+    & > :is(.plp-player,.plp-left-wrap,.plp-r-wrap) { width:100% !important; min-width:0 !important }
+    & > .plp-player { grid-area:player; align-self:start }
+    & > .plp-left-wrap { grid-area:left !important; padding-top:0 !important }
+    & .plp-l, & .plp-r { position:static !important; width:100% !important; padding-top:0 !important }
+    & .plp-r-wrap { grid-area:right; padding-bottom:30px !important }
+    & .plp-r > div { width:100% !important; box-sizing:border-box }
+    & .player-left-components { margin-top:0 !important }
+    & .player-left-components > .toolbar { padding-top:7px !important; height:42px !important }
+    & #comment-module { scroll-margin-top:76px }
+    & #comment-body { container-type:inline-size; container-name:bl-comments }
+    & :is([class*="SectionPanel_panel__"],[class*="EpisodeVirtualList_numberItem__"],[class*="SectionTabs_tab__"]) { border-radius:4px !important }
+    & [class*="EpisodeVirtualList_activeNumber__"] {
+      background:var(--bl-active) !important; color:var(--bl-signal) !important; box-shadow:inset 0 0 0 1px var(--bl-signal);
+    }
+    & [class*="EpisodeVirtualList_numberItem__"]:hover { box-shadow:inset 0 0 0 1px var(--bl-signal) }
+    & [class*="recommend_wrap__"] { counter-reset:bl-show }
+    & [class*="RecommendItem_wrap__"] {
+      counter-increment:bl-show; position:relative; content-visibility:auto; contain-intrinsic-block-size:auto 80px;
+    }
+    & [class*="RecommendItem_wrap__"]::after {
+      content:counter(bl-show,decimal-leading-zero); position:absolute; top:0; left:0; font:12px/18px var(--bl-mono);
+      color:#d1d6d9; background:#080b0dcc; padding:0 5px; pointer-events:none;
+    }
+    & [class*="recommend_wrap__"] > div:not([data-bl-expanded]) > :nth-child(n+13 of [class*="RecommendItem_wrap__"]) { display:none !important }
+  }
+  & .bl-episode-heading, & .bl-episode-publisher {
+    box-sizing:border-box; min-width:0; display:flex; flex-direction:column; justify-content:center;
+    min-height:78px; gap:6px; padding:10px 0; color:var(--bl-ink);
+  }
+  & .bl-episode-heading { grid-area:intro }
+  & .bl-episode-heading h1 {
+    font-size:19px; line-height:27px; font-weight:600; margin:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;
+  }
+  & .bl-episode-meta {
+    display:flex; align-items:center; gap:12px; min-height:24px; font:13px/20px var(--bl-font);
+    color:var(--bl-soft); font-variant-numeric:tabular-nums;
+  }
+  & .bl-episode-meta span:first-child, & .bl-episode-publisher > div { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+  & .bl-episode-meta code { margin-left:auto; font:13px/20px var(--bl-mono); flex:none }
+  & .bl-episode-meta button {
+    flex:none; height:25px; padding:0 8px; font:13px/1.4 var(--bl-font); background:var(--bl-panel);
+    color:var(--bl-signal); border:1px solid var(--bl-edge); border-radius:3px; cursor:pointer;
+  }
+  & .bl-episode-meta button:hover { background:var(--bl-active); border-color:var(--bl-signal) }
+  & .bl-episode-trial { display:none; flex:none; color:var(--bl-signal) }
+  & .plp-layout:has(.bl-trial-label,.bpx-player-toast-fixed [data-testid="tryPromptBar-btn-vip"]) .bl-episode-trial { display:inline }
+  & .bl-episode-publisher { grid-area:publisher; font-size:14px; line-height:22px }
+  & .bl-episode-publisher a { color:var(--bl-ink); font-weight:600 }
+  & .bl-episode-publisher a:hover { color:var(--bl-signal) }
+  & .bl-episode-publisher > div:last-child { font-size:13px; line-height:20px; color:var(--bl-soft) }
+  & .plp-layout[data-bl-grid] [class*="mediainfo_mediaInfoWrap__"] {
+    padding:13px 0 !important; min-width:0;
+    & [class*="mediainfo_mediaCover__"], & [class*="mediainfo_statRow__"] { display:none !important }
+    & [class*="mediainfo_mediaRight__"] { flex:1; min-width:0; width:100%; margin:0 !important; position:static !important }
+    & [class*="mediainfo_mediaToolbar__"] { position:static !important; order:-1; align-self:flex-end; margin-bottom:-34px }
+    & [class*="mediainfo_mediaTitle__"] {
+      width:100% !important; box-sizing:border-box; padding-right:240px !important;
+      font-size:16px !important; line-height:34px !important; height:34px !important; margin:0 0 6px !important;
+    }
+    & [class*="mediainfo_mediaDesc__"] { margin-bottom:5px !important }
+    & [class*="mediainfo_bottomBar__"] { margin-top:10px !important }
+    & [class*="mediainfo_score__"] { font-size:16px !important }
+  }
+  &:not([data-bl-episode-channel]) .plp-layout[data-bl-grid] [class*="mediainfo_mediaTitle__"] { padding-right:110px !important }
+}
+@media (min-width:981px) {
+  html[data-bl-episode-layout] .home-container.wide .plp-layout[data-bl-allow-wide] {
+    grid-template-areas:"intro publisher" "player player" "left right" !important;
+    & > .plp-r-wrap { padding-top:12px }
+  }
+  html[data-bl-episode-layout] .plp-layout[data-bl-grid] {
+    & .bl-episode-publisher[data-owner] { padding:36px 0 0 60px }
+    & .bl-episode-publisher[data-owner] > div:first-child { display:none }
+    & #ogv_weslie_up_info {
+      position:absolute; top:14px; right:0; width:var(--bl-rail-width) !important; box-sizing:border-box;
+      display:flex; align-items:flex-start; height:26px; padding:0 !important; margin:0 !important;
+    }
+    & #ogv_weslie_up_info [class*="upinfo_upLink__"] { display:flex; align-items:flex-start; gap:12px; flex:1; min-width:0 }
+    & #ogv_weslie_up_info :is([class*="upinfo_headImgWrapper__"],[class*="upinfo_headImg__"]) {
+      width:48px !important; height:48px !important; flex:none; margin:0 !important; border-radius:50%;
+    }
+    & #ogv_weslie_up_info [class*="upinfo_upName__"] { max-width:none; line-height:24px; margin:0 !important }
+    & #ogv_weslie_up_info [class*="upinfo_btn_follow_up__"] {
+      margin-left:auto; padding:0 10px; border-radius:3px; color:var(--bl-signal); background:var(--bl-active);
+      font-size:13px; line-height:25px; white-space:nowrap;
+    }
+  }
+}
+@media (max-width:1150px) {
+  html[data-bl-episode-layout] {
+    --bl-episode-gap:18px;
+    & .bl-episode-meta code { display:none }
+    & .bl-episode-meta button { margin-left:auto }
+  }
+}
+@media (max-width:980px) {
+  html[data-bl-episode-layout] {
+    & .home-container > .main-container:has(> .plp-layout) { width:calc(100% - 24px) !important }
+    & .home-container .main-container > .plp-layout {
+      grid-template-columns:minmax(0,1fr) !important; grid-template-rows:minmax(78px,auto) auto auto auto auto auto !important;
+      grid-template-areas:"intro" "player" "danmaku" "episodes" "left" "recommend" !important;
+      & .bl-episode-publisher { display:none }
+      & .plp-r-wrap, & .plp-r { display:contents !important }
+      & #danmukuBox { grid-area:danmaku; margin-top:12px }
+      & [class*="PaginatedEpList_root__"] { grid-area:episodes }
+      & [class*="recommend_wrap__"] { grid-area:recommend }
+      & .plp-r > div { min-width:0 !important }
+    }
+    & .bl-episode-heading h1 { font-size:17px }
+  }
+}
+@media (max-width:650px) {
+  html[data-bl-episode-layout] .home-container .main-container > .plp-layout {
+    grid-template-rows:minmax(74px,auto) auto auto auto auto auto !important;
+  }
+  html[data-bl-episode-layout]:not([data-bl-episode-channel]) .plp-layout[data-bl-grid] [class*="mediainfo_mediaTitle__"] { padding-right:0 !important }
+  html[data-bl-episode-layout] .plp-layout[data-bl-grid] {
+    & .bpx-player-container:is([data-screen="normal"],[data-screen="wide"]) {
+      & .bpx-player-control-entity { display:block !important }
+      & .bpx-player-control-bottom { padding-inline:6px !important }
+      & .bpx-player-ctrl-btn:not(.bpx-player-ctrl-time,.bpx-player-ctrl-quality,.bpx-player-ctrl-playbackrate) { width:28px !important }
+      & .bpx-player-ctrl-time { width:95px !important }
+      & .bl-segment-open:not([hidden]) { display:flex !important; padding-inline:3px }
+      & #bl-download { top:24%; right:8px }
+    }
+    & .bpx-player-sending-area :is(.bpx-player-dm-root,.bpx-player-video-inputbar,.bpx-player-video-inputbar-wrap) { min-width:0 !important; flex:1 1 auto }
+    & .bpx-player-sending-area .bpx-player-video-info { display:none !important }
+    & .bpx-player-sending-area .bpx-player-dm-hint { overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+    & .bl-episode-meta { gap:5px; font-size:12px }
+    & .bl-episode-heading h1 { font-size:16px }
+    & .bl-episode-heading { min-height:68px; gap:2px }
+    & .plp-left-wrap .toolbar { gap:6px }
+    & .toolbar-left { gap:10px !important; min-width:0; overflow-x:auto; scrollbar-width:thin }
+    & .toolbar-left > span { margin:0 !important; flex:none }
+    & [class*="mediainfo_mediaInfoWrap__"] {
+      & [class*="mediainfo_mediaToolbar__"] { margin:0; align-self:flex-start; order:0 }
+      & [class*="mediainfo_mediaTitle__"] { padding-right:0 !important; height:auto !important }
+      & [class*="mediainfo_bottomBar__"] { flex-wrap:wrap; height:auto; gap:5px; margin-bottom:10px }
+      & #ogv_weslie_up_info { padding:0; margin:0 }
+    }
+    & [class*="EpisodeVirtualList_gridRow__"] { grid-template-columns:repeat(5,minmax(0,1fr)) !important; column-gap:5px }
+    & [class*="EpisodeVirtualList_numberItem__"] { width:100% !important; max-width:72px; justify-self:center }
+  }
+}
+@media (max-width:980px) {
+  /* Keep the fixed mini-player / help controls clear of narrow comment lines. */
+  html[data-bl-episode-layout] .main-container:has(> [class*="navTools_floatNav"]) #comment-body {
+    box-sizing:border-box; padding-right:36px;
+  }
+}
+@media (max-width:555px) {
+  html[data-bl-episode-layout] .plp-layout[data-bl-grid] #bilibili-player .bpx-player-container:is([data-screen="normal"],[data-screen="wide"]) {
+    & .bpx-player-control-top { bottom:65px !important; top:auto !important }
+    & .bpx-player-control-bottom { display:flex; flex-wrap:wrap; height:56px !important }
+    & .bpx-player-control-bottom-center { display:none }
+    & :is(.bpx-player-control-bottom-left,.bpx-player-control-bottom-right) {
+      width:100% !important; height:27px !important; justify-content:space-between; min-width:0 !important;
+    }
+    & .bpx-player-ctrl-wide { display:none !important }
+    & .bpx-player-control-bottom :is(.bpx-player-ctrl-time,.bpx-player-ctrl-prev,.bpx-player-ctrl-next,
+      .bpx-player-ctrl-quality,.bpx-player-ctrl-setting,.bpx-player-ctrl-volume,.bpx-player-ctrl-playbackrate,
+      .bpx-player-ctrl-web,.bpx-player-ctrl-full) { display:block !important }
+    & .bpx-player-ctrl-quality, & .bpx-player-ctrl-playbackrate { width:42px !important }
+    & .bpx-player-control-bottom .bl-segment-open:not([hidden]) { display:flex !important }
+    & :is(.bpx-player-ctrl-playbackrate-menu,.bpx-player-ctrl-quality-menu,.bpx-player-ctrl-quality-vip-vision-panel) {
+      max-height:calc(56.25vw - 88px); overflow-y:auto; overscroll-behavior:contain;
+    }
+    & .bl-segment-panel { bottom:6px; max-height:calc(100% - 12px) }
+  }
+}

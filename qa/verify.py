@@ -14,15 +14,17 @@ ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT / ".work"
 QUICK = [
     "paths", "recommendations", "fixed-pages", "live-pages", "guest-policy", "compat-policy", "reports-policy", "reports",
-    "third-party", "codec-policy", "segments-fixture", "segments-reconnect", "resilience", "comment-perf",
+    "third-party", "codec-policy", "segments-fixture", "segments-reconnect", "segments-controls",
+    "segments-episode", "search-media", "search-focus", "suggestions", "resilience", "comment-perf", "guest-comments-fixture",
     "diagnostics", "sponsors", "player-gestures", "mouse", "seek", "fullscreen",
 ]
 FULL = QUICK + [
-    "fixed-live", "live-online", "guest-login", "compat", "watch-tools", "download", "restart",
+    "fixed-live", "live-online", "segments-episode-live", "search-media-live", "episode-layout-live",
+    "guest-login", "guest-comments", "avatar", "search-focus-live", "suggestions-live", "compat", "watch-tools", "download", "restart",
     "parts", "goods", "cdn-policy", "header-first", "header-home",
     "toolbar", "discussion", "danmaku", "home-layouts", "feed-stream",
     "batches", "devices", "previews", "paint", "pages",
-    "history-feed", "options", "keys", "background", "comments",
+    "history-feed", "options", "keys", "background", "comments", "comment-themes",
     "regions", "links", "invalidation", "toggle",
 ]
 

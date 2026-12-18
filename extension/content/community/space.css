@@ -94,11 +94,5 @@ html[data-bl-space] .bl-space-nav {
 }
 html[data-bl-space] .bl-space-nav a { color:inherit; white-space:nowrap }
 html[data-bl-space] .bl-space-nav a:hover { color:var(--bl-signal) }
-html[data-bl-space] .bl-space-nav form { margin:auto; display:flex; flex:1; max-width:500px; min-width:0 }
-html[data-bl-space] .bl-space-nav :is(input,button) {
-  box-sizing:border-box; height:36px; padding:0 12px; background:var(--bl-subtle); color:inherit;
-  font:inherit; border:1px solid var(--bl-edge); border-radius:3px
-}
-html[data-bl-space] .bl-space-nav input { min-width:0; flex:1 }
-html[data-bl-space] .bl-space-nav button { cursor:pointer; white-space:nowrap; color:var(--bl-signal) }
+html[data-bl-space] .bl-space-nav form { margin:auto; flex:1; max-width:500px }
 html[data-bl-space] #biliMainHeader:has(.bili-header__bar) ~ .bl-space-nav { display:none !important }
